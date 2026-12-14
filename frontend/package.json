@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "api:types": "node scripts/contract.mjs",
+    "api:check": "node scripts/contract.mjs --check",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
     "build": "vite build"

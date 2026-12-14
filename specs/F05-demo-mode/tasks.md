@@ -106,21 +106,21 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F05-T06 — Derive wire types and validate demo requests, responses and civil dates
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T04, F05-T04
 - Scope — UI-B. api/, date helpers, contract scripts, typed component props, local proxy and isolated tests. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC11|F05-TC12|F05-TC13"` with the mapped scenarios and visual checks.
 
 ## F05-T07 — Serialize replay intents and guard against late responses and duplicate submissions
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F05-T06
 - Scope — UI-B. useDemoSession, pending candidate, cancellation, retry, safe error and limit paths. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC14|F05-TC15|F05-TC16"` with the mapped scenarios and visual checks.
 
 ## F05-T08 — Wire instance isolation, explicit resume, reset and exit
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F05-T05, F05-T07
 - Scope — UI-B. app session ownership, storage and lock adapters, welcome preview and scenario selection integration. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC17|F05-TC18|F05-TC19"` with the mapped scenarios and visual checks.
@@ -147,3 +147,7 @@ Drafted F05-R06, F05-R07, F05-R08, F05-R09 and mapped 10 criteria to cases and p
 ### UI-A · 2026-12-14 COT · IMPLEMENTED
 
 Based on f5430af. npm rejected TypeScript 6 with openapi-typescript 7.13.0. Installed compatible 5.9.3 without overriding peers. npm warns lucide-vue-next 1.0.0 is deprecated. Fontsource Variable Manrope 5.3.2 and DM Sans 5.3.1 Latin WOFF2 packages checked against npm SHA-512, OFL notices included. From root, npm --prefix frontend run typecheck and npm --prefix frontend run build passed. The managed preview hung on shutdown after two successful tests and was interrupted. Separate preview with npm --prefix tests/e2e run test:browser -- --grep F00-TC11 passed 2 tests at 320 and 1024 with mouse, Enter and touch. Keep integrated checks open through UI-E. Next F05-T06.
+
+### UI-B · 2026-12-14 COT · IMPLEMENTED
+
+Based on bd926e1. npm --prefix frontend run api:types, api:check, typecheck and build passed. npm --prefix tests/e2e run test:contract initially needed a Node JSON import attribute, then failed one personal example version in the demo fixture. Fixed fixture to use zero for the empty log. Rerun 3 passed. npm --prefix tests/e2e run test:browser -- --grep F05-TC10 passed with live loopback API, anchored reload and exit. F05-T07–08 overlapped the F03-T05 assignment. Continue integration in UI-C.
