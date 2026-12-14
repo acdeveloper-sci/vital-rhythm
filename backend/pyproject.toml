@@ -2,7 +2,12 @@
 name = "vital-rhythm"
 version = "0.0.0"
 requires-python = "==3.13.*"
-dependencies = ["fastapi<1", "mangum<1", "pydantic>=2,<3"]
+dependencies = [
+    "fastapi<1",
+    "mangum<1",
+    "pydantic>=2,<3",
+    "tzdata>=2026.6 ; sys_platform == 'win32'",
+]
 
 [dependency-groups]
 dev = ["httpx", "pytest", "uvicorn"]
