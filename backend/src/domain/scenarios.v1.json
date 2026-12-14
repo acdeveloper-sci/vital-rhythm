@@ -1,0 +1,238 @@
+[
+  {
+    "version": 1,
+    "scenario": "DEMO-01",
+    "fictional": true,
+    "alias": "Carlos",
+    "age": 68,
+    "preferences": [
+      "walk",
+      "calisthenics",
+      "tai_chi"
+    ],
+    "rows": [
+      {
+        "id": "DEMO-01-01",
+        "offset": -13,
+        "activity": "walk",
+        "minutes": 45,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-02",
+        "offset": -12,
+        "activity": "tai_chi",
+        "minutes": 20,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-03",
+        "offset": -11,
+        "activity": "calisthenics",
+        "minutes": 30,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-04",
+        "offset": -11,
+        "activity": "walk",
+        "minutes": 35,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-05",
+        "offset": -10,
+        "activity": "rest"
+      },
+      {
+        "id": "DEMO-01-06",
+        "offset": -9,
+        "activity": "tai_chi",
+        "minutes": 20,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-07",
+        "offset": -8,
+        "activity": "light_jog",
+        "minutes": 30,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-08",
+        "offset": -6,
+        "activity": "tai_chi",
+        "minutes": 20,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-09",
+        "offset": -5,
+        "activity": "walk",
+        "minutes": 55,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-10",
+        "offset": -4,
+        "activity": "rest"
+      },
+      {
+        "id": "DEMO-01-11",
+        "offset": -3,
+        "activity": "calisthenics",
+        "minutes": 40,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-12",
+        "offset": -2,
+        "activity": "light_jog",
+        "minutes": 35,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-13",
+        "offset": -1,
+        "activity": "walk",
+        "minutes": 55,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-01-14",
+        "offset": 0,
+        "activity": "calisthenics",
+        "minutes": 40,
+        "effort": "normal",
+        "discomfort": "none"
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "scenario": "DEMO-02",
+    "fictional": true,
+    "alias": "Elena",
+    "age": 65,
+    "preferences": [
+      "walk",
+      "calisthenics"
+    ],
+    "rows": [
+      {
+        "id": "DEMO-02-01",
+        "offset": -13,
+        "activity": "walk",
+        "minutes": 35,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-02-02",
+        "offset": -11,
+        "activity": "calisthenics",
+        "minutes": 25,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-02-03",
+        "offset": -9,
+        "activity": "tai_chi",
+        "minutes": 20,
+        "effort": "gentle",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-02-04",
+        "offset": -7,
+        "activity": "walk",
+        "minutes": 40,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-02-05",
+        "offset": -5,
+        "activity": "rest"
+      },
+      {
+        "id": "DEMO-02-06",
+        "offset": -4,
+        "activity": "calisthenics",
+        "minutes": 30,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-02-07",
+        "offset": -2,
+        "activity": "light_jog",
+        "minutes": 35,
+        "effort": "intense",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-02-08",
+        "offset": 0,
+        "activity": "calisthenics",
+        "minutes": 40,
+        "effort": "intense",
+        "discomfort": "none"
+      }
+    ]
+  },
+  {
+    "version": 1,
+    "scenario": "DEMO-03",
+    "fictional": true,
+    "alias": "Luis",
+    "age": 72,
+    "preferences": [
+      "walk",
+      "tai_chi"
+    ],
+    "rows": [
+      {
+        "id": "DEMO-03-01",
+        "offset": -13,
+        "activity": "walk",
+        "minutes": 25,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-03-02",
+        "offset": -11,
+        "activity": "tai_chi",
+        "minutes": 15,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-03-03",
+        "offset": -8,
+        "activity": "walk",
+        "minutes": 30,
+        "effort": "normal",
+        "discomfort": "none"
+      },
+      {
+        "id": "DEMO-03-04",
+        "offset": -7,
+        "activity": "rest"
+      }
+    ]
+  }
+]

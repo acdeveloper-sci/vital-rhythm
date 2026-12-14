@@ -164,3 +164,27 @@ class History:
         remaining = self.remove(day, new.id, revision)
         require(new.revision > revision, "revision", "conflict")
         return remaining.add(new, today)
+
+
+class Reply(StrEnum):
+    RESOLVED = "resolved"
+    PRESENT = "present"
+    INCREASED = "increased"
+
+
+@dataclass(frozen=True)
+class Confirmation:
+    owner: str
+    demo: bool
+    record_id: str
+    revision: int
+    confirmed_on: date
+    reply: Reply
+
+    def __post_init__(self):
+        identifier(self.owner, "owner")
+        identifier(self.record_id, "record_id")
+        require(type(self.demo) is bool, "context")
+        require(type(self.revision) is int and self.revision > 0, "revision")
+        require(type(self.confirmed_on) is date, "confirmed_on")
+        require(type(self.reply) is Reply, "reply")

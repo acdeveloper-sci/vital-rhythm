@@ -6,7 +6,7 @@ Implementation approved by the PO on 2026-12-13. Acceptance pending. Dependencie
 
 ## F05-T01 — Create versioned fictional input data, validation and independent copies
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F01-T02
 - Review — M1, M2
 - Completion — all linked criteria pass and evidence is recorded.
@@ -24,13 +24,15 @@ From backend run `uv run --locked --python 3.13 pytest -q tests/domain/test_f05.
 
 | Requirement | Criterion | Task | Case | Evidence |
 |---|---|---|---|---|
-| F05-R01 | F05-R01-AC01 | F05-T01 | F05-TC01 | Not run |
-| F05-R01 | F05-R01-AC02 | F05-T01 | F05-TC02 | Not run |
-| F05-R02 | F05-R02-AC01 | F05-T01 | F05-TC03 | Not run |
+| F05-R01 | F05-R01-AC01 | F05-T01 | F05-TC01 | See F05-T01 below |
+| F05-R01 | F05-R01-AC02 | F05-T01 | F05-TC02 | See F05-T01 below |
+| F05-R02 | F05-R02-AC01 | F05-T01 | F05-TC03 | See F05-T01 below |
 | F05-R03 | F05-R03-AC01 | F05-T02 | F05-TC04 | Not run |
 | F05-R03 | F05-R03-AC02 | F05-T02 | F05-TC05 | Not run |
 | F05-R03 | F05-R03-AC03 | F05-T02 | F05-TC06 | Not run |
 
 ## Checkpoint — 2026-12-13 (UTC−05:00)
 
-PO approved all listed decisions and tasks on 2026-12-13 following review of `28861a8`, including revised E1. Start in dependency order after baseline commit. No tests run yet.
+Implementation approved. PO acceptance pending.
+
+- **F05-T01** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q tests/domain/test_f05.py` → 3 passed. TC01–03 verified every row, stable offsets, validation, independent copies and reset. F05-T02 awaits F02-T04.
