@@ -13,11 +13,19 @@ import ActivityOverview from './views/ActivityOverview.vue'
 import RhythmStrip from './components/rhythm/RhythmStrip.vue'
 import Welcome from './views/Welcome.vue'
 import ScenarioSelector from './views/ScenarioSelector.vue'
-import { useNavigation } from './app/navigation'
+import PersonalApp from './personal/PersonalApp.vue'
+import { Sessions } from './auth/session'
+import type { Services } from './auth/config'
+import './styles/account.css'
+import { useNavigation, isPrivate } from './app/navigation'
 import { useDemoSession } from './demo/session'
 import { demoDashboard, limitMessage } from './api/demo'
 import type { DemoResult, Scenario } from './api/types'
 
+const props=defineProps<{services?:Services;unavailable?:boolean}>()
+const sessions=props.services&&new Sessions(props.services)
+const personalNotice=ref('')
+const hidden=ref(false)
 const session=useDemoSession()
 const {data,busy,problem,notice,resume,count,atLimit,barrier}=session
 const dashboard=computed(()=>data.value?.dashboard)
@@ -41,7 +49,13 @@ const returnTo=ref<'inicio'|'historial'>('inicio')
 const saved=ref(false)
 const confirmMode=ref<'reset'|'exit'>()
 const zone=ref(Intl.DateTimeFormat().resolvedOptions().timeZone || '')
-const {route,editing,dirty,navigate}=useNavigation(target=>{
+const {route,editing,dirty,unresolved,navigate}=useNavigation(target=>{
+  if(isPrivate(target)){
+    if(data.value)return 'inicio'
+    if(!sessions||sessions.blocked)return ''
+    if(resume.value||session.candidate.value||busy.value)session.exit()
+    return target
+  }
   if(!target || target==='demo'){
     if(data.value) return 'inicio'
     if(!target && session.candidate.value) session.exit()
@@ -59,7 +73,7 @@ const active=computed(()=>!!data.value && route.value!=='' && route.value!=='dem
 
 watch([route,zone,resume],([view,tz,restoring],_,cleanup)=>{
   preview.value=undefined
-  if(view || !tz || restoring || data.value) return
+  if(isPrivate(location.hash.slice(2)) && sessions || view || !tz || restoring || data.value) return
   const ctrl=new AbortController()
   cleanup(()=>ctrl.abort())
   demoDashboard({scenario:'DEMO-01',version:1,timezone:tz,operations:[]},ctrl.signal)
@@ -69,11 +83,16 @@ let timer:number
 onUnmounted(()=>clearInterval(timer))
 onMounted(()=>{
   timer=window.setInterval(()=>now.value=new Date(),30000)
-  session.init()
-  window.addEventListener('pagehide',()=>session.dispose())
-  window.addEventListener('pageshow',event=>{if(event.persisted) leave()})
+  if(!isPrivate(route.value))session.init()
+  window.addEventListener('pagehide',()=>{hidden.value=true;session.dispose()})
+  window.addEventListener('pageshow',event=>{if(event.persisted){hidden.value=false;if(!isPrivate(route.value))leave()}})
 })
-watch(route,(_,old)=>{
+watch(route,(dest,old)=>{
+  if(isPrivate(old)&&!isPrivate(dest)){
+    dirty.value=unresolved.value=false
+    if(dest==='demo')session.init()
+  }
+  if(dest)personalNotice.value=''
   action.value=undefined
   confirmMode.value=undefined
   if(old==='registrar'||old==='editar'){
@@ -189,6 +208,10 @@ async function retry(){
 }
 </script>
 <template>
+  <PersonalApp v-if="sessions && isPrivate(route)" v-show="!hidden" :sessions="sessions" :route="route"
+    :hidden="hidden" @go="navigate($event,true)" @dirty="dirty=$event" @unresolved="unresolved=$event"
+    @notice="personalNotice=$event"/>
+  <template v-else>
   <a class="skip" href="#contenido" @click.prevent="skip">Saltar al contenido</a>
   <header class="mast" :class="{active}">
     <div class="frame mast-in">
@@ -198,6 +221,7 @@ async function retry(){
     </div>
   </header>
   <main class="frame" id="contenido" tabindex="-1">
+    <p v-if="personalNotice" class="notice" role="status">{{personalNotice}}</p>
     <div v-if="dashboard && (alarm || barrier || dashboard.alarm_state==='closed_today')" data-alarm tabindex="-1"
       :role="alarm || barrier?'alert':'status'" :class="alarm||barrier?'error':'notice'">
       <strong v-if="warning">{{warning}}</strong>
@@ -226,7 +250,7 @@ async function retry(){
         <button class="btn" @click="session.exit(); navigate('demo',true)">Iniciar una nueva</button>
       </div>
     </div>
-    <Welcome v-else-if="!route">
+    <Welcome v-else-if="!route" :enabled="!!sessions && !sessions.blocked" :unavailable="unavailable||sessions?.blocked">
       <h2>Mi ritmo de actividad</h2>
       <template v-if="preview">
         <p>Ejemplo con datos ficticios de {{ preview.profile.display_name }}</p>
@@ -246,7 +270,7 @@ async function retry(){
         <p class="lead">Cómo influyen tus registros en la recomendación</p>
         <SuggestionPanel v-if="!barrier" :dashboard="dashboard" :today="civilDay" insights :disabled="busy||atLimit"/>
       </template>
-      <ActivityOverview v-if="route==='inicio'||route==='historial'" :result="data" :history="route==='historial'"
+      <ActivityOverview v-if="route==='inicio'||route==='historial'" :profile="data.profile" :dashboard="dashboard" :history="route==='historial'"
         :disabled="busy||atLimit||barrier||problem?.code==='conflict'" :selected="selected" @select="selected=$event"
         @add="openForm" @edit="openForm($event.entry.activity_date,$event)"
         @correct="correct" @remove="write({op:'delete',...locator($event)})">
@@ -276,4 +300,5 @@ async function retry(){
       <button class="btn primary" @click="act">{{confirmMode==='reset'?'Restablecer':'Salir'}}</button>
     </div>
   </ConfirmDialog>
+  </template>
 </template>

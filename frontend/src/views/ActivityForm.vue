@@ -6,7 +6,7 @@ import { formatDay, offset, validDate } from '../app/dates'
 import ActivityMark from '../components/rhythm/ActivityMark.vue'
 import type { Problem } from '../api/demo'
 
-const props=defineProps<{day:string; today:string; date:string; row?:ActivityRecord; operationIndex:number; disabled:boolean; problem?:Problem}>()
+const props=defineProps<{day:string; today:string; date:string; row?:ActivityRecord; personal?:boolean; operationIndex?:number; disabled:boolean; problem?:Problem}>()
 const emit=defineEmits<{save:[entry:Entry];cancel:[];dirty:[]}>()
 const original=props.row?.entry
 const physical=original?.activity_type==='rest'?undefined:original
@@ -15,7 +15,7 @@ const draft=reactive({
   minutes:physical?.duration_minutes.toString()??'', distance:physical && 'distance_km' in physical?physical.distance_km?.replace('.',',')??'':'',
   effort:physical?.effort, discomfort:physical?.discomfort
 })
-const start=offset(props.day,-13)
+const start=computed(()=>props.personal?'0001-01-01':offset(props.day,-13))
 const today=computed(()=>props.day===props.today)
 const travel=computed(()=>draft.type==='walk'||draft.type==='light_jog')
 const errors=ref<Record<string,string>>({})
@@ -47,7 +47,7 @@ function save(){
   const {date,type,minutes,effort,discomfort}=draft
   const distance=draft.distance.trim().replace(',','.')
   const e:Record<string,string>={}
-  if(!validDate(date)||date<start||date>props.day) e.activity_date='Elige una fecha de estas dos semanas.'
+  if(!validDate(date)||date<start.value||date>props.day) e.activity_date=props.personal?'Elige una fecha válida que no sea futura.':'Elige una fecha de estas dos semanas.'
   if(!type) e.activity_type='Elige una actividad o descanso.'
   if(type && type!=='rest'){
     if(!/^[1-9][0-9]{0,5}$/.test(minutes)) e.duration_minutes='Escribe entre 1 y 999999 minutos enteros.'
@@ -73,7 +73,7 @@ function step(n:number){
   <div class="grid registration">
     <aside>
       <h1 tabindex="-1">{{row?'Editar actividad':'Registrar actividad'}}</h1>
-      <p>Usa solo datos ficticios. Puedes registrar varias actividades en un día.</p>
+      <p><template v-if="!personal">Usa solo datos ficticios. </template>Puedes registrar varias actividades en un día.</p>
       <div v-if="draft.type" class="actions notice">
         <ActivityMark :type="draft.type"/>
         <strong>{{labels[draft.type]}} {{draft.minutes?draft.minutes+' min':''}}</strong>

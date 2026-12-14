@@ -1,18 +1,28 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { Pencil, Trash2, Plus } from 'lucide-vue-next'
-import { labels, efforts, discomforts, type ActivityRecord, type DemoResult } from '../api/types'
+import { labels, efforts, discomforts, type ActivityRecord, type Dashboard } from '../api/types'
 import { formatDay } from '../app/dates'
 import RhythmStrip from '../components/rhythm/RhythmStrip.vue'
 import ActivityMark from '../components/rhythm/ActivityMark.vue'
 
-const props=defineProps<{result:DemoResult; history:boolean; disabled:boolean; selected:string}>()
+const props=defineProps<{profile:{display_name:string}; dashboard:Dashboard; records?:ActivityRecord[]; history:boolean; disabled:boolean; selected:string}>()
 defineEmits<{
   select:[date:string]; add:[date:string]; edit:[item:ActivityRecord]; remove:[item:ActivityRecord]
   correct:[item:ActivityRecord]
 }>()
-const t=computed(()=>props.result.dashboard.timeline)
+const t=computed(()=>props.dashboard.timeline)
 const ordered=computed(()=>[...t.value.days].reverse())
+const groups=computed(()=>{
+  if(!props.records)return ordered.value
+  const days=new Map<string,ActivityRecord[]>()
+  for(const row of props.records){
+    const date=row.entry.activity_date
+    if(!days.has(date))days.set(date,[])
+    days.get(date)!.push(row)
+  }
+  return Array.from(days,([date,entries])=>({date,entries}))
+})
 const recent=computed(()=>ordered.value.find(d=>d.entries.length))
 const day=computed(()=>t.value.days.find(d=>d.date===props.selected))
 const deleting=ref('')
@@ -35,8 +45,8 @@ function describe(row:ActivityRecord) {
 <template>
   <div :class="{grid:!history,overview:true}">
     <section>
-      <div class="eyebrow">{{formatDay(result.dashboard.reference_date)}}</div>
-      <h1 tabindex="-1">{{history?'Historial':'Hola, '+result.profile.display_name}}</h1>
+      <div class="eyebrow">{{formatDay(dashboard.reference_date)}}</div>
+      <h1 tabindex="-1">{{history?'Historial':'Hola, '+profile.display_name}}</h1>
       <p v-if="!recent" class="lead">No hay registros en estas dos semanas.</p>
       <div v-else-if="!history" class="recent">
         <h3>Tu último registro</h3>
@@ -76,10 +86,11 @@ function describe(row:ActivityRecord) {
       <p>Descansos registrados · {{t.rest_entries}}<br>Días activos consecutivos al cierre · {{t.trailing_run}}<br>Mayor serie de días activos · {{t.longest_run}}</p>
     </section>
     <section v-if="day || history" class="rule" aria-label="Detalle de registros">
-      <div class="row"><h2>{{day?'Detalle del día':'Registros'}}</h2>
+      <div class="row"><h2>{{day?'Detalle del día':records?'Todos los registros':'Registros'}}</h2>
         <button v-if="day && history" class="link" @click="$emit('select','')">Ver todos los días</button>
       </div>
-      <article v-for="group in (day?[day]:ordered)" :key="group.date" :data-detail="group.date">
+      <slot v-if="!day" name="filters"/>
+      <article v-for="group in (day?[day]:groups)" :key="group.date" :data-detail="group.date">
         <h3 tabindex="-1">{{formatDay(group.date)}}</h3>
         <span v-if="!group.entries.length" class="muted">Sin información</span>
         <div v-for="row in group.entries" :key="row.activity_id" class="record" :data-record="row.activity_id">
@@ -107,6 +118,7 @@ function describe(row:ActivityRecord) {
         </div>
         <button v-if="day || !group.entries.length" class="link" :disabled="disabled" @click="$emit('add',group.date)"><Plus :size="18"/> Añadir un registro</button>
       </article>
+      <slot v-if="!day" name="pagination"/>
     </section>
   </div>
 </template>

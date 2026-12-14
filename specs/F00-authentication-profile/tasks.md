@@ -191,7 +191,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T15 — Connect onboarding, profile reads and updates to the private owner
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T14, F05-T09
 - Scope — AUTH-D · F00-R16. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC36|F00-TC37|F00-TC38"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -264,3 +264,7 @@ Account forms behind the adapter seam. Typecheck, build and test:contract -- --g
 ### IMP-04.2 · 2026-12-14 COT · F00-T12, F00-T13, F00-T14 · IMPLEMENTED
 
 Typecheck, build, targeted test:contract -- --grep F00-TC passed 8/8 (6.6s). Exercised delayed SDK completion, renewal, malformed reads, exact replay, race, eviction and GET-only recovery using test-process Memory. Next AUTH-D starting F05-T09. Full gates pending.
+
+### IMP-04.2 · 2026-12-14 COT · F00-T15 · IMPLEMENTED
+
+Integrated personal routes, profile, dashboard, full history, records and safety actions. Typecheck, build (2.55s) and all 13 current contract tests passed (18.0s). Next F00-T16 including interaction and safety fault injection. Live gate remains pending.

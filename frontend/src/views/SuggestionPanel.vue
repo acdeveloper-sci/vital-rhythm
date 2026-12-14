@@ -4,7 +4,7 @@ import { labels, type Dashboard, type Question } from '../api/types'
 import { formatDay } from '../app/dates'
 import ActivityMark from '../components/rhythm/ActivityMark.vue'
 
-const props=defineProps<{dashboard:Dashboard; today:string; insights:boolean; disabled:boolean}>()
+const props=defineProps<{personal?:boolean; dashboard:Dashboard; today:string; insights:boolean; disabled:boolean}>()
 defineEmits<{answer:[question:Question]}>()
 const idea=computed(()=>props.dashboard.recommendation)
 const focus={gentle:'Suave',habitual:'Habitual',recovery:'Recuperación',variety:'Variedad'}
@@ -19,6 +19,7 @@ function context(q:Question){
   if(q.kind==='gap') return ''
   const entries=props.dashboard.timeline.days.find(d=>d.date===q.original_date)?.entries??[]
   const i=entries.findIndex(r=>r.activity_id===q.activity_id)
+  if(i<0)return formatDay(q.original_date)+' · Registro anterior'
   const entry=entries[i].entry
   return formatDay(q.original_date,'short')+' · '+labels[entry.activity_type]+' · Registro '+(i+1)
 }
@@ -47,8 +48,8 @@ function context(q:Question){
         <p>{{context(q)}}<br v-if="context(q)">{{q.text}}</p>
         <button v-if="!insights" class="btn" :disabled="disabled" @click="$emit('answer',q)">Responder</button>
       </template>
-      <a v-if="insights && idea.questions.length" class="link" href="#/inicio">Responder en Inicio</a>
-      <a v-if="idea.questions.some(q=>q.kind==='gap')" class="link" href="#/registrar">Completar registros</a>
+      <a v-if="insights && idea.questions.length" class="link" :href="personal?'#/personal/inicio':'#/inicio'">Responder en Inicio</a>
+      <a v-if="idea.questions.some(q=>q.kind==='gap')" class="link" :href="personal?'#/personal/registrar':'#/registrar'">Completar registros</a>
     </div>
     <div v-if="insights">
       <h2>En estas dos semanas</h2>
@@ -58,7 +59,7 @@ function context(q:Question){
       </div>
     </div>
     <div v-else class="row support">
-      <span>Según tus registros</span><a class="link" href="#/insights">Ver Insights</a>
+      <span>Según tus registros</span><a class="link" :href="personal?'#/personal/insights':'#/insights'">Ver Insights</a>
     </div>
   </div>
 </template>

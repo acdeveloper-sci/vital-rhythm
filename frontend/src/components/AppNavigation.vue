@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { House, List, BookOpen, UserRound, Plus } from 'lucide-vue-next'
-defineProps<{route:string}>()
+defineProps<{route:string;personal?:boolean}>()
 const destinations = [
   ['inicio','Inicio',House],['historial','Historial',List],['registrar','Registrar',Plus],
   ['insights','Insights',BookOpen],['perfil','Perfil',UserRound],
@@ -8,7 +8,7 @@ const destinations = [
 </script>
 <template>
   <nav aria-label="Navegación principal">
-    <a v-for="[id,label,icon] in destinations" :key="id" :href="'#/'+id"
+    <a v-for="[id,label,icon] in destinations" :key="id" :href="(personal?'#/personal/':'#/')+id"
        :class="{btn:id==='registrar',action:id==='registrar'}"
        :aria-current="route===id?'page':undefined">
       <component :is="icon" aria-hidden="true" />

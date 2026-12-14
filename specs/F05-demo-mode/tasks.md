@@ -170,7 +170,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F05-T09 — Separate owners and introduce shared presentation inputs
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T14, F05-T08
 - Scope — AUTH-D · F05-R10. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F05-TC20|F05-TC21"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -190,3 +190,7 @@ Drafted F05-R10 with 2 mapped criteria and cases. All new tasks pending. [Index]
 ### IMP-04.2 · Local implementation authorization · 2026-12-14 COT
 
 PO approved f0be9fd after favorable independent review. Resume verified develop and origin/develop at that revision, clean worktree, 37 accepted and 16 pending tasks. AUTH-A through AUTH-E local work only. Password minimum 12 characters without composition rules, preserve B3.3 including F02-TC40. No cloud operations or production bypass. F00-T17 remains pending separate authorization. First action F00-T08.
+
+### IMP-04.2 · 2026-12-14 COT · F05-T09 · IMPLEMENTED
+
+Integrated personal routes, profile, dashboard, full history, records and safety actions. Typecheck, build (2.55s) and all 13 current contract tests passed (18.0s). Next F00-T16 including interaction and safety fault injection. Live gate remains pending.

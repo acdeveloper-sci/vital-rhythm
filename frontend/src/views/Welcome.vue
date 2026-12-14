@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ArrowRight } from 'lucide-vue-next'
+defineProps<{enabled:boolean;unavailable?:boolean}>()
 function explore(){location.hash='/demo'}
 </script>
 <template>
@@ -8,7 +9,8 @@ function explore(){location.hash='/demo'}
       <h1 tabindex="-1">Tu compañero para mantenerte en movimiento.</h1>
       <p class="lead">Registra tus caminatas, trotes, calistenia y tai-chi. Descubre el ritmo de tu rutina y encuentra ideas para mañana.</p>
       <a href="#/demo" @keydown.space.prevent="explore" class="btn action">Explorar demostración <ArrowRight aria-hidden="true"/></a>
-      <p class="muted">Con datos ficticios, sin necesidad de cuenta.<br>El acceso personal aún no está disponible.</p>
+      <p class="muted">Con datos ficticios, sin necesidad de cuenta.<template v-if="!enabled"><br>{{unavailable?'El acceso personal no está disponible en este navegador. Puedes explorar la demostración.':'El acceso personal aún no está disponible.'}}</template></p>
+      <div v-if="enabled" class="actions"><a class="btn" href="#/entrar">Iniciar sesión</a><a class="link" href="#/crear">Crear cuenta</a></div>
     </div>
     <div class="example"><slot/></div>
   </section>
