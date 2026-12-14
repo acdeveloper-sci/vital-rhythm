@@ -126,3 +126,20 @@ When browser contexts or scenarios change, the UI shall isolate fictional histor
 | F05-R09-AC01 | Valid, missing, copied or inaccessible storage | Reload, duplicate, open another tab or deny storage | Only an eligible same-session recovery can restore after validation. Independent opens start clean. Unavailable recovery never blocks a fresh demo. No automatic use of inherited edits or cross-tab effects. |
 | F05-R09-AC02 | Edited session | Cancel reset, fail reset, then successfully reset | Preserve the confirmed state until success. Empty log at original D restores pristine scenario, including alarm state and operation budget. |
 | F05-R09-AC03 | Active or pending session | Exit, use Back and reselect | Drop local session, transient answers and prior responses. New selection starts unanchored and pristine. No personal storage or identity access. |
+
+# IMP-04.1 · Personal integration
+
+As a visitor, I want to explore fictional examples without exposing my account. The PO approved decisions A1–A5 and I1–I6 on 2026-12-14 COT. This incremental specification awaits PO review. Earlier exclusions describe their original increments. Infrastructure changes, P1, advanced account management and changes to the accepted API or safety rules remain outside scope.
+
+[Integration boundaries](../personal-integration.md) · [Design and tests](design.md) · [Tasks](tasks.md)
+
+## F05-R10 — Explicit mode boundaries
+
+Source — A3–A5, F05.01–06 · AUTH-D
+
+When visitors switch contexts the shell shall isolate public replay, personal sessions and their side effects.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F05-R10-AC01 | Anonymous or authenticated visitor | Choose either mode and return | Public preview and replay have no bearer, personal locator or personal field. Demo state never seeds personal data. |
+| F05-R10-AC02 | Isolated or ambiguous storage | Reload or duplicate a tab | Keep explicit demo recovery and memory fallback independent of Auth token storage. No implicit personal entry from demo. |

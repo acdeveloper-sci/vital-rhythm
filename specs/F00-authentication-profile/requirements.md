@@ -98,3 +98,126 @@ Before frontend verification, the lead shall demonstrate accessible real interac
 |---|---|---|---|
 | F00-R08-AC01 | Mobile, desktop, zoom and breakpoint matrix | Traverse routes, dialogs and invalid forms | No horizontal overflow, clipped content, hidden focus or blocked control. Keyboard, contrast, labels, touch and reduced motion checks pass. |
 | F00-R08-AC02 | Clean locked build and real local API | Run integrated suite and review captures | Record passing commands, actual interactions, network provenance, visual findings and gaps per case. No critical flow rests on simulated events or mocks. |
+
+# IMP-04.1 · Personal integration
+
+As a visitor, I want to sign in and recover my own account and profile safely. The PO approved decisions A1–A5 and I1–I6 on 2026-12-14 COT. This incremental specification awaits PO review. Earlier exclusions describe their original increments. Infrastructure changes, P1, advanced account management and changes to the accepted API or safety rules remain outside scope.
+
+[Integration boundaries](../personal-integration.md) · [Design and tests](design.md) · [Tasks](tasks.md)
+
+## F00-R09 — Public configuration and adapter
+
+Source — A1–A3, I3–I4, F00.01–04 · AUTH-A
+
+On application startup the shell shall enable personal access only with valid public configuration and protected Amplify token storage.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R09-AC01 | Valid environment | Initialize once | The configured pool and public client match A1–A2 and SRP. No secret or Identity Pool. |
+| F00-R09-AC02 | Missing configuration or unavailable storage | Open the welcome view | Explain personal unavailability in Spanish and allow the public demo. No fallback to persistent token storage. |
+| F00-R09-AC03 | Working storage | Authenticate and reload | Only library-managed auth material occupies its session namespace. Profile and activity data stay in memory. |
+
+## F00-R10 — Registration and email verification
+
+Source — A1–A2, F00.01–02 · AUTH-B
+
+When a visitor creates an account the UI shall guide them through email verification before personal access.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R10-AC01 | New email | Enter invalid email or a short or mismatched password | Inline Spanish errors prevent submission. A valid matching password meeting policy can proceed. |
+| F00-R10-AC02 | Pending registration | Submit, resend and confirm | Only the requested action runs once. Verification leads to explicit sign-in without creating a profile. |
+| F00-R10-AC03 | Existing or throttled account | Retry registration or resend | Safe recovery options remain reachable without exposing raw provider details or account existence through copy. |
+
+## F00-R11 — Sign-in and sign-out
+
+Source — A1–A3, F00.03, F00.08 · AUTH-B
+
+When credentials are submitted the application shall distinguish confirmed sign-in, incomplete challenges and failure, and support explicit exit.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R11-AC01 | Verified account | Sign in via email and SRP | Only completed sign-in and a usable session allow entry to the profile gate. |
+| F00-R11-AC02 | Failed or pending sign-in | Repeat activation, cancel or return late | One attempt runs at a time. No raw error or unintended session becomes visible. |
+| F00-R11-AC03 | Active account | Sign out and navigate Back | Personal state and tokens are cleared locally. No protected screen reappears even after remote failure. |
+
+## F00-R12 — Password recovery
+
+Source — A1–A2, F00.04 · AUTH-B
+
+When a visitor requests recovery the UI shall support email code delivery and password reset without granting a session.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R12-AC01 | Signed-out visitor | Request recovery | Delivery instructions remain neutral. Navigation back to sign-in is available. |
+| F00-R12-AC02 | Pending recovery | Confirm a new password | Only valid confirmation reaches success and returns to explicit sign-in. |
+
+## F00-R13 — Subject-bound session
+
+Source — A3, A5, F00.03, F00.08 · AUTH-C
+
+While personal mode is active the session owner shall guard all protected effects by current subject and generation.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R13-AC01 | Valid refresh capability | Access expires during concurrent reads | One shared renewal supplies access tokens for the same subject. Reads resume at most once. |
+| F00-R13-AC02 | Invalid refresh or missing session | Resume a protected route | Personal state is discarded and reauthentication is required without looping or replaying writes. |
+| F00-R13-AC03 | In-flight requests | Exit, sign in again or switch users | Abort pending operations and ignore stale data, errors, navigation and finalizers even at equal versions. |
+
+## F00-R14 — Protected transport and response validation
+
+Source — A5, I3, F00.08 · AUTH-C
+
+When invoking a personal operation the client shall enforce the pinned access-token-only contract and publish only validated responses.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R14-AC01 | Eight personal operations | Build and decode each exchange | Requests and successes agree with the binding table. Only the configured API receives the access token. |
+| F00-R14-AC02 | Invalid payload or error | Receive an unexpected shape or status | No partial snapshot or unsafe text is published. Field and service errors have Spanish recovery paths. |
+| F00-R14-AC03 | Untrusted client | Call a protected route | Gateway and backend trust checks cannot be replaced by a client header or test flag. |
+
+## F00-R15 — Versioned mutations and reconciliation
+
+Source — A3, A5, F00-R03 · AUTH-C
+
+When a personal write is attempted the session owner shall serialize the intent, preserve exact retry identity and resolve conflicts explicitly.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R15-AC01 | One submitted intent | Lose a successful response and retry | One mutation commits. Method, target, query, body, expected version and key are identical on retry. |
+| F00-R15-AC02 | Conflicting actions | Receive a conflict or missing locator | No automatic rebase. Discard obsolete targeting, refresh and require review before a new key. |
+| F00-R15-AC03 | Uncertain adverse change | Timeout, lose a reply or fail dashboard refresh | No stale exercise guidance appears in any personal view until safely reconciled. |
+
+## F00-R16 — Recoverable personal profile
+
+Source — A4–A5, F00.05–07 · AUTH-D
+
+After authentication the application shall resolve the profile before allowing activity work and support complete profile replacement.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R16-AC01 | New or interrupted onboarding | Get profile | Only contractual profile_missing opens creation. Other errors allow recovery without a blind PUT. |
+| F00-R16-AC02 | Missing profile | Submit valid profile fields | Complete PUT at version zero creates once with 201. Successful reload skips onboarding. |
+| F00-R16-AC03 | Existing profile | Read and edit in another session | All fields round-trip with 200, current version and server day. Email remains with Cognito. |
+
+## F00-R17 — Local personal integration gate
+
+Source — A1–A5, I5, RNF01–13 · AUTH-E
+
+Before requesting cloud integration the team shall verify local behavior and preserve accepted regressions with separately labelled evidence.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R17-AC01 | Locked trees | Run the local protocol | All 97 backend and 55 existing frontend tests remain exercised alongside the new cases. No auth bypass exists. |
+| F00-R17-AC02 | Custom forms and protected views | Complete the responsive and interaction matrix | Visible focus, accessible feedback and reachable actions survive all required widths. No critical overflow or browser errors. |
+
+## F00-R18 — Live personal acceptance gate
+
+Source — A1–A5, I1–I6, F00.01–08 · AUTH-E
+
+Before final personal acceptance the team shall demonstrate the same flows on a separately authorized deployment with real provider boundaries.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F00-R18-AC01 | Authorized environment and two synthetic users | Exercise Cognito and the hosted application | Registration, verified email, SRP, recovery, renewal, logout and persistence work across sessions and devices. |
+| F00-R18-AC02 | Real Gateway, Lambda and DynamoDB | Attempt unauthorized and concurrent use | Only owned data are returned or changed. CORS, versioning, safety and HTTPS demo recovery pass independently. |

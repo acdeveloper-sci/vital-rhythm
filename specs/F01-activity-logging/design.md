@@ -120,3 +120,25 @@ Use [the browser protocol](../browser-verification.md) and the linked criterion 
 | F01-TC16 | F01-R08-AC03 | Try minutes 0, 1, 999999, 1000000, 2.5 and empty. Try km blank, 0, 0,001, 999999.999, 1.0001 and 1e2. Inspect wire and invalid-submit request counts. |
 | F01-TC17 | F01-R09-AC01 | Execute Carlos sequence in browser protocol. Separately move a same-day row to D−1 and verify ID, revision, new date, untouched sibling, cancelled delete then confirmed removal. |
 | F01-TC18 | F01-R09-AC02 | Delay POST and activate submit twice with pointer/Enter. Interrupt, retry, then provoke invalid_replay with an obsolete revision. Inspect log length, corrected draft and announcements. |
+
+# IMP-04.1 · Personal integration design
+
+Draft awaiting PO review. [Requirements](requirements.md) · [Shared design](../personal-integration.md) · [Tasks](tasks.md)
+
+### F01-R10 · Shared form, personal locator
+
+The caller supplies a personal date policy to ActivityForm. Use the server reference_date D in the profile zone, with no D−13 minimum. “Hoy” and “Ayer” refer to D and D−1 only while current. Display the civil date in Spanish without converting it through an instant. Recheck D on return, rollover, zone change and before a stale submission. Preserve literal dates, including dates temporarily ahead of a changed local D. Do not permit a future entry on write.
+
+Reuse conditional fields and bounds from F01-R08, including integer duration, positive optional distance as decimal text for walk and light_jog only, explicit effort and discomfort for each physical activity, and only activity_type and activity_date for rest. No artificial daily limit. Personal POST and PATCH send Entry directly without a replay envelope. Multiple rows on one day have separate actions and require explicit deletion confirmation. “Cancelar” and Escape make no write.
+
+At edit or delete capture activity_id, revision and entry.activity_date as original_date from the chosen personal Record. Check subject, generation, version and locator before sending. Preserve the old date in the query on moves. A successful Mutation returns state_version, activity_id, revision and activity_date. Verify revision 1 on creation and the same ID with the next revision on edit. Removed returns state_version and activity_id. Drop obsolete confirmations and cursors. On confirmed change refresh both views, select the affected date where visible or return to its history context outside the fortnight. Restore a sensible heading if the last row disappeared. Never generate record IDs, carry answers across revisions or assume an HTTP failure means no change. Apply the [write protocol](../personal-integration.md).
+
+### Personal verification cases
+
+Use the [verification protocol](../personal-verification.md). Each linked criterion supplies the required outcome. Local doubles exercise client transitions. Repeat service-dependent behavior with real boundaries under F00-T17. Isolated fault injection remains labelled separately.
+
+| Case | Criterion | Environment | Setup and action | Required observation |
+| --- | --- | --- | --- | --- |
+| F01-TC19 | F01-R10-AC01 | Local + live | Add all four types, measured and unmeasured travel, mixed rest and activity at D, D−13, D−14 and earlier. Try D+1 and a 33rd personal write. | Accept past dates beyond the visible fortnight and multiple sessions on D. Reject future dates and inapplicable fields. |
+| F01-TC20 | F01-R10-AC02 | Local + live | Move one of two same-day rows across pages, check the sibling and invalidated answer. Cancel then confirm bodyless DELETE and retry after loss. | Only the intended ID changes. A move retains ID, advances revision and uses the old date. Confirm deletion separately. |
+| F01-TC21 | F01-R10-AC03 | Local + live | Race edit against move and delete. Check form recovery, selected day, list, dashboard and Insights after reconciliation. | Stop, refresh current data and require a fresh action. No duplicate or stale details persist. |

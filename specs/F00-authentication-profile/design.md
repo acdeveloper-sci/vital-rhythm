@@ -100,3 +100,57 @@ Use [the browser protocol](../browser-verification.md) and the linked criterion 
 | F00-TC13 | F00-R07-AC01 | For all three, compare Perfil to the successful payload. Inspect network for personal calls. Use its reset and exit controls. |
 | F00-TC14 | F00-R08-AC01 | Run the full reflow and accessibility matrix in the browser protocol, including real focus traversal with sticky bars, dialogs and error summaries. |
 | F00-TC15 | F00-R08-AC02 | From fresh locked dependencies check generated types, typecheck, build, run the real suite, inspect all required screenshots and record pass/fail and pending manual checks. |
+
+# IMP-04.1 · Personal integration design
+
+Draft awaiting PO review. [Requirements](requirements.md) · [Shared design](../personal-integration.md) · [Tasks](tasks.md)
+
+### F00-R09–R15 · Identity and transport
+
+Apply AUTH-A through AUTH-C of the [shared design](../personal-integration.md). Account forms own transient email, codes and validation. The SDK owns credentials. The personal session owns a single subject and generation, version, pending command and cancellable reads. The account adapter reports typed next steps rather than navigating or writing a profile. Resolve sign-in and renewal before protected navigation. Session teardown always wins over late callbacks. Confirm the effective SDK storage behavior using an isolated test origin. Reject any silent durable fallback.
+
+### F00-R16 · First access and profile
+
+Render “Configura tu perfil” only after a validated GET profile 404 profile_missing for this subject. Block activity routes until completion. Collect “Nombre o alias”, “Edad en años”, “Actividades preferidas” and “Zona horaria”. Show verified account email read-only from Cognito when available, never duplicate it in Users or derive the subject from it. No clinical questions. Suggest the browser’s supported IANA zone for review on creation. Retain the stored zone on later devices unless the user explicitly changes it.
+
+Send exactly display_name (trimmed, nonblank, no control characters, 1–80 characters), age (integer 1–999, a wire bound), preferred_activities (required array of 0–4 unique physical codes, order immaterial) and timezone (valid supported IANA key, 1–64 characters). No user ID, state or email in ProfileInput. “Guardar perfil” sends all four fields. Profile adds state_version and reference_date. Handle a creation race by reading the winner and asking for review, never overwriting it automatically. On refresh or return after interruption start at GET profile, with no persisted draft. Existing profile opens the dashboard. A transient outage offers “Reintentar” and “Cerrar sesión”, never a placeholder profile.
+
+“Editar perfil” preloads the latest projection. Explain that changing zone can change the local reference day and recommendations without rewriting activity dates. Cancel discards only the draft. After PUT refresh dashboard, gap, restrictions, history and date shortcuts. If a pending day-dependent form was based on another D, discard its stale targeting and require confirmation again. Keep account email and password changes outside profile PUT.
+
+### F00-R17–R18 · Evidence boundaries
+
+Run the [personal verification gates](../personal-verification.md) separately. F00-T16 records local readiness with doubles identified. F00-T17 requires authorized real services, a reviewed revision, and independent evidence for every provider-dependent path. Local checks cannot establish Cognito delivery, JWT authorizer behavior, CORS or DynamoDB isolation.
+
+### Personal verification cases
+
+Use the [verification protocol](../personal-verification.md). Each linked criterion supplies the required outcome. Local doubles exercise client transitions. Repeat service-dependent behavior with real boundaries under F00-T17. Isolated fault injection remains labelled separately.
+
+| Case | Criterion | Environment | Setup and action | Required observation |
+| --- | --- | --- | --- | --- |
+| F00-TC16 | F00-R09-AC01 | Local + live | Compare adapter input with declared pool settings. Reject a secret, foreign region, bogus API origin and missing client independently. | The configured pool and public client match A1–A2 and SRP. No secret or Identity Pool. |
+| F00-TC17 | F00-R09-AC02 | Local + live | Block storage APIs, simulate quota failure and omit each public value. Observe zero personal requests and a usable selector. | Explain personal unavailability in Spanish and allow the public demo. No fallback to persistent token storage. |
+| F00-TC18 | F00-R09-AC03 | Local + live | Inspect storage categories before and after reload and sign-out. Confirm no token in localStorage, URLs, build or logs. | Only library-managed auth material occupies its session namespace. Profile and activity data stay in memory. |
+| F00-TC19 | F00-R10-AC01 | Local + live | Try 11 then 12 compliant characters, invalid email and mismatch. Check focus and call count. | Inline Spanish errors prevent submission. A valid matching password meeting policy can proceed. |
+| F00-TC20 | F00-R10-AC02 | Local + live | Double activate, go Back, re-enter email and try incorrect, expired and fresh codes. Observe no account password retained. | Only the requested action runs once. Verification leads to explicit sign-in without creating a profile. |
+| F00-TC21 | F00-R10-AC03 | Local + live | Inject duplicate user, throttling and delivery failure. Check no automatic resend or account enumeration message. | Safe recovery options remain reachable without exposing raw provider details or account existence through copy. |
+| F00-TC22 | F00-R11-AC01 | Local + live | Drive successful, unconfirmed, reset-required and unsupported next steps. Assert routing and zero protected reads for incomplete steps. | Only completed sign-in and a usable session allow entry to the profile gate. |
+| F00-TC23 | F00-R11-AC02 | Local + live | Delay success across cancellation and inject wrong password, timeout and service outage. Inspect progress, focus and cleanup. | One attempt runs at a time. No raw error or unintended session becomes visible. |
+| F00-TC24 | F00-R11-AC03 | Local + live | Exercise exit from history and profile with success and provider error. Revisit by hash, reload and history traversal. | Personal state and tokens are cleared locally. No protected screen reappears even after remote failure. |
+| F00-TC25 | F00-R12-AC01 | Local + live | Compare known and unknown addresses, delayed response, cancellation and throttling. Inspect accessible copy. | Delivery instructions remain neutral. Navigation back to sign-in is available. |
+| F00-TC26 | F00-R12-AC02 | Local + live | Try mismatch, short password, bad and expired code and a valid retry. Verify old credentials fail and new credentials work in the live gate. | Only valid confirmation reaches success and returns to explicit sign-in. |
+| F00-TC27 | F00-R13-AC01 | Local + live | Expire tokens during two reads. Record token class only. Repeat with changed subject and repeated 401. | One shared renewal supplies access tokens for the same subject. Reads resume at most once. |
+| F00-TC28 | F00-R13-AC02 | Local + live | Deny refresh, return no token, ID only or malformed identity. Verify signed-out state and zero writes. | Personal state is discarded and reauthentication is required without looping or replaying writes. |
+| F00-TC29 | F00-R13-AC03 | Local + live | Release A’s delayed profile, dashboard, page, mutation and renewal after B enters. Repeat with A re-entering and a newer busy request. | Abort pending operations and ignore stale data, errors, navigation and finalizers even at equal versions. |
+| F00-TC30 | F00-R14-AC01 | Local + live | Exercise every method, success status and body including both profile PUT outcomes. Reject redirects, caller identity fields and wrong token class. | Requests and successes agree with the binding table. Only the configured API receives the access token. |
+| F00-TC31 | F00-R14-AC02 | Local + live | Inject nulls, extra fields, demo IDs, wrong success codes, broken dates, HTML, malformed JSON and every declared failure class. | No partial snapshot or unsafe text is published. Field and service errors have Spanish recovery paths. |
+| F00-TC32 | F00-R14-AC03 | Local + live | Check anonymous direct ASGI rejection locally. Test missing, ID, expired and wrong-client tokens through real Gateway at the live gate. | Gateway and backend trust checks cannot be replaced by a client header or test flag. |
+| F00-TC33 | F00-R15-AC01 | Local + live | Compare captured sanitized requests, double-submit and retry after a committed write. Repeat after another successful write evicts the receipt. | One mutation commits. Method, target, query, body, expected version and key are identical on retry. |
+| F00-TC34 | F00-R15-AC02 | Local + live | Race two writes at one version, change a body under one key and move a target. Check version, revision and duplicate-key branches. | No automatic rebase. Discard obsolete targeting, refresh and require review before a new key. |
+| F00-TC35 | F00-R15-AC03 | Local + live | Interrupt before and after commit, refresh the old snapshot, navigate and retry. Distinguish write success with failed read from unconfirmed write. | No stale exercise guidance appears in any personal view until safely reconciled. |
+| F00-TC36 | F00-R16-AC01 | Local + live | Return typed 404, generic 404, 401, 503 and network failure. Reload before creation and after a lost create response. | Only contractual profile_missing opens creation. Other errors allow recovery without a blind PUT. |
+| F00-TC37 | F00-R16-AC02 | Local + live | Check whitespace, controls, lengths 1/80/81, ages 0/1/999/1000, empty, duplicate and four preferences, invalid zone and concurrent first PUTs. | Complete PUT at version zero creates once with 201. Successful reload skips onboarding. |
+| F00-TC38 | F00-R16-AC03 | Local + live | Change alias, preferences and zone. Confirm no email or identity field in JSON. Refresh history, gap question and guidance. | All fields round-trip with 200, current version and server day. Email remains with Cognito. |
+| F00-TC39 | F00-R17-AC01 | Local | Compare baseline test inventory, contract generation, build, production bundle and routes with 289b1e6. Record failures and reruns. | All 97 backend and 55 existing frontend tests remain exercised alongside the new cases. No auth bypass exists. |
+| F00-TC40 | F00-R17-AC02 | Local | Use real keys, pointer and emulated touch including errors and dialogs. Inspect and record the prescribed screenshot pairs. | Visible focus, accessible feedback and reachable actions survive all required widths. No critical overflow or browser errors. |
+| F00-TC41 | F00-R18-AC01 | Live | Run the live protocol through the actual HTTPS origin and inspect deployed non-sensitive settings, delivery quota and token lifetimes. | Registration, verified email, SRP, recovery, renewal, logout and persistence work across sessions and devices. |
+| F00-TC42 | F00-R18-AC02 | Live | Run two-subject and two-device probes, safety races and full pages. Verify stored outcomes through fresh reads. Require PO review. | Only owned data are returned or changed. CORS, versioning, safety and HTTPS demo recovery pass independently. |

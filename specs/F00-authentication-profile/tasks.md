@@ -126,3 +126,125 @@ UI-E evidence for this ledger is in the [case review, exact commands, reruns, vi
 The PO accepted the work on F00-T04, F00-T05, F00-T06, F00-T07 in the public frontend and functional demo at 289b1e6 after favorable independent source review and visual review of shared screenshots. The PO reported testing a physical phone and tablet in portrait and landscape over the local network. Plain HTTP there produced a memory-only demo with no reload recovery. Verify recovery separately over deployed HTTPS. No further visual changes requested.
 
 This supplements the [original local evidence](../ui-evidence.md) without another automated run. The 97 backend and 55 frontend checks and previously recorded limits stand. Native duplication, real zoom, assistive readers and guaranteed browser cache restoration remain unverified. Personal flows and cloud acceptance are separate. Next step is the approved operational baseline and personal specification draft.
+
+# IMP-04.1 · Personal integration tasks
+
+Implementation gate — Pending PO approval of this draft and explicit implementation authorization. The approved A1–A5 and I1–I6 decisions do not authorize changes to resources or runtime code. [Requirements](requirements.md) · [Case definitions](design.md) · [Commit order](../personal-integration.md) · [Verification](../personal-verification.md)
+
+Local tests below use the proposed harness and the linked protocol. Run each grep against the applicable contract and browser suites. Record the matching IDs and exercise every case. A filter with no matching tests provides no evidence. Repeat provider-dependent checks under F00-T17.
+
+## F00-T08 — Define the typed configuration boundary and official Auth adapter
+
+- State — PENDING
+- Depends on — F00-T07
+- Scope — AUTH-A · F00-R09. Include mapped tests, review and sanitized evidence.
+- Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC16|F00-TC17|F00-TC18"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
+- PO acceptance — Pending
+
+## F00-T09 — Build accessible registration, confirmation and resend forms
+
+- State — PENDING
+- Depends on — F00-T08
+- Scope — AUTH-B · F00-R10. Include mapped tests, review and sanitized evidence.
+- Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC19|F00-TC20|F00-TC21"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
+- PO acceptance — Pending
+
+## F00-T10 — Connect custom sign-in, challenge routing and exit
+
+- State — PENDING
+- Depends on — F00-T09
+- Scope — AUTH-B · F00-R11. Include mapped tests, review and sanitized evidence.
+- Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC22|F00-TC23|F00-TC24"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
+- PO acceptance — Pending
+
+## F00-T11 — Implement recovery request, code and new password steps
+
+- State — PENDING
+- Depends on — F00-T10
+- Scope — AUTH-B · F00-R12. Include mapped tests, review and sanitized evidence.
+- Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC25|F00-TC26"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
+- PO acceptance — Pending
+
+## F00-T12 — Own renewal, invalidation and late completions
+
+- State — PENDING
+- Depends on — F00-T11
+- Scope — AUTH-C · F00-R13. Include mapped tests, review and sanitized evidence.
+- Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC27|F00-TC28|F00-TC29"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
+- PO acceptance — Pending
+
+## F00-T13 — Extend type generation, decoders and the personal Fetch boundary
+
+- State — PENDING
+- Depends on — F00-T12, F00-T03
+- Scope — AUTH-C · F00-R14. Include mapped tests, review and sanitized evidence.
+- Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC30|F00-TC31|F00-TC32"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
+- PO acceptance — Pending
+
+## F00-T14 — Implement the write coordinator, reconciliation and uncertainty barrier
+
+- State — PENDING
+- Depends on — F00-T13
+- Scope — AUTH-C · F00-R15. Include mapped tests, review and sanitized evidence.
+- Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC33|F00-TC34|F00-TC35"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
+- PO acceptance — Pending
+
+## F00-T15 — Connect onboarding, profile reads and updates to the private owner
+
+- State — PENDING
+- Depends on — F00-T14, F05-T09
+- Scope — AUTH-D · F00-R16. Include mapped tests, review and sanitized evidence.
+- Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC36|F00-TC37|F00-TC38"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
+- PO acceptance — Pending
+
+## F00-T16 — Run and document local regression and visual inspection
+
+- State — PENDING
+- Depends on — F00-T15, F01-T07, F02-T12, F03-T08, F05-T09
+- Scope — AUTH-E · F00-R17. Include mapped tests, review and sanitized evidence.
+- Verification — Run the full unfiltered local protocol and inspect the responsive evidence.
+- PO acceptance — Pending
+
+## F00-T17 — Run deferred live verification and submit sanitized evidence to the PO
+
+- State — PENDING
+- Depends on — F00-T16, separately approved live deployment and test access
+- Scope — AUTH-E · F00-R18. Include mapped tests, review and sanitized evidence.
+- Verification — Execute all five steps in the live protocol. Require both mapped cases and service-dependent checks to pass.
+- PO acceptance — Pending
+
+### Personal trace and execution history
+
+| Requirement | Criterion | Task | Test | Planned environment | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| F00-R09 | F00-R09-AC01 | F00-T08 | F00-TC16 | Local + live | Not run |
+| F00-R09 | F00-R09-AC02 | F00-T08 | F00-TC17 | Local + live | Not run |
+| F00-R09 | F00-R09-AC03 | F00-T08 | F00-TC18 | Local + live | Not run |
+| F00-R10 | F00-R10-AC01 | F00-T09 | F00-TC19 | Local + live | Not run |
+| F00-R10 | F00-R10-AC02 | F00-T09 | F00-TC20 | Local + live | Not run |
+| F00-R10 | F00-R10-AC03 | F00-T09 | F00-TC21 | Local + live | Not run |
+| F00-R11 | F00-R11-AC01 | F00-T10 | F00-TC22 | Local + live | Not run |
+| F00-R11 | F00-R11-AC02 | F00-T10 | F00-TC23 | Local + live | Not run |
+| F00-R11 | F00-R11-AC03 | F00-T10 | F00-TC24 | Local + live | Not run |
+| F00-R12 | F00-R12-AC01 | F00-T11 | F00-TC25 | Local + live | Not run |
+| F00-R12 | F00-R12-AC02 | F00-T11 | F00-TC26 | Local + live | Not run |
+| F00-R13 | F00-R13-AC01 | F00-T12 | F00-TC27 | Local + live | Not run |
+| F00-R13 | F00-R13-AC02 | F00-T12 | F00-TC28 | Local + live | Not run |
+| F00-R13 | F00-R13-AC03 | F00-T12 | F00-TC29 | Local + live | Not run |
+| F00-R14 | F00-R14-AC01 | F00-T13 | F00-TC30 | Local + live | Not run |
+| F00-R14 | F00-R14-AC02 | F00-T13 | F00-TC31 | Local + live | Not run |
+| F00-R14 | F00-R14-AC03 | F00-T13 | F00-TC32 | Local + live | Not run |
+| F00-R15 | F00-R15-AC01 | F00-T14 | F00-TC33 | Local + live | Not run |
+| F00-R15 | F00-R15-AC02 | F00-T14 | F00-TC34 | Local + live | Not run |
+| F00-R15 | F00-R15-AC03 | F00-T14 | F00-TC35 | Local + live | Not run |
+| F00-R16 | F00-R16-AC01 | F00-T15 | F00-TC36 | Local + live | Not run |
+| F00-R16 | F00-R16-AC02 | F00-T15 | F00-TC37 | Local + live | Not run |
+| F00-R16 | F00-R16-AC03 | F00-T15 | F00-TC38 | Local + live | Not run |
+| F00-R17 | F00-R17-AC01 | F00-T16 | F00-TC39 | Local | Not run |
+| F00-R17 | F00-R17-AC02 | F00-T16 | F00-TC40 | Local | Not run |
+| F00-R18 | F00-R18-AC01 | F00-T17 | F00-TC41 | Live | Not run |
+| F00-R18 | F00-R18-AC02 | F00-T17 | F00-TC42 | Live | Not run |
+
+### IMP-04.1 checkpoint · 2026-12-14 COT
+
+Drafted F00-R09, F00-R10, F00-R11, F00-R12, F00-R13, F00-R14, F00-R15, F00-R16, F00-R17, F00-R18 with 27 mapped criteria and cases. All new tasks pending. [Index](../README.md) records specification checks and the approval gate. No application or cloud tests run for this draft. Next action is PO review. After approval and authorization start F00-T08 only when its prerequisites are met.

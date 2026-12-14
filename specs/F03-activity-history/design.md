@@ -94,3 +94,28 @@ Use [the browser protocol](../browser-verification.md) and the linked criterion 
 | F03-TC12 | F03-R07-AC01 | Assert all fixture numbers against the oracle and API, including the four rows and continuity fields. Compare home and history after every mutation. |
 | F03-TC13 | F03-R07-AC02 | Add a 1.25 km walk to an unmeasured walking day and one rest. Check km and measured/applicable against response, mixed state and separate edit/delete targets. |
 | F03-TC14 | F03-R07-AC03 | Remove all four Luis rows, inspect 14 unknown days, use add from one day, move it and change profile by new selection. Compare with a failed initial load. |
+
+# IMP-04.1 · Personal integration design
+
+Draft awaiting PO review. [Requirements](requirements.md) · [Shared design](../personal-integration.md) · [Tasks](tasks.md)
+
+### F03-R08 · Coherent dashboard
+
+Map Profile and Dashboard to the same overview and rhythm inputs used by demo. Verify matching owner context, state_version, timezone and reference_date, timeline days D−13 through D and recommendation for D+1. Reload on drift. Activity details retain individual minutes, rest, gaps and confirmation context. Use the complete server projection for the two-week indicators and guidance even before loading any history page. Dashboard may include questions based on older history. Do not reconstruct it from the listing. Preserve alarm priority on slow, failed and empty views.
+
+### F03-R09 · Full personal history
+
+Place “Todos los registros” after the recent rhythm with a distinct scope and “Cargar más” action. Start without bounds for all retained history. Optional inclusive from and to must be real civil dates in order. Send limit from 1 through 100 (default 25). Preserve the server’s descending activity_date then activity_id order. Use Page.state_version, items and optional next_cursor. Record contains activity_id, revision, entry and optional confirmation. Use the opaque, URL-encoded cursor only with the identical subject, generation, version, range and limit. Omit absent parameters. Never infer completion from a short page. Stop when next_cursor is absent.
+
+Prevent duplicate loads. Reject duplicate records, nonadvancing cursors, malformed pages and mixed-version appends. On a transport error retain validated same-chain rows, label partial loading and retry that page only. Reset from the first page after 409, invalid cursor, filter change, mutation or owner change. Drop obsolete details. Keep empty, unavailable and exhausted states distinct. Announce new rows, preserve keyboard position and expose each record’s edit, delete and applicable correction commands, including outside the visible fortnight. Never use a demo replay limit or treat an unloaded record as a rest.
+
+### Personal verification cases
+
+Use the [verification protocol](../personal-verification.md). Each linked criterion supplies the required outcome. Local doubles exercise client transitions. Repeat service-dependent behavior with real boundaries under F00-T17. Isolated fault injection remains labelled separately.
+
+| Case | Criterion | Environment | Setup and action | Required observation |
+| --- | --- | --- | --- | --- |
+| F03-TC15 | F03-R08-AC01 | Local + live | Compare server totals, mixed days, rest, gaps, long values and selected detail in both modes. Include empty history and old data outside D−13. | The same chronological 14 days, individual sessions and supplied indicators appear in both views. |
+| F03-TC16 | F03-R08-AC02 | Local + live | Deliver malformed and out-of-order snapshots, 409 and 503. Verify accessible recovery and coherent version, date and zone. | No mixed-version analytics or fabricated empty result. Refresh invalidated views from the server. |
+| F03-TC17 | F03-R09-AC01 | Local + live | Traverse 101 records with limits 1, 25 and 100. Split same-date records, test inclusive ranges, empty and final pages. | Display each row once in returned order through the final page, independently of the fortnight. |
+| F03-TC18 | F03-R09-AC02 | Local + live | Change version between pages, change filters, inject a repeated cursor, 422 and transport loss. Verify safe restart and focus. | Discard invalid chains. Never append mixed versions or leak cursors across users. |

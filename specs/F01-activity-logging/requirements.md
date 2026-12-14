@@ -126,3 +126,21 @@ When a visitor commits a change, the UI shall update every dependent view from t
 |---|---|---|---|
 | F01-R09-AC01 | Two sessions on one day | Add, edit one, move it and remove it after confirmation | Stable ID and current original date/revision target one row. Both views, totals and guidance update once. Cancel and declined delete do nothing. |
 | F01-R09-AC02 | Pending or rejected write | Double submit, disconnect, retry or return a conflict | One candidate per intent. Preserve valid log, field draft and actionable error. No early success, silent retarget or duplicate entry. |
+
+# IMP-04.1 · Personal integration
+
+As a visitor, I want to maintain my records across days and devices. The PO approved decisions A1–A5 and I1–I6 on 2026-12-14 COT. This incremental specification awaits PO review. Earlier exclusions describe their original increments. Infrastructure changes, P1, advanced account management and changes to the accepted API or safety rules remain outside scope.
+
+[Integration boundaries](../personal-integration.md) · [Design and tests](design.md) · [Tasks](tasks.md)
+
+## F01-R10 — Personal activity changes
+
+Source — A4–A5, F01.01–06 · AUTH-D
+
+When a profile owner records or corrects activity the UI shall use personal civil dates and exact versioned locators.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F01-R10-AC01 | Existing profile | Submit sessions and rest | Accept past dates beyond the visible fortnight and multiple sessions on D. Reject future dates and inapplicable fields. |
+| F01-R10-AC02 | Own record | Edit, move and remove it | Only the intended ID changes. A move retains ID, advances revision and uses the old date. Confirm deletion separately. |
+| F01-R10-AC03 | Changed or missing target | Receive 404 or 409 | Stop, refresh current data and require a fresh action. No duplicate or stale details persist. |

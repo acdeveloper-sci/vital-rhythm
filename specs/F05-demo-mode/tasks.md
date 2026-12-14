@@ -161,3 +161,28 @@ UI-E evidence for this ledger is in the [case review, exact commands, reruns, vi
 The PO accepted the work on F05-T05, F05-T06, F05-T07, F05-T08 in the public frontend and functional demo at 289b1e6 after favorable independent source review and visual review of shared screenshots. The PO reported testing a physical phone and tablet in portrait and landscape over the local network. Plain HTTP there produced a memory-only demo with no reload recovery. Verify recovery separately over deployed HTTPS. No further visual changes requested.
 
 This supplements the [original local evidence](../ui-evidence.md) without another automated run. The 97 backend and 55 frontend checks and previously recorded limits stand. Native duplication, real zoom, assistive readers and guaranteed browser cache restoration remain unverified. Personal flows and cloud acceptance are separate. Next step is the approved operational baseline and personal specification draft.
+
+# IMP-04.1 · Personal integration tasks
+
+Implementation gate — Pending PO approval of this draft and explicit implementation authorization. The approved A1–A5 and I1–I6 decisions do not authorize changes to resources or runtime code. [Requirements](requirements.md) · [Case definitions](design.md) · [Commit order](../personal-integration.md) · [Verification](../personal-verification.md)
+
+Local tests below use the proposed harness and the linked protocol. Run each grep against the applicable contract and browser suites. Record the matching IDs and exercise every case. A filter with no matching tests provides no evidence. Repeat provider-dependent checks under F00-T17.
+
+## F05-T09 — Separate owners and introduce shared presentation inputs
+
+- State — PENDING
+- Depends on — F00-T14, F05-T08
+- Scope — AUTH-D · F05-R10. Include mapped tests, review and sanitized evidence.
+- Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F05-TC20|F05-TC21"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
+- PO acceptance — Pending
+
+### Personal trace and execution history
+
+| Requirement | Criterion | Task | Test | Planned environment | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| F05-R10 | F05-R10-AC01 | F05-T09 | F05-TC20 | Local + live | Not run |
+| F05-R10 | F05-R10-AC02 | F05-T09 | F05-TC21 | Local + live | Not run |
+
+### IMP-04.1 checkpoint · 2026-12-14 COT
+
+Drafted F05-R10 with 2 mapped criteria and cases. All new tasks pending. [Index](../README.md) records specification checks and the approval gate. No application or cloud tests run for this draft. Next action is PO review. After approval and authorization start F05-T09 only when its prerequisites are met.

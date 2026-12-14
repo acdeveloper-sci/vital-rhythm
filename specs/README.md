@@ -4,12 +4,12 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
-| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Frontend approved · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, demo UI ACCEPTED |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Frontend approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Frontend approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Frontend approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Demo approved · personal draft · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, demo UI ACCEPTED |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Demo approved · personal draft · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Demo approved · personal draft · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Demo approved · personal draft · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Frontend approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Demo approved · personal draft · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
 
 Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
@@ -232,3 +232,27 @@ This supplements the [original local evidence](ui-evidence.md) without another a
 - I4 — TypeScript CDK for backend. Amplify Gen 3 serves the prebuilt static hash-routed frontend at its public AWS URL. Public API and Cognito identifiers at build time. No additional Amplify backend or custom domain.
 - I5 — Separate local IMP-04 evidence from live proof. Future IMP-05.1 covers IaC, packaging, synthesis and PO review. IMP-05.2 requires explicit deployment authorization and real end-to-end checks including CORS and HTTPS demo recovery. Stack completion alone cannot establish acceptance. Preserve tables on rollback.
 - I6 — Use selective skills and read-only MCP for references and regional data, CLI for operational diagnostics and identity, CDK as infrastructure source of truth. No permission expansion. Next step is the IMP-04.1 specification, with no implementation or cloud authorization.
+
+## IMP-04.1 · Personal specification gate · 2026-12-14 COT
+
+**Draft pending PO approval.** The accepted demo revision is 289b1e6. The PO accepted its evidence in e610500 and the PARTIAL AWS baseline in c008446. A1–A5 and I1–I6 are approved decisions. This draft proposes how to implement them. No code, dependency, provider configuration, live test, deployment or new safety policy is authorized.
+
+- A1 — Custom Vue forms and Amplify Auth, verified email, SRP, recovery by email, Cognito Lite public client without a secret, no Identity Pool or mandatory MFA.
+- A2 — Access and ID tokens 60 minutes, refresh seven days, password minimum 12 characters. Match the actual pool policy and review delivery quota.
+- A3 — Amplify sessionStorage, personal application data in memory, subject and generation checks, explicit invalidation and safe renewal. No guarantee of independent copied tokens or instant JWT revocation.
+- A4 — Separate demo and personal owners with shared presentation, recoverable profile setup, server dates, complete personal history and no demo cap.
+- A5 — [OpenAPI 0.2.0](../docs/openapi.json), access tokens only, exact versioned retries, conflict review and conservative safety barriers. No runtime authentication bypass.
+
+[Personal design and proposed commit order](personal-integration.md) · [Local and mandatory live gates](personal-verification.md)
+
+| Scope | Requirements | Tasks | Cases | Criteria |
+| --- | --- | --- | --- | --- |
+| [F00](F00-authentication-profile/tasks.md) | R09–R18 | T08–T17 | TC16–TC42 | 27 |
+| [F01](F01-activity-logging/tasks.md) | R10 | T07 | TC19–TC21 | 3 |
+| [F02](F02-recommendation-engine/tasks.md) | R15–R16 | T11–T12 | TC34–TC40 | 7 |
+| [F03](F03-activity-history/tasks.md) | R08–R09 | T07–T08 | TC15–TC18 | 4 |
+| [F05](F05-demo-mode/tasks.md) | R10 | T09 | TC20–TC21 | 2 |
+
+The draft adds 16 requirements, 43 criteria, 16 pending tasks and 43 cases. Total coverage is 63 requirements, 142 criteria, 53 tasks and 142 cases. The earlier 37 tasks retain their accepted scopes. Documentation checks cover both directions of traceability, sequential IDs, task ordering, local links, Markdown tables, sensitive content, the eight protected operations and unchanged contract blob. The 97 backend and 55 frontend tests are preserved baselines, not rerun results here.
+
+Next action is PO review of AUTH-A through AUTH-E. Start F00-T08 only after approval and implementation authorization. F00-T16 can establish local readiness. F00-T17 requires a separately approved deployment and real services before final acceptance. F02-TC40 exercises the existing B3.3 local date comparison across zone changes. No change to that behavior is included.

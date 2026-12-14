@@ -187,3 +187,34 @@ When a fictional alarm is reported or closed, the UI shall preserve server prece
 | F02-R14-AC02 | Active alarm | Open, cancel, try zero or one declaration, then affirm both | Two initially unchecked declarations and separate submit. Only both true can send closure. Explain the absence of medical authorization. |
 | F02-R14-AC03 | Closure accepted | Inspect activity and independent holds, then report again | Only a matching closed_today response confirms closure. Gentle activity has no duration. Other restrictions persist. A new alarm restores priority. |
 | F02-R14-AC04 | Report or closure pending, rejected, interrupted or stale | Navigate, retry or receive late data | Do not claim success or display stale exercise. Keep precautions and explicit recovery until the matching outcome is established. |
+
+# IMP-04.1 · Personal integration
+
+As a visitor, I want to receive prudent guidance based on my own history. The PO approved decisions A1–A5 and I1–I6 on 2026-12-14 COT. This incremental specification awaits PO review. Earlier exclusions describe their original increments. Infrastructure changes, P1, advanced account management and changes to the accepted API or safety rules remain outside scope.
+
+[Integration boundaries](../personal-integration.md) · [Design and tests](design.md) · [Tasks](tasks.md)
+
+## F02-R15 — Personal guidance and questions
+
+Source — A4–A5, E1, F02-R12, F02-R13 · AUTH-D
+
+When guidance is requested the UI shall render the current decision and submit only explicit answers for its subject and day.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F02-R15-AC01 | Confirmed dashboard | Open Inicio and Insights | Both present the same target, explanation, factors and restrictions. Historical duration appears only as permitted. |
+| F02-R15-AC02 | Mild reports across dates | Reply or correct | Use exact personal locator and current D. Replace only by explicit confirmation for D. Preserve effective earlier resolution. |
+| F02-R15-AC03 | Gap or changed day | Clarify the absence | Return and missing logs are distinct. No assumptions after history or date changes. |
+
+## F02-R16 — Personal alarm lifecycle
+
+Source — A3–A5, B3.3, F02-R14 · AUTH-D
+
+While an alarm or uncertain safety change exists the UI shall prioritize precautions until the authoritative outcome is established.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F02-R16-AC01 | Active or escalating episode | Report and navigate | Urgency remains first. A lower signal, unrelated edit, day change or another device cannot silently close it. |
+| F02-R16-AC02 | Explicit closure | Affirm both independent declarations | Only a matching alarm_closed response and refreshed state support a success claim. Independent gates survive. |
+| F02-R16-AC03 | Uncertain or racing safety write | Lose transport, retry or receive conflict | No stale advice or invented closure. A new active report wins over an older response. |
+| F02-R16-AC04 | Closure followed by zone change | D leaves and returns to the stored local date | Show the backend state for each D. Do not add a client timer or imply medical clearance. |

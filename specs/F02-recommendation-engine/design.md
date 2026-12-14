@@ -232,3 +232,33 @@ Use [the browser protocol](../browser-verification.md) and the linked criterion 
 | F02-TC31 | F02-R14-AC02 | Cancel closure and reopen. Try each checkbox alone and keyboard activation. Both checked plus submit must produce one matching answer. Inspect request and notice. |
 | F02-TC32 | F02-R14-AC03 | Close on Carlos, check gentle without minutes, report again. Repeat with unresolved mild and moderate reports, Elena’s effort and Luis’s gap. Verify independent gates survive. |
 | F02-TC33 | F02-R14-AC04 | Interrupt both report and closure, including after upstream success. Try conflict, delayed response after exit and deliberate retry. Assert the safety barrier and no false confirmation. |
+
+# IMP-04.1 · Personal integration design
+
+Draft awaiting PO review. [Requirements](requirements.md) · [Shared design](../personal-integration.md) · [Tasks](tasks.md)
+
+### F02-R15 · Shared decision and check-ins
+
+Use one validated personal Dashboard.recommendation for Inicio and Insights, with its reference_date, target_date, explanation, focus, factors, questions, restrictions and precautions. Preserve F02-R12 rendering and server order. Suppress absent minutes and blocked guidance in visual and accessible output. No substitute duration, local ranking or generative request. A personal question can concern an older record absent from the 14 visible days. Use the supplied locator without inventing a visible row. Offer full history for context.
+
+POST exactly one CheckIn with reference_date D using the [write protocol](../personal-integration.md). For kind discomfort copy activity_id, original_date and revision from the question or current matching mild row. Use reply resolved, present or increased with the existing Spanish controls. Set replace_today false unless there is an identifiable confirmation on D and the user explicitly confirms replacement. An earlier confirmed_on can remain effective and never implies replacement on D. A missing or contradictory current answer cannot release advice by inference. Refresh on answer_conflict. A successful answer advances state_version without changing entry revision. Preserve independent holds, including E1 for moderate and severe discomfort. For kind gap use reply return or missing_logs only. Never infer an answer from missing data. Render only current questions after each refresh.
+
+### F02-R16 · Alarms, uncertainty and local day
+
+Reuse F02-R14 controls and declarations with personal ownership. Send kind alarm with signal prior, current or severe and D only. Keep urgent attention visible before actions on every protected screen and in overlays. For kind alarm_closure send D and professional_guidance and signal_absent both literally true after separate unchecked declarations and deliberate submit. Never persist declarations, imply clearance or dismiss a hold on cancellation. Confirm Acknowledgement with state_version, reference_date and outcome saved for ordinary answers or alarm_closed for closure. Fetch a coherent dashboard immediately. Until then withhold advice. Never infer closure from a 4xx, transport loss or mere absence of an alarm. If a later user version has superseded the receipt, show current server state and reconcile without attributing a new success to this command.
+
+When active, show alarm_notice with precautions and suppress exercise. When closed_today preserve all independent gates. If the result is activity, require gentle, post_closure_today and no_progression with neither minute field. Do not convert a rest or caution into activity. A fresh report supersedes the closure marker. The accepted [projection](../../backend/src/guidance.py) compares closed_on to current profile-local D, without an elapsed-time window. A zone change can end or restore the same-date overlay while the instant stays fixed. Show the returned state and new date. Do not persist a browser-side closure flag. The explicit reversal test below and in the verification protocol characterizes B3.3. Any stronger hold requires PO review.
+
+### Personal verification cases
+
+Use the [verification protocol](../personal-verification.md). Each linked criterion supplies the required outcome. Local doubles exercise client transitions. Repeat service-dependent behavior with real boundaries under F00-T17. Isolated fault injection remains labelled separately.
+
+| Case | Criterion | Environment | Setup and action | Required observation |
+| --- | --- | --- | --- | --- |
+| F02-TC34 | F02-R15-AC01 | Local + live | Exercise activity with 27.5/28, omission, rest, insufficient history, conflict and independent moderate and severe holds. Reject unsafe pairs. | Both present the same target, explanation, factors and restrictions. Historical duration appears only as permitted. |
+| F02-TC35 | F02-R15-AC02 | Local + live | Answer two reports including an off-window locator. Test present then resolved next day, same-day conflict, replacement cancellation, increased reply, edit and deletion. | Use exact personal locator and current D. Replace only by explicit confirmation for D. Preserve effective earlier resolution. |
+| F02-TC36 | F02-R15-AC03 | Local + live | Exercise both replies separately, then edit profile or activity and submit against an old D. Re-read questions after date_changed. | Return and missing logs are distinct. No assumptions after history or date changes. |
+| F02-TC37 | F02-R16-AC01 | Local + live | Submit prior, current, severe, prior. Reopen in another session, change profile and activity, inspect all protected screens. | Urgency remains first. A lower signal, unrelated edit, day change or another device cannot silently close it. |
+| F02-TC38 | F02-R16-AC02 | Local + live | Try neither, each alone, cancel, reopen and both. Check gentle omission on eligible activity and independent mild, effort and severe restrictions. | Only a matching alarm_closed response and refreshed state support a success claim. Independent gates survive. |
+| F02-TC39 | F02-R16-AC03 | Local + live | Race closure and report, fail before and after commit, delay a stale dashboard and test alarm_not_active and refresh failure. | No stale advice or invented closure. A new active report wins over an older response. |
+| F02-TC40 | F02-R16-AC04 | Local + live | Execute the fixed-instant reversal and rollover case in the shared protocol. Record the discontinuity and escalate any requested policy change. | Show the backend state for each D. Do not add a client timer or imply medical clearance. |

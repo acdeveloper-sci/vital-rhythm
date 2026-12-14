@@ -103,3 +103,31 @@ When the session changes, Inicio and Historial shall expose the same server time
 | F03-R07-AC01 | Three baseline profiles | Inspect headline, totals and distribution | Minutes, sessions, active days, rest days, rest entries, unknown dates and observed types agree with the API. All four distribution rows and descriptive continuity are available. |
 | F03-R07-AC02 | Partly measured travel and a date with rest and exercise | Select a row and inspect measurements | Show known km with measured/applicable coverage. Omitted km is never zero. Each record maps to its own actions. |
 | F03-R07-AC03 | No records or a changed selected date | Delete entries, reload, switch scenario | Empty, unknown and unavailable are distinct. No stale details or invented totals. Adding from a selected day uses that day. |
+
+# IMP-04.1 · Personal integration
+
+As a visitor, I want to inspect my full activity history and recent rhythm. The PO approved decisions A1–A5 and I1–I6 on 2026-12-14 COT. This incremental specification awaits PO review. Earlier exclusions describe their original increments. Infrastructure changes, P1, advanced account management and changes to the accepted API or safety rules remain outside scope.
+
+[Integration boundaries](../personal-integration.md) · [Design and tests](design.md) · [Tasks](tasks.md)
+
+## F03-R08 — Shared personal dashboard
+
+Source — A4–A5, F03.01–06 · AUTH-D
+
+When a valid profile loads the UI shall present the complete personal dashboard independently of list pagination.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F03-R08-AC01 | Complete dashboard | Open Inicio, select days and navigate | The same chronological 14 days, individual sessions and supplied indicators appear in both views. |
+| F03-R08-AC02 | Failed or superseded read | Retry or finish a mutation | No mixed-version analytics or fabricated empty result. Refresh invalidated views from the server. |
+
+## F03-R09 — Complete personal history
+
+Source — A4–A5, F00.07–08, F03.06 · AUTH-D
+
+When users browse their history they shall be able to reach every retained record through bounded pages.
+
+| Criterion | Given | When | Then |
+| --- | --- | --- | --- |
+| F03-R09-AC01 | Long history | Load successive pages | Display each row once in returned order through the final page, independently of the fortnight. |
+| F03-R09-AC02 | Stale or rejected cursor | Retry or change the range | Discard invalid chains. Never append mixed versions or leak cursors across users. |

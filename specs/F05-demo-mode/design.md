@@ -125,3 +125,22 @@ Use [the browser protocol](../browser-verification.md) and the linked criterion 
 | F05-TC17 | F05-R09-AC01 | Run same-tab reload, opener, noopener, duplicate-copy, competing lock, corrupted envelope and denied storage branches. Check independence after changes in both contexts. |
 | F05-TC18 | F05-R09-AC02 | Cancel reset, fail a reset after edits and an alarm, then confirm successfully. Compare pristine dashboard, original D and empty log with the initial response. |
 | F05-TC19 | F05-R09-AC03 | Exit with a pending change, revisit via Back and start the same and another scenario. Verify no inherited operations, no late flash and no personal endpoint calls. |
+
+# IMP-04.1 · Personal integration design
+
+Draft awaiting PO review. [Requirements](requirements.md) · [Shared design](../personal-integration.md) · [Tasks](tasks.md)
+
+### F05-R10 · Mode ownership
+
+Follow AUTH-D in the [shared integration design](../personal-integration.md). Generalize ActivityOverview from DemoResult to profile and dashboard inputs. Parameterize date limits, wording, history controls and action handlers. Shared children never choose an API, attach tokens or manage storage. Keep demo validation, anchored replay, fictional IDs and 32-change budget in the demo owner. Personal API calls, real IDs, full history and revisions belong exclusively to the personal owner.
+
+Keep “Explorar demostración” available on welcome and signed-out failures. “Salir de la demostración” retains existing confirmation and returns to welcome. Entering personal mode requires a separate deliberate action. Cancel and invalidate work before a transition. Never hydrate personal forms from preview, copy demo rows on sign-up or include a bearer in a demo request. No live personal reminders or personalized guidance in a fictional scenario. Clean only owned keys. Explicitly distinguish leaving the personal view from signing out. A demo lock cannot establish who owns an authenticated token. Verify the previously observed memory-only fallback separately from reload recovery under HTTPS.
+
+### Personal verification cases
+
+Use the [verification protocol](../personal-verification.md). Each linked criterion supplies the required outcome. Local doubles exercise client transitions. Repeat service-dependent behavior with real boundaries under F00-T17. Isolated fault injection remains labelled separately.
+
+| Case | Criterion | Environment | Setup and action | Required observation |
+| --- | --- | --- | --- | --- |
+| F05-TC20 | F05-R10-AC01 | Local + live | Mutate all three fictional scenarios, check reset and limit, switch to A then B, use Back and release delayed results across transitions. | Public preview and replay have no bearer, personal locator or personal field. Demo state never seeds personal data. |
+| F05-TC21 | F05-R10-AC02 | Local + live | Test storage denial, copied opener storage, locks, sign-out and reset. Compare insecure LAN fallback with a separate live HTTPS recovery run. | Keep explicit demo recovery and memory fallback independent of Auth token storage. No implicit personal entry from demo. |
