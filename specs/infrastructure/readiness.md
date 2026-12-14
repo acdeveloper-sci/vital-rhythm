@@ -148,11 +148,9 @@ aws iam create-policy --policy-name VitalRhythmCfnExecution --policy-document fi
 ```
 
 ```powershell
-# C. Bootstrap (PO approval), then verify.
-Push-Location infrastructure
+# C. Bootstrap (PO approval), then verify. Run from the repository root: inside infrastructure/ cdk.json makes the CLI synthesize the guarded app first.
 npx --no-install cdk bootstrap "aws://$Account/us-east-2" --profile vital-rhythm `
   --cloudformation-execution-policies "arn:aws:iam::${Account}:policy/VitalRhythmCfnExecution" --tags Project=VitalRhythm
-Pop-Location
 aws ssm get-parameter --name /cdk-bootstrap/hnb659fds/version --query Parameter.Value --output text --profile vital-rhythm --region us-east-2
 aws iam list-attached-role-policies --role-name "cdk-hnb659fds-cfn-exec-role-$Account-us-east-2" --profile vital-rhythm --region us-east-2
 ```
