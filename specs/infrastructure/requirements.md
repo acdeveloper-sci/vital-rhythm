@@ -1,6 +1,6 @@
 # IMP-05 · Infrastructure requirements
 
-INFRA is a delivery workstream outside the product feature numbering. INFRA-A is this specification gate. Pending PO review. Source decisions [A1–A5 and I1–I6](../README.md) and the IMP-05.1 assignment govern this draft.
+INFRA is a delivery workstream outside the product feature numbering. INFRA-A is this specification gate. PO approved d783fef for T01–T08. Source decisions [A1–A5 and I1–I6](../README.md) and the IMP-05.1 assignment govern this draft.
 
 As the operator, I want a reproducible and reviewable release so that users can access the approved application without exposing personal data or losing records. Excludes product redesign, AI, custom domains, CI/CD and changes to accepted contracts. This draft authorizes no implementation or deployment.
 

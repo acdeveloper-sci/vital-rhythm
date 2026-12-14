@@ -272,3 +272,7 @@ The 97 backend, 22 contract and 65 browser tests passed without skips. Public pr
 The advisor independently reviewed published c107aa9 and selected critical sources favorably within local scope. Preserve 37 ACCEPTED, 15 VERIFIED, F00-T17 PENDING and the 184-test local regression baseline. Personal acceptance still requires real integration and the PO.
 
 Infrastructure is a separate delivery workstream. [Requirements](infrastructure/requirements.md) · [Design and cases](infrastructure/design.md) · [Tasks and readiness checkpoint](infrastructure/tasks.md). Draft pending PO approval, 10 requirements, 20 criteria, 10 pending tasks and 20 cases. No implementation or cloud writes. Standard bootstrap absent, custom bootstrap not established. Public demo replay requires a separately approved hosted-origin correction. Next action is PO review before INFRA-T01. Deployment and live verification require separate authorization.
+
+### IMP-05.1 · Local implementation · 2026-12-14 COT
+
+PO approved d783fef and authorized INFRA-T01–08 including the narrow demo transport correction. [Packaging checkpoint](infrastructure/tasks.md) recorded before stack work. INFRA-T01 VERIFIED statically. Next T02 and T04. Live and deployment gates remain closed.

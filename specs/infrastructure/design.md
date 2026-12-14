@@ -1,6 +1,6 @@
 # IMP-05 · Infrastructure design
 
-Draft for PO review. [Requirements](requirements.md) and [tasks](tasks.md) use the same numbers. Reuse [personal integration](../personal-integration.md), [live protocol](../personal-verification.md), [OpenAPI](../../docs/openapi.json) and [AWS boundaries](../../AGENTS.md). The implementation choices below are proposed. No resources or executable deployment scripts are part of this revision.
+Approved at d783fef for local work. [Requirements](requirements.md) and [tasks](tasks.md) use the same numbers. Reuse [personal integration](../personal-integration.md), [live protocol](../personal-verification.md), [OpenAPI](../../docs/openapi.json) and [AWS boundaries](../../AGENTS.md). The implementation choices below are proposed. No resources or executable deployment scripts are part of this revision.
 
 ## INFRA-B · R01 · Lambda artifact
 
