@@ -235,3 +235,75 @@ Notes. The CDK CLI has no --region flag, so AWS_REGION supplies CDK_DEFAULT_REGI
 | 8 | Accept Lambda concurrency 10 or request an increase | Quota request is a write |
 | 9 | Approve the Amplify app name ritmo-vital, the environment, and the holding-page fallback if needed | Reservation is a write |
 | 10 | Approve the candidate SHA for integration deployment | Only the PO approves deployment revisions |
+
+## 7. INFRA-T09 phase A · preflight and approval packet · 2026-12-14 COT
+
+Candidate 6557ec1, approved by the PO as the integration deployment candidate. Execution policy option 2. Lambda concurrency 10 accepted. Provider-handler uncertainties accepted as controlled risks, not as authority to broaden permissions.
+
+### Preflight results (Claude Code, read-only)
+
+| Check | Result |
+| --- | --- |
+| Candidate | HEAD and the local origin/develop ref both 6557ec1, working tree clean. `git fetch` needs the PO's SSH session, so the remote ref was not refreshed here |
+| Identity | Profile vital-rhythm, us-east-2, account ending 5531, assumed role AccountFullAccessRole. Not 2441 |
+| Free plan | FREE, ACTIVE, 199.999 USD credits, expires 2027-05-25. Per-service eligibility is not exposed by the API, and get-free-tier-usage returned no rows |
+| Budgets | None |
+| Target state | No CDKToolkit, no stacks, no /cdk-bootstrap parameters, no cdk- buckets, no ECR repositories, no Amplify apps, no pools, tables or HTTP APIs, Lambda limit 10 with 0 functions |
+| IAM | 14 roles, none VitalRhythm-* or cdk-*. No VitalRhythm* customer policies. PassRole exposure unchanged |
+| Deploying principal | AccountFullAccessRole has AdministratorAccess attached and no boundary. It is the operator, not the CloudFormation execution role. simulate-principal-policy allows IAM, STS and Budgets writes |
+| Organization guard | An organization SCP explicitly denies regional actions (CloudFormation, S3, ECR, SSM, Amplify, Lambda, DynamoDB, Cognito, API Gateway, SNS) outside us-east-2 and allows them with aws:RequestedRegion us-east-2. This matches the target and adds protection. Every command must keep --region us-east-2 |
+| Local gate | Packaging 18 s, SHA-256 9592f2e7…5643 identical to Codex and earlier runs. Package tests exit 0 (1.4 s). CDK 7/7 (11.1 s). Backend 97/97 (8 s). Frontend api:check, typecheck and build pass (5.8 s). Contracts 22/22 (18 s). Browser 65/65 (62.5 s). Hosted 3/3 (7.6 s). Total about 2.5 min plus server start |
+| amplifygen3 | `create --name` registers the app with built-in environments preview and production. It states that no website URL exists until the first deployment. `env create` adds further environments with backend options |
+
+### Findings requiring a PO decision
+
+1. **Environment name.** The CLI provides preview and production. The PO proposal "main" would need an extra `env create --name main`, whose options include backend capacity and backups. Recommended: publish to the built-in production environment, with no extra environment. Using "main" needs explicit confirmation and a review of what `env create` provisions.
+2. **No origin until first publication.** This is the case foreseen by design INFRA-E. The real HTTPS origin can only be obtained by publishing the inert holding page below. That publication is part of this packet and is listed separately.
+3. **Budget recipient.** The alert email address must come from the PO. It is never committed and is entered only at execution time.
+
+### Approval packet P1–P6 (one approval, executed in order, stop on any error)
+
+Shared session, as in step A. This includes the identity guard, `$Account`, `AWS_REGION`, the clean tree and `git rev-parse HEAD` equal to 6557ec17f93fee7aea9076aaf094cd4164e4c464.
+
+```powershell
+# P1. Cost monitoring: monthly 5 USD cost budget, credits excluded so real usage is visible. Email alerts, no SNS.
+$AlertEmail = '<PO_ALERT_EMAIL>'
+@{ BudgetName='VitalRhythm-monthly'; BudgetType='COST'; TimeUnit='MONTHLY'; BudgetLimit=@{Amount='5';Unit='USD'}
+   CostTypes=@{IncludeCredit=$false; IncludeRefund=$false} } | ConvertTo-Json -Depth 4 | Set-Content -NoNewline .scratch/deploy/budget.json
+@( @{Notification=@{NotificationType='ACTUAL';ComparisonOperator='GREATER_THAN';Threshold=50;ThresholdType='PERCENTAGE'};Subscribers=@(@{SubscriptionType='EMAIL';Address=$AlertEmail})},
+   @{Notification=@{NotificationType='FORECASTED';ComparisonOperator='GREATER_THAN';Threshold=100;ThresholdType='PERCENTAGE'};Subscribers=@(@{SubscriptionType='EMAIL';Address=$AlertEmail})} ) |
+  ConvertTo-Json -Depth 5 | Set-Content -NoNewline .scratch/deploy/budget-notifications.json
+aws budgets create-budget --account-id $Account --budget file://.scratch/deploy/budget.json `
+  --notifications-with-subscribers file://.scratch/deploy/budget-notifications.json --profile vital-rhythm --region us-east-2
+```
+
+```powershell
+# P2–P3. Step B unchanged: re-check that no VitalRhythm-* role exists, create VitalRhythmWorkloadBoundary, then VitalRhythmCfnExecution from the bounded JSON.
+aws iam get-policy --policy-arn "arn:aws:iam::${Account}:policy/VitalRhythmCfnExecution" --query 'Policy.[PolicyName,AttachmentCount]' --profile vital-rhythm --region us-east-2
+```
+
+```powershell
+# P4. Step C unchanged: standard bootstrap with --cloudformation-execution-policies VitalRhythmCfnExecution only.
+# Verify: SSM version 34, and cfn-exec role attachments exactly [VitalRhythmCfnExecution]. Stop if AdministratorAccess appears.
+```
+
+```powershell
+# P5. Reserve hosting (step D). Frontend-only, no Git source, no adapter.
+$Pub = (New-Item -ItemType Directory -Force .scratch/amplify-publish).FullName
+Push-Location $Pub; aws amplifygen3 create --name ritmo-vital --profile vital-rhythm --region us-east-2; Pop-Location
+aws amplifygen3 env list --app ritmo-vital --profile vital-rhythm --region us-east-2   # expect preview and production only
+```
+
+```powershell
+# P6. Inert holding page to obtain the real origin (design INFRA-E). No scripts, no API, no personal data.
+$Hold = (New-Item -ItemType Directory -Force .scratch/holding).FullName
+'<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ritmo Vital</title><p>Ritmo Vital estará disponible muy pronto.</p></html>' |
+  Set-Content -NoNewline -Encoding utf8 "$Hold\index.html"
+aws amplifygen3 deploy --app ritmo-vital --env production --config "$Pub\amplify.jsonc" --prebuilt $Hold --profile vital-rhythm --region us-east-2
+aws amplifygen3 env get --app ritmo-vital --env production --profile vital-rhythm --region us-east-2   # read URL
+# $Origin = scheme and host of that URL. Verify: HTTPS 200 with the holding text, then pass it through validOrigin before step E.
+```
+
+After P6, stop and report the origin. Steps E (production synthesis, assembly check and `cdk diff`) are read-only and follow at once. Step F (backend deploy), G (smoke), H–I (real SPA publication) each need the separate approval already defined in section 5.
+
+Rollback for P1–P6 if a step fails: report before any retry. The budget is deleted with delete-budget. The policies are deleted with delete-policy, and only while unattached. Bootstrap follows section 2. The Amplify app is deleted only with PO approval. None of these deletions touches persistent data.

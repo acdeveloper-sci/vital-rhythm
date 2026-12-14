@@ -70,7 +70,7 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 
 ## INFRA-T09 — Control deployment and recovery
 
-- State — PENDING
+- State — IN_PROGRESS
 - Depends on — INFRA-T08, explicit target and write approvals
 - Scope — INFRA-E · Prepare the target, deploy reviewed backend and publish the static artifact.
 - Verification — Follow [INFRA-R09 cases](design.md#verification-cases) in the order below.
@@ -220,3 +220,9 @@ PO selected execution policy option 2. Local infrastructure change only. No IAM 
 - [Readiness](readiness.md) — sections 3, 5 B and E and 6 updated. The boundary policy is created before the execution policy, and step B refuses to continue if VitalRhythm-* roles already exist.
 
 Next action — PO approval of the IAM writes and the remaining section 6 checks. INFRA-T09, INFRA-T10 and F00-T17 remain gated.
+
+### INFRA-T09 phase A preflight · 2026-12-14 COT · Claude Code
+
+PO approved 6557ec1 as the integration candidate with execution policy option 2 (IMP-05.2). Read-only preflight and the full local gate were run on the candidate by Claude Code. Packaging was identical (9592f2e7…5643). Results: package tests pass, CDK 7/7, backend 97/97, frontend checks pass, contracts 22/22, browser 65/65, hosted 3/3. AWS reads found an empty target, no budgets, no VitalRhythm or cdk roles or policies, and an organization SCP limiting regional writes to us-east-2. The deploying principal is administrative, without a boundary. amplifygen3 provides only preview and production environments, and no URL before the first deployment. Approval packet P1–P6 is in [readiness](readiness.md) section 7. No AWS writes.
+
+Next action — PO approval of packet P1–P6, the environment choice (production recommended, against the proposed main) and the alert email. INFRA-T10 and F00-T17 remain gated.
