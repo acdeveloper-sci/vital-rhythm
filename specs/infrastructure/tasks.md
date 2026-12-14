@@ -1,0 +1,119 @@
+# IMP-05 · Infrastructure tasks
+
+Implementation gate — Pending PO review of INFRA-A. The [requirements](requirements.md) and [design](design.md) describe proposed delivery work, separate from the product ledger. No write or implementation authority carries forward.
+
+Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07, INFRA-E local T08, authorized deployment T09, separately authorized live T10 with F00-T17, then PO decision. The approved feature ledger owns personal acceptance.
+
+## INFRA-T01 — Package the locked runtime
+
+- State — PENDING
+- Depends on — INFRA-A review
+- Scope — INFRA-B · Prepare a clean staging and archive procedure for backend/src.
+- Verification — Follow [INFRA-R01 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## INFRA-T02 — Protect persistent state
+
+- State — PENDING
+- Depends on — INFRA-A review
+- Scope — INFRA-C · Define two tables in the existing CDK app.
+- Verification — Follow [INFRA-R02 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## INFRA-T03 — Limit compute and access
+
+- State — PENDING
+- Depends on — INFRA-T01, INFRA-T02, INFRA-T04
+- Scope — INFRA-C · Bind Lambda, environment, explicit log group and IAM policies.
+- Verification — Follow [INFRA-R03 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## INFRA-T04 — Provision the public client
+
+- State — PENDING
+- Depends on — INFRA-A review
+- Scope — INFRA-C · Define Cognito Lite and its public client with explicit policies.
+- Verification — Follow [INFRA-R04 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## INFRA-T05 — Route and authorize requests
+
+- State — PENDING
+- Depends on — INFRA-T03
+- Scope — INFRA-C · Define the HTTP API, integration, route permissions, stage and JWT authorizer.
+- Verification — Follow [INFRA-R05 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## INFRA-T06 — Restrict browser access
+
+- State — PENDING
+- Depends on — INFRA-T05
+- Scope — INFRA-C · Parameterize CORS and add a per-route stage override.
+- Verification — Follow [INFRA-R06 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## INFRA-T07 — Connect static hosting
+
+- State — PENDING
+- Depends on — INFRA-T06, separate frontend approval
+- Scope — INFRA-D · Resolve the relative demo endpoint and prepare public outputs and static build.
+- Verification — Follow [INFRA-R07 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## INFRA-T08 — Review local readiness
+
+- State — PENDING
+- Depends on — INFRA-T07
+- Scope — INFRA-E · Run the local verification plan and submit a sanitized review packet.
+- Verification — Follow [INFRA-R08 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## INFRA-T09 — Control deployment and recovery
+
+- State — PENDING
+- Depends on — INFRA-T08, explicit target and write approvals
+- Scope — INFRA-E · Prepare the target, deploy reviewed backend and publish the static artifact.
+- Verification — Follow [INFRA-R09 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## INFRA-T10 — Verify live integration
+
+- State — PENDING
+- Depends on — INFRA-T09, separate live approval
+- Scope — INFRA-E · Exercise platform checks and coordinate F00-T17 without duplicating its cases.
+- Verification — Follow [INFRA-R10 cases](design.md#verification-cases) in the order below.
+- PO acceptance — Pending
+
+## Trace and execution history
+
+| Requirement | Criterion | Task | Test | Environment | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| INFRA-R01 | INFRA-R01-AC01 | INFRA-T01 | INFRA-TC01 | Local | Not run |
+| INFRA-R01 | INFRA-R01-AC02 | INFRA-T01 | INFRA-TC02 | Local | Not run |
+| INFRA-R02 | INFRA-R02-AC01 | INFRA-T02 | INFRA-TC03 | Local | Not run |
+| INFRA-R02 | INFRA-R02-AC02 | INFRA-T02 | INFRA-TC04 | Local | Not run |
+| INFRA-R03 | INFRA-R03-AC01 | INFRA-T03 | INFRA-TC05 | Local | Not run |
+| INFRA-R03 | INFRA-R03-AC02 | INFRA-T03 | INFRA-TC06 | Local | Not run |
+| INFRA-R04 | INFRA-R04-AC01 | INFRA-T04 | INFRA-TC07 | Local | Not run |
+| INFRA-R04 | INFRA-R04-AC02 | INFRA-T04 | INFRA-TC08 | Local | Not run |
+| INFRA-R05 | INFRA-R05-AC01 | INFRA-T05 | INFRA-TC09 | Local | Not run |
+| INFRA-R05 | INFRA-R05-AC02 | INFRA-T05 | INFRA-TC10 | Local | Not run |
+| INFRA-R06 | INFRA-R06-AC01 | INFRA-T06 | INFRA-TC11 | Local | Not run |
+| INFRA-R06 | INFRA-R06-AC02 | INFRA-T06 | INFRA-TC12 | Local | Not run |
+| INFRA-R07 | INFRA-R07-AC01 | INFRA-T07 | INFRA-TC13 | Local | Not run |
+| INFRA-R07 | INFRA-R07-AC02 | INFRA-T07 | INFRA-TC14 | Local | Not run |
+| INFRA-R08 | INFRA-R08-AC01 | INFRA-T08 | INFRA-TC15 | Local + readiness review | Not run |
+| INFRA-R08 | INFRA-R08-AC02 | INFRA-T08 | INFRA-TC16 | Local + readiness review | Not run |
+| INFRA-R09 | INFRA-R09-AC01 | INFRA-T09 | INFRA-TC17 | Authorized deployment | Not run |
+| INFRA-R09 | INFRA-R09-AC02 | INFRA-T09 | INFRA-TC18 | Authorized deployment | Not run |
+| INFRA-R10 | INFRA-R10-AC01 | INFRA-T10 | INFRA-TC19 | Authorized live | Not run |
+| INFRA-R10 | INFRA-R10-AC02 | INFRA-T10 | INFRA-TC20 | Authorized live | Not run |
+
+## INFRA-A checkpoint · 2026-12-14 11:41 COT
+
+- Entry — develop and locally recorded origin/develop matched c107aa91dacf61aa1c3345e9f4fa66ed3a99e3f1 with a clean tree. Favorable independent review of the published changes and selected critical files. Preserve [IMP-04.2](../personal-evidence.md), 37 ACCEPTED, 15 VERIFIED, F00-T17 PENDING, 184 passing local tests carried forward without rerun.
+- Specification only — INFRA-T01–10 PENDING. Compared ten operations, storage methods, handler, frontend endpoints, templates and local tool capabilities. [CDK](../../infrastructure) currently contains an empty App, cdk.json targeting dist/app.js, strict tsconfig, package.json and npm lock. No stack or test script. Observed Node 24.18.0, npm 11.16.0, CDK CLI 2.1149.0, locked aws-cdk-lib 2.279.0 and AWS CLI 2.43.7. Compatibility still requires build and synth.
+- Packaging — uv 0.12.3 help supports the proposed target, hash and binary options. Read-only uv export --locked --offline --no-cache --no-dev --no-emit-project --no-annotate --no-header returned 20 pins. Excluding Windows-only tzdata leaves 18 universal wheels and pydantic-core 2.50.5 cp313-cp313 manylinux2014_aarch64 / manylinux_2_17_aarch64. Matched SHA-256 metadata to export for all 19. Parsed the fixture JSON. No downloaded wheel bytes, installed package contents, native loading, artifact reproducibility or Lambda execution verified yet.
+- Read-only readiness — initial sandbox access to CLI session cache failed. Authorized CLI retry verified project STS suffix and region under repository policy. CloudFormation DescribeStacks returned ValidationError for absent CDKToolkit. Standard bootstrap missing. Check for a compatible custom bootstrap before proposing a separate bootstrap authorization. No account writes. Free Plan eligibility, live quotas, role sufficiency and remaining mail allowance unverified.
+- Hosting — AWS MCP confirms Gen 3 prebuilt workflow. Local aws amplifygen3 help and deploy help failed to render because cat was unavailable. Verify using a functioning CLI help renderer before deployment. No tool installation or configuration change. The relative public replay endpoint requires a separate frontend approval under T07.
+- Next action — PO review of this draft and the scoped frontend correction. Begin INFRA-T01 only after local authorization. Bootstrap, hosting, deployment, live testing and final acceptance remain separate gates.

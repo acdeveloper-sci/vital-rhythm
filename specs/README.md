@@ -266,3 +266,9 @@ PO approved f0be9fd after favorable independent review. Resume verified develop 
 [Local verification evidence](personal-evidence.md) covers AUTH-A through AUTH-E on develop through application revision ec6e2c2. F00-T08–T16, F01-T07, F02-T11–T12, F03-T07–T08 and F05-T09 are VERIFIED locally. Totals are 37 ACCEPTED, 15 VERIFIED and 1 PENDING. All 41 local case IDs are mapped. The two live-only cases F00-TC41 and F00-TC42 and the live portions of mixed cases remain open.
 
 The 97 backend, 22 contract and 65 browser tests passed without skips. Public preview, safety barriers, civil-day reversal, pagination and synthetic identity isolation were exercised. No cloud, infrastructure, backend or OpenAPI changes. Next action is PO review of local evidence. F00-T17 requires separate authorization for real integration under I1–I6. Personal acceptance remains exclusively with the PO after live verification. Stop here.
+
+## IMP-05.1 · INFRA-A specification gate · 2026-12-14 COT
+
+The advisor independently reviewed published c107aa9 and selected critical sources favorably within local scope. Preserve 37 ACCEPTED, 15 VERIFIED, F00-T17 PENDING and the 184-test local regression baseline. Personal acceptance still requires real integration and the PO.
+
+Infrastructure is a separate delivery workstream. [Requirements](infrastructure/requirements.md) · [Design and cases](infrastructure/design.md) · [Tasks and readiness checkpoint](infrastructure/tasks.md). Draft pending PO approval, 10 requirements, 20 criteria, 10 pending tasks and 20 cases. No implementation or cloud writes. Standard bootstrap absent, custom bootstrap not established. Public demo replay requires a separately approved hosted-origin correction. Next action is PO review before INFRA-T01. Deployment and live verification require separate authorization.
