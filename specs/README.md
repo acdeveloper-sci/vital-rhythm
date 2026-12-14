@@ -5,22 +5,22 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
 | F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Planned | Not started |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Planned | Not started |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Planned | Not started |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Planned | Not started |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Domain draft · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Not started |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Domain draft · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Not started |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Domain draft · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Not started |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Planned | Not started |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Domain draft · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Not started |
 
-Each directory will contain `requirements.md`, `design.md` and `tasks.md`. Feature coverage is a summary. Individual task states and PO acceptance belong in the corresponding task record.
+Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
 ## Setup checkpoint — 2026-12-13
 
-**IMP-00 — VERIFIED (configuration).** Configuration verification is complete. The initial environment inspection and SDD configuration report were reviewed. Repository instructions, the skill, three templates, ignore rules and this index are in place.
+**IMP-00 — ACCEPTED by the PO on 2026-12-13.** Acceptance covers the verified configuration at `a0dc232` and local technical scaffolding at `3c1bfc9` only. The initial environment inspection and SDD configuration report were reviewed. Repository instructions, the skill, three templates, ignore rules and this index are in place.
 
 - **Static verification completed.** In-memory checks with `python -B -` passed for file inventory, links, front matter structure, task states, traceability IDs, priorities and common secret patterns. `git check-ignore -v --no-index` matched sample private inputs and credential paths. No application tests apply yet.
 - **Cross-session validation passed.** A fresh session discovered the repository skill in the native catalog. Explicit invocation of `$spec-driven-development` loaded the skill successfully. The required direct read of `SKILL.md` was a separate check. Read-only Resume recovered the previous session's Checkpoint, including the IMPLEMENTED state, pending approvals and seven untracked files on an unborn `main`, confirmed by `git --no-optional-locks status -sbuall`. The advisor reviewed the Resume report and found runtime validation and context recovery satisfactory.
 - **Git decision.** Under [Lightweight GitFlow](../AGENTS.md#lightweight-gitflow), the PO authorized the initial seven-file configuration commit on `main` and creation of `develop` at that same commit. The PO handles remote publication over interactive SSH.
-- **Independent review.** The advisor reviewed all seven published files at `a0dc232`, confirmed identical branches and reported no blocking findings. Final IMP-00 acceptance remains with the PO.
+- **Independent review.** The advisor reviewed all seven published files at `a0dc232`, confirmed identical branches at initialization and reported no blocking findings.
 
 ### IMP-00.6 — Technical scaffolding (2026-12-13)
 
@@ -37,4 +37,25 @@ Each directory will contain `requirements.md`, `design.md` and `tasks.md`. Featu
 - **Frontend and HTTP.** `npm run typecheck` and `npm run build` passed before and after defining Vue compile flags to clear a browser warning. Temporary `node .scratch/browser/check.cjs` ran Uvicorn and Vite, verified live HTTP 200 and the expected JSON, and reloaded the page in Edge with Playwright 1.66.0. Both runs passed. Reviewed local captures `.scratch/360.png` and `.scratch/1280.png` showed readable text without horizontal overflow. Scratch tools and images are excluded from Git.
 - **Repository.** Reviewed `git diff`, `git diff --check`, `git status -sbuall`, new files and lockfile hosts. No sensitive content or local paths found. `git check-attr` confirmed LF for Python and CRLF for CMD. `git check-ignore --no-index` confirmed environment and credential exclusions and the example exception. See [local instructions](../README.md) and [Spanish instructions](../README.es.md).
 - **Commit review.** The advisor reviewed the scaffolding report and found no blockers. Pre-commit inspection covered 23 paths. Python and npm lockfiles use public PyPI and npm downloads. The scan flagged public GitHub sponsorship links and a private-directory exclusion rule. Review and a focused rerun found no embedded credentials or private package sources.
-- **Limits and next action.** Windows checks do not establish Linux ARM64 packaging or Lambda compatibility. No feature tests apply. The PO handles publication of `develop`. Independent source review follows publication. Final IMP-00 acceptance remains pending with the PO.
+- **Closure.** The advisor independently reviewed published scaffolding at `3c1bfc9` with no blocking findings. The PO accepted this verified setup scope. Windows checks do not establish Linux ARM64 packaging or Lambda compatibility. The dependency warnings above remain open. No feature, deployment or production readiness is covered.
+
+## IMP-01.1 — Domain specification checkpoint (2026-12-13)
+
+**Draft pending PO review.** The PO authorized drafting and a local documentation commit on `develop`. No implementation has been approved. The four task ledgers contain 19 requirements, 37 criteria, 11 pending tasks and 37 planned cases. No domain tests or simulations have run.
+
+### Domain boundary
+
+Proposed Python 3.13 modules under `backend/src/domain/` exchange immutable values through pure functions. Inputs are validated snapshots for one context, local dates, explicit answers and versioned settings. The caller supplies IDs, revisions and time-zone rules. No ambient clock, cross-request state, I/O, framework, AWS or generative dependency. Recalculate on demand. Keep personal data out of test evidence. This scope excludes authentication, transport, persistence, UI, deployment and F04. F01 borrows only the F00 domain projection.
+
+Source keys refer to the product baseline v1.0 (feature and RNF IDs), technical design v1.0 (TDD sections), deterministic model v1.0 (AI-DEC and HC IDs) and IMP-01. Proposed DEMO vectors are conditional examples. Decisions L1–L3, H1–H2, E1–E4 and M1–M2 in the requirements are open. All dependent designs and tests are conditional until PO review.
+
+| Order | Task group | Review focus |
+|---|---|---|
+| 1 | F01-T01 → F01-T02 | Field policy, civil dates and independent revisions |
+| 2 | F03-T01 → F03-T02 and F05-T01 after F01-T02 | Counting conventions, fixture inputs and reset |
+| 3 | F02-T01 → F02-T04 in sequence | Configuration, check-in lifetime, precedence, ranking and explanation |
+| 4 | F05-T02 → F02-T05 | Scenario outcomes, longitudinal protocol and sensitivity report |
+
+**Document checks.** In-memory checks via `backend/.venv/Scripts/python.exe -B -` passed for local links, table shapes, acyclic dependencies, bidirectional criterion mappings and sensitive patterns. Independent arithmetic from the proposed rows reproduced the three sets of totals and all four exact Carlos scores in [F05](F05-demo-mode/design.md). These checks concern the draft only. After approval use the per-feature pytest commands, then run `uv run --locked --python 3.13 pytest -q tests/domain` from backend and review sanitized experiment evidence.
+
+**Next action.** Obtain PO decisions on the proposals and approval of a bounded task group before coding. Preserve earlier decisions and rerun impacted checks after changes.
