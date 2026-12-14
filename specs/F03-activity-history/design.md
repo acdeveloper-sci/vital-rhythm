@@ -37,13 +37,13 @@ Use synthetic inputs and the linked acceptance criteria as pass conditions.
 
 ## IMP-02.1 — Backend increment
 
-**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+**PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
 ### F03-R04 — One coherent personal snapshot
 
 Use [F00](../F00-authentication-profile/design.md) for subject and clock. Strongly read Users with its version, timezone, preferences, age, gap and alarm state. Capture the request instant once. Compute D in that zone. Strongly Query Activities by verified partition from the earliest retained record through D inclusive (upper key D#~). Do not stop at 14 days, the latest rest date, an empty intermediate page or a client cursor. Follow every LastEvaluatedKey, keeping the same subject and upper bound. Never scan, use a public-page limit for analysis or persist recommendations.
 
-Read Users again strongly. All participating writes must update its version transactionally. If the versions differ, discard all pages and retry from the first read once with the same instant. A second drift returns 409 stale_state. Multiple Query pages alone do not constitute an atomic snapshot. Prevent mixed reads by rejecting incomplete or invalid records, mismatched partition or keys, duplicate IDs and nonadvancing cursors. Return 503 unavailable on corruption, read failure or insufficient time to finish. Proposed operational guard is at most 100 service pages per attempt with a one-second remaining execution reserve. Exceeding the guard requires review of a future exact projection strategy. Never silently shorten history. Do not cache or mutate data across invocations.
+Read Users again strongly. All participating writes must update its version transactionally. If the versions differ, discard all pages and retry from the first read once with the same instant. A second drift returns 409 stale_state. Multiple Query pages alone do not constitute an atomic snapshot. Prevent mixed reads by rejecting incomplete or invalid records, mismatched partition or keys, duplicate IDs and nonadvancing cursors. Return 503 unavailable on corruption, read failure or insufficient time to finish. Approved operational guard is at most 100 service pages per attempt with a one-second remaining execution reserve. Exceeding the guard requires review of a future exact projection strategy. Never silently shorten history. Do not cache or mutate data across invocations.
 
 Build History from every valid entry through D. Project all effective [E1 confirmations and answers](../F02-recommendation-engine/design.md), including older records and answered items. Supply the same immutable snapshot to summarize, continuity and recommend. Derive indicators and decisions on demand. No approximation of lifetime eligibility, no missing-data defaults and no inference of recovery.
 
@@ -53,7 +53,7 @@ Build History from every valid entry through D. Project all effective [E1 confir
 
 Use accepted F03-R01–03 totals. Return all four keys in by_type including zero counts. types lists observed physical types sorted by identifier. Distinguish rest_days from rest_entries. applicable and measured count sessions, km is a known subtotal serialized as decimal text and omitted when measured is zero. A missing distance never becomes zero. Use the same rule on each type and the total. Include both descriptive runs through continuity. No ratio, score or personal identity is added.
 
-An empty log returns 200 with fourteen unknown days, zero counts and runs, absent distances, no observed types and insufficient_history. Never return a partial dashboard, including on estimated serialized output above the proposed 2 MiB limit (503). Refresh after writes and at local day changes. A later independent GET can observe a newer version than the mutation receipt.
+An empty log returns 200 with fourteen unknown days, zero counts and runs, absent distances, no observed types and insufficient_history. Never return a partial dashboard, including on estimated serialized output above the approved 2 MiB limit (503). Refresh after writes and at local day changes. A later independent GET can observe a newer version than the mutation receipt.
 
 ### Verification cases
 

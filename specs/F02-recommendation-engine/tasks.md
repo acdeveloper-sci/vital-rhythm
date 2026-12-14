@@ -123,9 +123,9 @@ F02-T02 verified after correction.
 
 ## IMP-02.1 — Backend increment
 
-**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+**PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
-Implementation and acceptance pending. Start only after approval and verification of the listed dependencies. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
+Implementation authorized. Acceptance pending. Verify dependencies in order. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
 
 ## F02-T06 — Deliver recommendations and bounded check-in writes
 
@@ -149,7 +149,10 @@ Planned from backend on Python 3.13 with network denied, `uv run --locked --offl
 | F02-R10 | F02-R10-AC02 | F02-T06 | F02-TC19 | Not run |
 | F02-R10 | F02-R10-AC03 | F02-T06 | F02-TC20 | Not run |
 | F02-R11 | F02-R11-AC01 | F02-T07 | F02-TC21 | Not run |
+| F02-R10 | F02-R10-AC04 | F02-T06 | F02-TC22 | Not run |
+| F02-R10 | F02-R10-AC05 | F02-T06 | F02-TC23 | Not run |
+| F02-R10 | F02-R10-AC06 | F02-T06 | F02-TC24 | Not run |
 
 ### IMP-02.1 checkpoint — 2026-12-13 (UTC−05:00)
 
-Specification only. No application, storage or live verification performed. See index for document checks. Await PO decisions and task approval before implementation.
+Specification only. No application, storage or live verification performed. See index for document checks. B1–B5 approved. Proceed after the baseline commit.

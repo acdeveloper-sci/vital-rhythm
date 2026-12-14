@@ -1,8 +1,8 @@
 # F00 — Identity and profile tasks
 
-**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+**PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
-Implementation and acceptance pending. Start only after approval and verification of the listed dependencies. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
+Implementation authorized. Acceptance pending. Verify dependencies in order. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
 
 ## F00-T01 — Define HTTP validation, error mapping and the trusted principal dependency
 
@@ -38,4 +38,4 @@ Planned from backend on Python 3.13 with network denied, `uv run --locked --offl
 
 ### IMP-02.1 checkpoint — 2026-12-13 (UTC−05:00)
 
-Specification only. No application, storage or live verification performed. See index for document checks. Await PO decisions and task approval before implementation.
+Specification only. No application, storage or live verification performed. See index for document checks. B1–B5 approved. Proceed after the baseline commit.

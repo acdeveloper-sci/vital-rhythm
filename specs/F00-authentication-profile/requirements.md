@@ -1,6 +1,6 @@
 # F00 — Identity and profile requirements
 
-**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+**PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
 As an account holder, I want my profile and history accessible only in my verified context. Account enrollment, sign-in, password flows and provisioning remain outside this increment.
 
@@ -19,7 +19,7 @@ When any personal operation is requested, the service shall require the trusted 
 
 Source — RNF06, RNF08–10, TDD §4 · IMP-02.1
 
-When the API handles input, it shall preserve the existing public health response and enforce the draft operation schemas and bounded errors.
+When the API handles input, it shall preserve the existing public health response and enforce the approved operation schemas and bounded errors.
 
 | Criterion | Given | When | Then |
 |---|---|---|---|
@@ -35,7 +35,7 @@ When a subject submits a complete profile, the service shall conditionally creat
 | Criterion | Given | When | Then |
 |---|---|---|---|
 | F00-R03-AC01 | New subject | Read, create with version 0, read again, then replace | 404, 201, 200, 200. Versions increase once per write. No identity or email in responses |
-| F00-R03-AC02 | Concurrent creates or updates and invalid profiles | Submit competing versions and invalid inputs | One winner per version. Loser 409. Bad zone, duplicate favourites, rest, empty alias or zero age yield 422 |
+| F00-R03-AC02 | Concurrent creates or updates and invalid profiles | Submit competing versions and invalid inputs | Unrelated changes preserve B3.3 state. One winner per version. Loser 409. Bad zone, duplicate favourites, rest, empty alias or zero age yield 422 |
 
 ## F00-R04 — Release of contract evidence
 

@@ -48,7 +48,7 @@ When deriving context, the domain shall distinguish recent frequencies from last
 
 ## IMP-02.1 — Backend increment
 
-**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+**PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
 As a reader of my history, I want one dashboard consistent with my complete log and current answers.
 
@@ -71,4 +71,4 @@ When a valid snapshot is available, the service shall return exactly fourteen lo
 
 | Criterion | Given | When | Then |
 |---|---|---|---|
-| F03-R05-AC01 | Mixed, empty and partially measured histories | GET dashboard before and after corrections | Daily and aggregate values match the accepted domain for the same version and local date |
+| F03-R05-AC01 | Mixed, empty and partially measured histories | GET dashboard before and after corrections | Expose alarm state, closure notice when applicable and B3.3 suppression. Daily and aggregate values match the accepted domain for the same version and local date |

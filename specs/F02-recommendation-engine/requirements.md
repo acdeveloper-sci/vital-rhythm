@@ -115,7 +115,7 @@ When evaluating a candidate version, the team shall report reproducibility, safe
 
 ## IMP-02.1 — Backend increment
 
-**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+**PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
 As a person reporting current discomfort, I want my latest answer applied to the correct session and guidance I can understand.
 
@@ -130,6 +130,9 @@ When a check-in is submitted, the service shall apply only a valid answer for th
 | F02-R10-AC01 | Mild report and dated answers | Submit present then resolved on different dates, reopen later | Correct E1 status across rollover. No activity on present or increased. Same-day resolution retains its precaution |
 | F02-R10-AC02 | Two answers on one date or a competing edit | Race writes and attempt replacement | One winner. Differing same-day answer needs explicit replacement and matching versions. No old answer reattaches |
 | F02-R10-AC03 | Gap, moderate/severe report or explicit alarm | Answer or refresh dashboard | Gap response expires on snapshot/date change. Holds suppress exercise and minutes. Alarms remain primary |
+| F02-R10-AC04 | Active signal | Refresh, escalate, attempt downgrade, roll date and change other data | Strongest active state remains primary across unrelated actions and subjects stay isolated |
+| F02-R10-AC05 | Current active episode | Submit closure and retry or race | Both affirmative declarations required. Only one fresh write succeeds. No declarations retained. Unknown outcomes require reconciliation |
+| F02-R10-AC06 | Confirmed closure | Refresh, change day and report a new signal | Independent gates persist. Activity on closure day is gentle without minutes. New signal restores the hold |
 
 ## F02-R11 — Deterministic delivery
 
@@ -139,4 +142,4 @@ When guidance is delivered, the adapter shall expose facts, stable reason codes 
 
 | Criterion | Given | When | Then |
 |---|---|---|---|
-| F02-R11-AC01 | Each gate, tie and duration case | Serialize twice with the same inputs | Identical recommendation, factual Spanish explanation and precautions. No internal weights or diagnostic claims |
+| F02-R11-AC01 | Each gate, tie and duration case | Serialize twice with the same inputs | Identical recommendation, factual Spanish explanation and precautions. Historical and visible minutes paired or both omitted. No internal weights or diagnostic claims |

@@ -60,7 +60,7 @@ When history changes, the domain shall retain other entries and expose the revis
 
 ## IMP-02.1 — Backend increment
 
-**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+**PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
 As a person maintaining my history, I want reliable retries, corrections and a way to browse earlier records.
 
@@ -73,7 +73,7 @@ When an activity is added, the service shall validate it against local today and
 | Criterion | Given | When | Then |
 |---|---|---|---|
 | F01-R05-AC01 | One valid submission sent twice | Race identical POSTs, retry after another write | Exactly one new ID. Immediate duplicate returns the original receipt. Old version cannot insert again |
-| F01-R05-AC02 | Activity type matrix and timezone boundary | Submit valid and invalid examples | Only applicable fields accepted. Tomorrow rejected, past dates allowed |
+| F01-R05-AC02 | Activity type matrix and timezone boundary | Submit valid and invalid examples | Only applicable fields accepted, including positive decimal text to three places. Tomorrow rejected, past dates allowed |
 
 ## F01-R06 — History pages
 

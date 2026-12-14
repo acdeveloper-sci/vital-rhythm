@@ -48,7 +48,7 @@ When a valid example changes, the same F01, F03 and F02 contracts shall determin
 
 ## IMP-02.1 — Backend increment
 
-**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+**PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
 As a visitor, I want to try a fictional scenario in my tab and restore it without using a personal account.
 
@@ -71,4 +71,4 @@ When anonymous requests interleave, the service shall isolate changes and reject
 | Criterion | Given | When | Then |
 |---|---|---|---|
 | F05-R05-AC01 | Two sessions on one baseline | Interleave edits then reset one | Other responses unchanged, original restored at anchored D. Zero personal adapter calls |
-| F05-R05-AC02 | Untrusted payloads | Exceed each limit or inject a fixture, owner, unknown operation or stale locator | 413 for excess bytes, 422 for invalid structure, 409 for invalid replay state. No partial success |
+| F05-R05-AC02 | Untrusted payloads | Exceed each limit or inject a fixture, owner, unknown operation or stale locator | 413 for excess bytes, 422 demo_operation_limit above 32 operations, 422 for invalid structure, 409 for invalid replay state. No partial success. Demo follows B3.3 including explicit closure and reset |
