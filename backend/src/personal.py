@@ -69,7 +69,16 @@ class Write:
         stamp = self.instant.isoformat().replace("+00:00", "Z")
         user = row | {"state_version": self.expected + 1, "updated_at": stamp}
         user.setdefault("created_at", stamp)
-        status, result, changes = change(user)
+        try:
+            status, result, changes = change(user)
+        except Failure as exc:
+            # A matching concurrent retry may have won during a locator or
+            # snapshot read. Check its receipt before reporting a conflict.
+            if exc.code in {"activity_missing", "revision_conflict", "stale_state", "answer_conflict"}:
+                hit = replay(read(store, self.owner))
+                if hit:
+                    return hit
+            raise
         result = result | {"state_version": user["state_version"]}
         user["receipt"] = dict(key=self.key, digest=fingerprint, status=status, result=result)
         try:

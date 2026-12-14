@@ -67,7 +67,7 @@ Implementation authorized. Acceptance pending. Verify dependencies in order. Eac
 
 ### Backend trace and evidence
 
-Planned from backend on Python 3.13 with network denied, `uv run --locked --offline --python 3.13 pytest -q tests/application/test_f01.py`. Name or parameterize cases by TC ID. Record command, environment, revision, date, result and sanitized evidence for every run including failures. Live checks have a [separate gate](../README.md#verification-levels).
+Target path from backend on Python 3.13 with external network denied, `uv run --locked --offline --python 3.13 pytest -q tests/application/test_f01.py`. Name or parameterize cases by TC ID. Record command, environment, revision, date, result and sanitized evidence for every run including failures. Live checks have a [separate gate](../README.md#verification-levels).
 
 | Requirement | Criterion | Task | Case | Evidence |
 |---|---|---|---|---|
@@ -84,3 +84,7 @@ Specification only. No application, storage or live verification performed. See 
 ### IMP-02.3 local verification · 2026-12-13
 
 On develop, Windows / Python 3.13, ran `uv run --locked --offline --python 3.13 pytest -q --tb=short tests/application/test_f01.py`. 6 passed. Based on eaabed4. HTTP and memory races, three stub Query pages and exact transaction members passed, including conflict retry, move collision, deletion replay and ID non-reuse. Same two deprecations as A. Next F03-T03.
+
+### Final backend checkpoint · 2026-12-13
+
+VERIFIED locally in IMP-02.6 on develop. The final `uv run --locked --offline --python 3.13 pytest -q` from backend passed all 97 tests, including every linked local case above. See the [index](../README.md) for group revisions, combined command results, parity and limitations. Live validation remains deferred. No local blockers. Await PO acceptance.

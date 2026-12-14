@@ -42,7 +42,10 @@ class Dynamo:
         result = self.client.get_item(TableName=table, Key=encode(key), ConsistentRead=True)
         if "Item" not in result:
             return None
-        row = decode(result["Item"])
+        try:
+            row = decode(result["Item"])
+        except (KeyError, ValueError, TypeError, ArithmeticError):
+            raise Failure("unavailable") from None
         if any(row.get(k) != v for k, v in key.items()):
             raise Failure("unavailable")
         return row
@@ -73,10 +76,14 @@ class Dynamo:
         if start:
             args["ExclusiveStartKey"] = encode({"user_id": owner, "activity_key": start})
         result = self.client.query(**args)
-        cursor = decode(result.get("LastEvaluatedKey", {}))
+        try:
+            rows = [decode(row) for row in result["Items"]]
+            cursor = decode(result.get("LastEvaluatedKey", {}))
+        except (KeyError, ValueError, TypeError, ArithmeticError):
+            raise Failure("unavailable") from None
         if cursor and (cursor.get("user_id") != owner or not cursor.get("activity_key")):
             raise Failure("unavailable")
-        return [decode(row) for row in result["Items"]], cursor.get("activity_key")
+        return rows, cursor.get("activity_key")
 
     def changes(self, old, new):
         actions = []

@@ -280,3 +280,37 @@ def test_tc20_tc24_independent_gates(api):
     api.write(CHECK, CLOSE | dict(reference_date="2026-12-14"))
     assert suggestion(api)["kind"] == "rest"
     assert "gap" not in api.store.user(A)
+
+
+def test_tc23_conditional_closure_reread(api):
+    api.setup()
+    api.write(CHECK, ALARM)
+    memory = api.store
+    active = memory.user(A)
+    key = str(uuid4())
+    expected = api.write(CHECK, CLOSE, 2, key=key).json()
+    winner = memory.user(A)
+    api.store, calls = stub()
+    lookup = dict(TableName="Users", Key=encode({"user_id": A}), ConsistentRead=True)
+    query = dict(TableName="Activities", ConsistentRead=True, ScanIndexForward=False,
+                 KeyConditionExpression="user_id = :owner AND activity_key <= :high",
+                 ExpressionAttributeValues=encode({":owner": A, ":high": DAY + "#~"}))
+    transaction = {"TransactItems": [{"Put": dict(
+        TableName="Users", Item=encode(winner), ConditionExpression="state_version = :version",
+        ExpressionAttributeValues=encode({":version": 2}))}]}
+    with calls:
+        for _ in range(2):
+            calls.add_response("get_item", {"Item": encode(active)}, lookup)
+        calls.add_response("query", {"Items": []}, query)
+        calls.add_response("get_item", {"Item": encode(active)}, lookup)
+        calls.add_client_error("transact_write_items", "TransactionCanceledException",
+                               expected_params=transaction,
+                               modeled_fields={"CancellationReasons": [{"Code": "ConditionalCheckFailed"}]})
+        calls.add_response("get_item", {"Item": encode(winner)}, lookup)
+        assert api.write(CHECK, CLOSE, 2, key=key).json() == expected
+        calls.assert_no_pending_responses()
+    api.store = memory
+    assert api.write(CHECK, ALARM | dict(signal="severe")).status_code == 200
+    assert api.write(CHECK, CLOSE, 2, key=key).json()["code"] == "stale_state"
+    assert api.get("dashboard").json()["alarm_state"] == "active"
+    assert suggestion(api)["precautions"][0]["code"] == "urgent_attention"

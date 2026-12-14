@@ -45,6 +45,9 @@ def principal(request: Request, instant: Instant, credentials=Depends(bearer)):
         context = event["requestContext"]
         claims = context["authorizer"]["jwt"]["claims"]
         sub = claims["sub"]
+        audience = os.getenv("JWT_AUDIENCE")
+        if "aud" in claims and not audience:
+            raise Failure("unavailable")
         now = instant.timestamp()
 
         def epoch(key):
@@ -57,7 +60,7 @@ def principal(request: Request, instant: Instant, credentials=Depends(bearer)):
                 or event["routeKey"] != f"{request.method} {request.scope['route'].path}"
                 or claims["iss"] != issuer or claims["client_id"] != client
                 or claims["token_use"] != "access" or str(UUID(sub)) != sub
-                or ("aud" in claims and claims["aud"] != os.getenv("JWT_AUDIENCE", client))
+                or ("aud" in claims and claims["aud"] != audience)
                 or not epoch("iat") <= now < epoch("exp")
                 or ("nbf" in claims and epoch("nbf") > now)):
             raise ValueError
@@ -108,6 +111,10 @@ def check_tree(value, depth=0):
         value.encode()
 
 
+def byte_limit(path):
+    return 32768 if path == "/api/v1/demo/dashboard" else 8192
+
+
 async def validate(request):
     query = request.query_params
     allowed = set()
@@ -132,7 +139,7 @@ async def validate(request):
             raise Failure("malformed_request")
         return
     demo = request.url.path == "/api/v1/demo/dashboard"
-    if len(raw) > (32768 if demo else 8192):
+    if len(raw) > byte_limit(request.url.path):
         raise Failure("payload_too_large")
     media = request.headers.get("content-type", "").lower().split(";")[0].strip()
     if media != "application/json" or "content-encoding" in request.headers:
@@ -170,6 +177,11 @@ def issues(exc):
 
 
 class Boundary(APIRoute):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.body_field:
+            self.openapi_extra = {"requestBody": {"x-max-bytes": byte_limit(self.path)}}
+
     def get_route_handler(self):
         endpoint = super().get_route_handler()
 

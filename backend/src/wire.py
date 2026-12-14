@@ -95,7 +95,7 @@ class Exercise(Model):
 class Travel(Exercise):
     activity_type: Literal["walk", "light_jog"]
     distance_km: Annotated[str, Field(min_length=1, max_length=10,
-        pattern=r"^([1-9][0-9]{0,5}([.][0-9]{1,3})?|0[.]([1-9][0-9]{0,2}|0[1-9][0-9]?|00[1-9]))$") ] = None
+        pattern=r"^([1-9][0-9]{0,5}([.][0-9]{1,3})?|0[.]([1-9][0-9]{0,2}|0[1-9][0-9]?|00[1-9]))$")] = None
 
 
 class Stationary(Exercise):

@@ -1,28 +1,23 @@
-from replay import DemoRequest, DemoResult, replay
-
-
-from fastapi import Request
-
-from guidance import budget, check_in, project, snapshot
-from guidance_models import Acknowledgement, CheckIn, Dashboard
-
-
+import logging
 from typing import Annotated
 
-from fastapi import Depends, Query
-
-import activities
-from http_api import identifiers
-from wire import Cursor, DayString, Entry, Mutation, Page, PersonalId, Removed, Revision
-
-
-from fastapi import FastAPI, Response
+from fastapi import Depends, FastAPI, Query, Request, Response
 from mangum import Mangum
 
+import activities
 from domain.records import local_day
-from http_api import Command, Instant, Owner, Store, errors, router, success
+from guidance import budget, check_in, project, snapshot
+from guidance_models import Acknowledgement, CheckIn, Dashboard
+from http_api import Command, Instant, Owner, Store, errors, identifiers, router, success
 from personal import profile, put_profile, read
-from wire import Health, Profile, ProfileInput
+from replay import DemoRequest, DemoResult, replay
+from wire import (
+    Cursor, DayString, Entry, Health, Mutation, Page, PersonalId, Profile, ProfileInput,
+    Removed, Revision,
+)
+
+# Mangum's access logger emits the concrete URL, including the activity ID.
+logging.getLogger("mangum.http").disabled = True
 
 
 @router.get("/health", operation_id="health", responses=errors(public=True))

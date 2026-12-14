@@ -130,3 +130,18 @@ def test_tc09_alarm(api):
     assert "post_closure_today" in closed["recommendation"]["restrictions"]
     assert demo(api, *log, answer(ALARM))["alarm_state"] == "active"
     assert demo(api) == baseline
+
+
+def test_tc07_personal_demo_parity(api):
+    personal = api.write(data=dict(display_name="Carlos", age=68, timezone="America/Bogota",
+                                   preferred_activities=["walk", "calisthenics", "tai_chi"]))
+    assert personal.status_code == 201
+    fictional = demo(api)
+    for day in fictional["timeline"]["days"]:
+        for row in day["entries"]:
+            assert api.write("activities", row["entry"]).status_code == 201
+    assert api.get("dashboard").json()["recommendation"] == fictional["recommendation"]
+    for cmd in (ALARM, CLOSE):
+        assert api.write("recommendations/check-in", cmd).status_code == 200
+    same = demo(api, answer(ALARM), answer(CLOSE))
+    assert api.get("dashboard").json()["recommendation"] == same["recommendation"]
