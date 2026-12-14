@@ -170,7 +170,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F05-T09 — Separate owners and introduce shared presentation inputs
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T14, F05-T08
 - Scope — AUTH-D · F05-R10. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F05-TC20|F05-TC21"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -180,8 +180,8 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 | Requirement | Criterion | Task | Test | Planned environment | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| F05-R10 | F05-R10-AC01 | F05-T09 | F05-TC20 | Local + live | Not run |
-| F05-R10 | F05-R10-AC02 | F05-T09 | F05-TC21 | Local + live | Not run |
+| F05-R10 | F05-R10-AC01 | F05-T09 | F05-TC20 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F05-R10 | F05-R10-AC02 | F05-T09 | F05-TC21 | Local + live | [Local pass](../personal-evidence.md) · live pending |
 
 ### IMP-04.1 checkpoint · 2026-12-14 COT
 
@@ -202,3 +202,7 @@ Visual inspection · reserve the demo badge for demo routes when personal entry 
 ### IMP-04.2 · 2026-12-14 COT · F05-T09 · IMPLEMENTED
 
 Personal preview isolated from the production build. Baseline comparison and 22 contracts passed. Awaiting the final unfiltered browser run and screenshot review.
+
+### IMP-04.2 · 2026-12-14 COT · F05-T09 · VERIFIED
+
+AUTH-E local evidence · [Commands, cases, corrections and visual inspection](../personal-evidence.md). Tested ec6e2c2 on develop. Backend 97/97, contracts 22/22, browser 65/65. No skips. Live checks F00-T17 and PO acceptance remain pending.

@@ -1,6 +1,6 @@
 # IMP-04.1 · Personal integration design
 
-**Draft for PO review · 2026-12-14 COT.** The PO accepted the [IMP-03 baseline and AWS operating boundaries](README.md). A1–A5 and I1–I6 are approved inputs. The route names, adapter seams, UX details, error handling mechanics and group split below are implementation proposals. This draft grants no implementation, installation or cloud permission.
+**PO approved f0be9fd for local implementation on 2026-12-14 COT.** A1–A5, I1–I6 and the proposed routes, adapters, lifecycle, mutation protocol and verification strategy are approved. Password minimum 12 characters, no additional composition requirements. Future infrastructure must enforce the same policy. See [local evidence](personal-evidence.md). No cloud permission.
 
 ## Scope and dependencies
 

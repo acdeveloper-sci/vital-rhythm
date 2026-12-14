@@ -238,7 +238,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F02-T11 — Bind shared guidance, personal Insights and question intents
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F01-T07, F02-T09
 - Scope — AUTH-D · F02-R15. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F02-TC34|F02-TC35|F02-TC36"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -246,7 +246,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F02-T12 — Carry the alarm barrier across personal screens and integrate explicit closure
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F02-T11, F02-T10
 - Scope — AUTH-D · F02-R16. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F02-TC37|F02-TC38|F02-TC39|F02-TC40"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -256,13 +256,13 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 | Requirement | Criterion | Task | Test | Planned environment | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| F02-R15 | F02-R15-AC01 | F02-T11 | F02-TC34 | Local + live | Not run |
-| F02-R15 | F02-R15-AC02 | F02-T11 | F02-TC35 | Local + live | Not run |
-| F02-R15 | F02-R15-AC03 | F02-T11 | F02-TC36 | Local + live | Not run |
-| F02-R16 | F02-R16-AC01 | F02-T12 | F02-TC37 | Local + live | Not run |
-| F02-R16 | F02-R16-AC02 | F02-T12 | F02-TC38 | Local + live | Not run |
-| F02-R16 | F02-R16-AC03 | F02-T12 | F02-TC39 | Local + live | Not run |
-| F02-R16 | F02-R16-AC04 | F02-T12 | F02-TC40 | Local + live | Not run |
+| F02-R15 | F02-R15-AC01 | F02-T11 | F02-TC34 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F02-R15 | F02-R15-AC02 | F02-T11 | F02-TC35 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F02-R15 | F02-R15-AC03 | F02-T11 | F02-TC36 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F02-R16 | F02-R16-AC01 | F02-T12 | F02-TC37 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F02-R16 | F02-R16-AC02 | F02-T12 | F02-TC38 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F02-R16 | F02-R16-AC03 | F02-T12 | F02-TC39 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F02-R16 | F02-R16-AC04 | F02-T12 | F02-TC40 | Local + live | [Local pass](../personal-evidence.md) · live pending |
 
 ### IMP-04.1 checkpoint · 2026-12-14 COT
 
@@ -287,3 +287,7 @@ AUTH-E · verify civil rollover, selected record restoration and current dashboa
 ### IMP-04.2 · 2026-12-14 COT · F02-T12, F02-T11 · IMPLEMENTED
 
 AUTH-E follow-up · clear old notices on navigation, fence retired SDK writes, check access expiry and civil date, restore selected dates, preserve conflict warnings and allow urgent reporting. Typecheck, build and 22/22 contract tests passed. Full browser review in progress.
+
+### IMP-04.2 · 2026-12-14 COT · F02-T11, F02-T12 · VERIFIED
+
+AUTH-E local evidence · [Commands, cases, corrections and visual inspection](../personal-evidence.md). Tested ec6e2c2 on develop. Backend 97/97, contracts 22/22, browser 65/65. No skips. Live checks F00-T17 and PO acceptance remain pending.

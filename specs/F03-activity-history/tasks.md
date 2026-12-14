@@ -157,7 +157,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F03-T07 — Adapt overview and controlled rhythm to validated personal data
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T15, F03-T06
 - Scope — AUTH-D · F03-R08. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F03-TC15|F03-TC16"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -165,7 +165,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F03-T08 — Add an accessible paginated listing and stable row actions
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F03-T07, F01-T04
 - Scope — AUTH-D · F03-R09. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F03-TC17|F03-TC18"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -175,10 +175,10 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 | Requirement | Criterion | Task | Test | Planned environment | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| F03-R08 | F03-R08-AC01 | F03-T07 | F03-TC15 | Local + live | Not run |
-| F03-R08 | F03-R08-AC02 | F03-T07 | F03-TC16 | Local + live | Not run |
-| F03-R09 | F03-R09-AC01 | F03-T08 | F03-TC17 | Local + live | Not run |
-| F03-R09 | F03-R09-AC02 | F03-T08 | F03-TC18 | Local + live | Not run |
+| F03-R08 | F03-R08-AC01 | F03-T07 | F03-TC15 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F03-R08 | F03-R08-AC02 | F03-T07 | F03-TC16 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F03-R09 | F03-R09-AC01 | F03-T08 | F03-TC17 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F03-R09 | F03-R09-AC02 | F03-T08 | F03-TC18 | Local + live | [Local pass](../personal-evidence.md) · live pending |
 
 ### IMP-04.1 checkpoint · 2026-12-14 COT
 
@@ -203,3 +203,7 @@ AUTH-E · verify civil rollover, selected record restoration and current dashboa
 ### IMP-04.2 · 2026-12-14 COT · F03-T08, F03-T07 · IMPLEMENTED
 
 AUTH-E follow-up · clear old notices on navigation, fence retired SDK writes, check access expiry and civil date, restore selected dates, preserve conflict warnings and allow urgent reporting. Typecheck, build and 22/22 contract tests passed. Full browser review in progress.
+
+### IMP-04.2 · 2026-12-14 COT · F03-T07, F03-T08 · VERIFIED
+
+AUTH-E local evidence · [Commands, cases, corrections and visual inspection](../personal-evidence.md). Tested ec6e2c2 on develop. Backend 97/97, contracts 22/22, browser 65/65. No skips. Live checks F00-T17 and PO acceptance remain pending.

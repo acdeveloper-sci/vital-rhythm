@@ -1,6 +1,6 @@
 # IMP-04.1 · Personal verification protocol
 
-Draft awaiting PO approval. No new test execution claimed. Use [the shared design](personal-integration.md) with the case tables for [identity](F00-authentication-profile/design.md), [activities](F01-activity-logging/design.md), [guidance](F02-recommendation-engine/design.md), [history](F03-activity-history/design.md) and [demo](F05-demo-mode/design.md). Each ID has a distinct pass condition. Tests may exercise more than one ID. Keep local and cloud results in separate rows, including repeated attempts.
+Approved for local execution at f0be9fd. See [local results and harness setup](personal-evidence.md). Live work requires separate authorization. Use [the shared design](personal-integration.md) with the case tables for [identity](F00-authentication-profile/design.md), [activities](F01-activity-logging/design.md), [guidance](F02-recommendation-engine/design.md), [history](F03-activity-history/design.md) and [demo](F05-demo-mode/design.md). Each ID has a distinct pass condition. Tests may exercise more than one ID. Keep local and cloud results in separate rows, including repeated attempts.
 
 ## Local · F00-T16
 

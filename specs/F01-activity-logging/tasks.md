@@ -155,7 +155,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F01-T07 — Generalize the entry form and connect all three activity writes
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F03-T08, F01-T06
 - Scope — AUTH-D · F01-R10. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F01-TC19|F01-TC20|F01-TC21"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -165,9 +165,9 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 | Requirement | Criterion | Task | Test | Planned environment | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| F01-R10 | F01-R10-AC01 | F01-T07 | F01-TC19 | Local + live | Not run |
-| F01-R10 | F01-R10-AC02 | F01-T07 | F01-TC20 | Local + live | Not run |
-| F01-R10 | F01-R10-AC03 | F01-T07 | F01-TC21 | Local + live | Not run |
+| F01-R10 | F01-R10-AC01 | F01-T07 | F01-TC19 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F01-R10 | F01-R10-AC02 | F01-T07 | F01-TC20 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F01-R10 | F01-R10-AC03 | F01-T07 | F01-TC21 | Local + live | [Local pass](../personal-evidence.md) · live pending |
 
 ### IMP-04.1 checkpoint · 2026-12-14 COT
 
@@ -188,3 +188,7 @@ AUTH-E · verify civil rollover, selected record restoration and current dashboa
 ### IMP-04.2 · 2026-12-14 COT · F01-T07 · IMPLEMENTED
 
 AUTH-E follow-up · clear old notices on navigation, fence retired SDK writes, check access expiry and civil date, restore selected dates, preserve conflict warnings and allow urgent reporting. Typecheck, build and 22/22 contract tests passed. Full browser review in progress.
+
+### IMP-04.2 · 2026-12-14 COT · F01-T07 · VERIFIED
+
+AUTH-E local evidence · [Commands, cases, corrections and visual inspection](../personal-evidence.md). Tested ec6e2c2 on develop. Backend 97/97, contracts 22/22, browser 65/65. No skips. Live checks F00-T17 and PO acceptance remain pending.

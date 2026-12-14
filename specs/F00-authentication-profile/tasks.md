@@ -135,7 +135,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T08 — Define the typed configuration boundary and official Auth adapter
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T07
 - Scope — AUTH-A · F00-R09. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC16|F00-TC17|F00-TC18"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -143,7 +143,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T09 — Build accessible registration, confirmation and resend forms
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T08
 - Scope — AUTH-B · F00-R10. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC19|F00-TC20|F00-TC21"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -151,7 +151,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T10 — Connect custom sign-in, challenge routing and exit
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T09
 - Scope — AUTH-B · F00-R11. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC22|F00-TC23|F00-TC24"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -159,7 +159,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T11 — Implement recovery request, code and new password steps
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T10
 - Scope — AUTH-B · F00-R12. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC25|F00-TC26"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -167,7 +167,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T12 — Own renewal, invalidation and late completions
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T11
 - Scope — AUTH-C · F00-R13. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC27|F00-TC28|F00-TC29"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -175,7 +175,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T13 — Extend type generation, decoders and the personal Fetch boundary
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T12, F00-T03
 - Scope — AUTH-C · F00-R14. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC30|F00-TC31|F00-TC32"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -183,7 +183,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T14 — Implement the write coordinator, reconciliation and uncertainty barrier
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T13
 - Scope — AUTH-C · F00-R15. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC33|F00-TC34|F00-TC35"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -191,7 +191,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T15 — Connect onboarding, profile reads and updates to the private owner
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T14, F05-T09
 - Scope — AUTH-D · F00-R16. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC36|F00-TC37|F00-TC38"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -199,7 +199,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T16 — Run and document local regression and visual inspection
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T15, F01-T07, F02-T12, F03-T08, F05-T09
 - Scope — AUTH-E · F00-R17. Include mapped tests, review and sanitized evidence.
 - Verification — Run the full unfiltered local protocol and inspect the responsive evidence.
@@ -217,31 +217,31 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 | Requirement | Criterion | Task | Test | Planned environment | Evidence |
 | --- | --- | --- | --- | --- | --- |
-| F00-R09 | F00-R09-AC01 | F00-T08 | F00-TC16 | Local + live | Not run |
-| F00-R09 | F00-R09-AC02 | F00-T08 | F00-TC17 | Local + live | Not run |
-| F00-R09 | F00-R09-AC03 | F00-T08 | F00-TC18 | Local + live | Not run |
-| F00-R10 | F00-R10-AC01 | F00-T09 | F00-TC19 | Local + live | Not run |
-| F00-R10 | F00-R10-AC02 | F00-T09 | F00-TC20 | Local + live | Not run |
-| F00-R10 | F00-R10-AC03 | F00-T09 | F00-TC21 | Local + live | Not run |
-| F00-R11 | F00-R11-AC01 | F00-T10 | F00-TC22 | Local + live | Not run |
-| F00-R11 | F00-R11-AC02 | F00-T10 | F00-TC23 | Local + live | Not run |
-| F00-R11 | F00-R11-AC03 | F00-T10 | F00-TC24 | Local + live | Not run |
-| F00-R12 | F00-R12-AC01 | F00-T11 | F00-TC25 | Local + live | Not run |
-| F00-R12 | F00-R12-AC02 | F00-T11 | F00-TC26 | Local + live | Not run |
-| F00-R13 | F00-R13-AC01 | F00-T12 | F00-TC27 | Local + live | Not run |
-| F00-R13 | F00-R13-AC02 | F00-T12 | F00-TC28 | Local + live | Not run |
-| F00-R13 | F00-R13-AC03 | F00-T12 | F00-TC29 | Local + live | Not run |
-| F00-R14 | F00-R14-AC01 | F00-T13 | F00-TC30 | Local + live | Not run |
-| F00-R14 | F00-R14-AC02 | F00-T13 | F00-TC31 | Local + live | Not run |
-| F00-R14 | F00-R14-AC03 | F00-T13 | F00-TC32 | Local + live | Not run |
-| F00-R15 | F00-R15-AC01 | F00-T14 | F00-TC33 | Local + live | Not run |
-| F00-R15 | F00-R15-AC02 | F00-T14 | F00-TC34 | Local + live | Not run |
-| F00-R15 | F00-R15-AC03 | F00-T14 | F00-TC35 | Local + live | Not run |
-| F00-R16 | F00-R16-AC01 | F00-T15 | F00-TC36 | Local + live | Not run |
-| F00-R16 | F00-R16-AC02 | F00-T15 | F00-TC37 | Local + live | Not run |
-| F00-R16 | F00-R16-AC03 | F00-T15 | F00-TC38 | Local + live | Not run |
-| F00-R17 | F00-R17-AC01 | F00-T16 | F00-TC39 | Local | Not run |
-| F00-R17 | F00-R17-AC02 | F00-T16 | F00-TC40 | Local | Not run |
+| F00-R09 | F00-R09-AC01 | F00-T08 | F00-TC16 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R09 | F00-R09-AC02 | F00-T08 | F00-TC17 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R09 | F00-R09-AC03 | F00-T08 | F00-TC18 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R10 | F00-R10-AC01 | F00-T09 | F00-TC19 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R10 | F00-R10-AC02 | F00-T09 | F00-TC20 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R10 | F00-R10-AC03 | F00-T09 | F00-TC21 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R11 | F00-R11-AC01 | F00-T10 | F00-TC22 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R11 | F00-R11-AC02 | F00-T10 | F00-TC23 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R11 | F00-R11-AC03 | F00-T10 | F00-TC24 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R12 | F00-R12-AC01 | F00-T11 | F00-TC25 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R12 | F00-R12-AC02 | F00-T11 | F00-TC26 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R13 | F00-R13-AC01 | F00-T12 | F00-TC27 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R13 | F00-R13-AC02 | F00-T12 | F00-TC28 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R13 | F00-R13-AC03 | F00-T12 | F00-TC29 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R14 | F00-R14-AC01 | F00-T13 | F00-TC30 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R14 | F00-R14-AC02 | F00-T13 | F00-TC31 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R14 | F00-R14-AC03 | F00-T13 | F00-TC32 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R15 | F00-R15-AC01 | F00-T14 | F00-TC33 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R15 | F00-R15-AC02 | F00-T14 | F00-TC34 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R15 | F00-R15-AC03 | F00-T14 | F00-TC35 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R16 | F00-R16-AC01 | F00-T15 | F00-TC36 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R16 | F00-R16-AC02 | F00-T15 | F00-TC37 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R16 | F00-R16-AC03 | F00-T15 | F00-TC38 | Local + live | [Local pass](../personal-evidence.md) · live pending |
+| F00-R17 | F00-R17-AC01 | F00-T16 | F00-TC39 | Local | [Local pass](../personal-evidence.md) |
+| F00-R17 | F00-R17-AC02 | F00-T16 | F00-TC40 | Local | [Local pass](../personal-evidence.md) |
 | F00-R18 | F00-R18-AC01 | F00-T17 | F00-TC41 | Live | Not run |
 | F00-R18 | F00-R18-AC02 | F00-T17 | F00-TC42 | Live | Not run |
 
@@ -280,3 +280,7 @@ AUTH-E follow-up · clear old notices on navigation, fence retired SDK writes, c
 ### IMP-04.2 · 2026-12-14 COT · F00-T16 · IMPLEMENTED
 
 Personal preview isolated from the production build. Baseline comparison and 22 contracts passed. Awaiting the final unfiltered browser run and screenshot review.
+
+### IMP-04.2 · 2026-12-14 COT · F00-T08, F00-T09, F00-T10, F00-T11, F00-T12, F00-T13, F00-T14, F00-T15, F00-T16 · VERIFIED
+
+AUTH-E local evidence · [Commands, cases, corrections and visual inspection](../personal-evidence.md). Tested ec6e2c2 on develop. Backend 97/97, contracts 22/22, browser 65/65. No skips. Live checks F00-T17 and PO acceptance remain pending.
