@@ -1,0 +1,12 @@
+[project]
+name = "vital-rhythm"
+version = "0.0.0"
+requires-python = "==3.13.*"
+dependencies = ["fastapi<1", "mangum<1", "pydantic>=2,<3"]
+
+[dependency-groups]
+dev = ["httpx", "pytest", "uvicorn"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
