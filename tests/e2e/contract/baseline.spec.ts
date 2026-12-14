@@ -10,7 +10,10 @@ test('F00-TC39 preserve individual regression sources and production boundary',(
   expect(files.length).toBeGreaterThan(0)
   // Compare full test bodies, assertions, fixtures and runner configuration including parameterized cases.
   for(const file of files)expect(git('diff','--name-only','289b1e6','--',file),file).toBe('')
-  expect(git('diff','--name-only','289b1e6','--','backend','docs/openapi.json','infrastructure')).toBe('')
+  expect(git('diff','--name-only','289b1e6','--','backend','docs/openapi.json')).toBe('')
+  // IMP-04 froze infrastructure through d783fef, the last approved pre-implementation checkpoint.
+  // INFRA-T01–T08 changes after it are separately authorized and verified by infrastructure/test.
+  expect(git('diff','--name-only','289b1e6','d783fef','--','infrastructure')).toBe('')
   expect(git('hash-object','docs/openapi.json')).toBe('909470ef4a1b15b6504c652c89b576739d9569d4')
   const dir=root+'frontend/dist/assets/'
   const scripts=readdirSync(dir).filter(f=>f.endsWith('.js'))

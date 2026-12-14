@@ -1,6 +1,23 @@
 import rules from './rules.json' with { type:'json' }
 import { offset, validDate } from '../app/dates'
 import type { DemoRequest, DemoResult, ApiError } from './types'
+import { publicConfig } from '../auth/config'
+
+const path='/api/v1/demo/dashboard'
+const inputs=['VITE_API_BASE_URL','VITE_USER_POOL_ID','VITE_USER_POOL_CLIENT_ID','VITE_AWS_REGION']
+// INFRA-R07. No public input keeps local relative replay. Any hosted input must form a complete valid
+// configuration, otherwise replay stays unavailable instead of falling back to the page origin.
+export function demoEndpoint(env:Record<string,unknown>):string|undefined {
+  if(inputs.every(key=>env[key]===undefined||env[key]==='')) return path
+  const config=publicConfig(env)
+  return config && config.origin+path
+}
+// Vite inlines the build inputs. Node-based contract tests import this module without them.
+const env:Partial<Record<string,unknown>>=import.meta.env??{}
+const endpoint=demoEndpoint({
+  VITE_API_BASE_URL:env.VITE_API_BASE_URL, VITE_USER_POOL_ID:env.VITE_USER_POOL_ID,
+  VITE_USER_POOL_CLIENT_ID:env.VITE_USER_POOL_CLIENT_ID, VITE_AWS_REGION:env.VITE_AWS_REGION,
+})
 
 // Closed subset of JSON Schema shared by demo and personal endpoints.
 interface Rule {
@@ -114,7 +131,8 @@ export function failure(status:number,raw:unknown) {
   return new Problem('No pudimos confirmar la solicitud. Revisa la conexión e inténtalo de nuevo.','retry')
 }
 
-export async function demoDashboard(request:DemoRequest, signal:AbortSignal, send=fetch):Promise<DemoResult>{
+export async function demoDashboard(request:DemoRequest, signal:AbortSignal, send=fetch, url=endpoint):Promise<DemoResult>{
+  if(!url) throw new Problem('La demostración no está disponible en esta publicación. Inténtalo más tarde.','config')
   if(request.operations.length>32) throw new Problem(limitMessage,'limit')
   if(!validRequest(request)) throw failure(422,null)
   const body=JSON.stringify(request)
@@ -125,7 +143,7 @@ export async function demoDashboard(request:DemoRequest, signal:AbortSignal, sen
   signal.addEventListener('abort',abort)
   const timer=setTimeout(abort,15000)
   try{
-    const response=await send('/api/v1/demo/dashboard',{
+    const response=await send(url,{
       signal:controller.signal, method:'POST',credentials:'omit',cache:'no-store',redirect:'error',
       headers:{'Content-Type':'application/json'},body
     })

@@ -54,7 +54,7 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 
 ## INFRA-T07 — Connect static hosting
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — INFRA-T06, separate frontend approval
 - Scope — INFRA-D · Resolve the relative demo endpoint and prepare public outputs and static build.
 - Verification — Follow [INFRA-R07 cases](design.md#verification-cases) in the order below.
@@ -100,8 +100,8 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 | INFRA-R05 | INFRA-R05-AC02 | INFRA-T05 | INFRA-TC10 | Local | Pass locally · INFRA-C below |
 | INFRA-R06 | INFRA-R06-AC01 | INFRA-T06 | INFRA-TC11 | Local | Pass locally · INFRA-C below |
 | INFRA-R06 | INFRA-R06-AC02 | INFRA-T06 | INFRA-TC12 | Local | Pass locally · INFRA-C below |
-| INFRA-R07 | INFRA-R07-AC01 | INFRA-T07 | INFRA-TC13 | Local | Not run |
-| INFRA-R07 | INFRA-R07-AC02 | INFRA-T07 | INFRA-TC14 | Local | Not run |
+| INFRA-R07 | INFRA-R07-AC01 | INFRA-T07 | INFRA-TC13 | Local | Pass locally · INFRA-D below |
+| INFRA-R07 | INFRA-R07-AC02 | INFRA-T07 | INFRA-TC14 | Local | Pass locally · INFRA-D below |
 | INFRA-R08 | INFRA-R08-AC01 | INFRA-T08 | INFRA-TC15 | Local + readiness review | Not run |
 | INFRA-R08 | INFRA-R08-AC02 | INFRA-T08 | INFRA-TC16 | Local + readiness review | Not run |
 | INFRA-R09 | INFRA-R09-AC01 | INFRA-T09 | INFRA-TC17 | Authorized deployment | Not run |
@@ -143,3 +143,14 @@ Attribution — Codex implemented T02–T06 and produced the evidence above. Cla
 Independent rerun by Claude Code · 2026-12-14 COT, unchanged sources over f0480a1 — npm --prefix infrastructure run build exit 0 (7.5 s), run synth:local exit 0 (3.6 s), test 6/6 (0.8 s wall, 193 ms runner). Template audit counted 31 resources: 2 tables, pool, client, log group, role, function, API, authorizer, integration, stage, 10 routes and 10 permissions. Only BootstrapVersion parameter, NeverDeployFixture and CheckBootstrapVersion rules. Assembly environment aws://unknown-account/us-east-2 requires bootstrap version 6 at /cdk-bootstrap/hnb659fds/version with the default qualifier. Two file assets, the Lambda ZIP and template, target the standard assets bucket. Packaged ZIP bytes equal the manifest SHA-256 9592f2e7…5643. The CDK asset fingerprint differs by design. Validation report has no plugin findings. git diff --check clean. Sensitive-pattern scan matched only policy property names. Open for live proof in T10 — execute-api source ARN form with the $default stage segment, effective claim shape and real IAM evaluation.
 
 Next T07. Scope the historical F00-TC39 infrastructure freeze to the last approved pre-implementation checkpoint while preserving live checks on the accepted backend, OpenAPI, tests and bundle.
+
+### INFRA-D checkpoint · 2026-12-14 COT · Claude Code
+
+PO authorized the narrow transport correction in assignment 18 continuation. Implementation and verification by Claude Code. No backend, OpenAPI, visual identity or safety change.
+
+- Change — [demo.ts](../../frontend/src/api/demo.ts) resolves the replay URL once from the four public inputs. None present keeps relative /api/v1/demo/dashboard through the existing Vite proxy. Any present input must pass the existing publicConfig validation, then replay posts to the validated execute-api origin. Otherwise replay throws a Spanish config Problem and never falls back to the page origin. Transport keeps credentials omit, no-store, redirect error, Content-Type only, 15 s timeout and the 32 KiB and 32-change limits. [App.vue](../../frontend/src/App.vue) hides Reintentar for that config Problem only. [hosted.mjs](../../frontend/scripts/hosted.mjs) via npm run build:hosted rejects missing, extra or invalid public inputs before Vite runs.
+- Tests — [hosted.spec.ts](../../tests/e2e/hosted/hosted.spec.ts) with [serve.mjs](../../tests/e2e/hosted/serve.mjs) builds valid and invalid synthetic hosted variants into ignored .scratch/hosted and serves them through plain vite preview without proxy on 4175 and 4176. Every non-loopback request is intercepted. Only POST to the synthetic execute-api origin is forwarded to the local accepted backend on 127.0.0.1:8000. No real AWS endpoint is contacted.
+- INFRA-TC13 — welcome preview, Carlos, Elena and Luis, reload recovery, reset, injected 500 with Spanish error and retry passed. All replay requests targeted the configured origin with POST and no Authorization, Cookie, X-State-Version or Idempotency-Key. No blocked request and no page error. The invalid build issued zero API requests, kept the CTA, hid the preview and showed the unavailable message without retry. Personal access-token behaviour remains covered by the unchanged F00 contract and browser cases.
+- INFRA-TC14 — hosted output contains only index.html, assets and fonts. Bundle includes the configured API and pool values and excludes loopback, harness, synthetic token, mock, Playwright, amplify_outputs, private key, access key and identity pool value markers. Direct #/demo navigation and reload work. #/historial without data resolves to the selector. The hosted gate accepted valid inputs and rejected localhost, trailing slash, wrong region, empty pool and extra key.
+- First run failed one Claude assertion that rejected the SDK property name identityPoolId. Narrowed it to a configured identity pool value. Rerun 3/3 in 6.6 s. Reviewed 320 and 1280 welcome, Carlos after reset, synthetic error and unavailable captures in .scratch/hosted/review. No clipping or identity change observed.
+- F00-TC39 — [baseline.spec.ts](../../tests/e2e/contract/baseline.spec.ts) keeps the 289b1e6 comparison of every original test and runner file, backend, OpenAPI blob, bundle markers and dependencies. Its infrastructure freeze now compares 289b1e6 with d783fef, the last approved pre-implementation checkpoint, because INFRA-T01–T06 changed infrastructure under separate approval. The authorized frontend changes do not touch frozen files or dependencies.

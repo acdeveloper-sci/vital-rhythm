@@ -233,7 +233,7 @@ async function retry(){
     <div v-if="problem" class="error" role="alert" tabindex="-1" ref="error">
       {{ problem.message }}
       <button v-if="problem.code==='conflict' && data" class="link" @click="refresh">Actualizar registros</button>
-      <button v-else-if="!atLimit && problem.code!=='conflict' && session.candidate.value" class="link" :disabled="busy" @click="retry">Reintentar</button>
+      <button v-else-if="!atLimit && problem.code!=='conflict' && problem.code!=='config' && session.candidate.value" class="link" :disabled="busy" @click="retry">Reintentar</button>
     </div>
     <p v-if="busy" role="status">{{data?'Guardando cambios…':'Cargando demostración…'}}</p>
     <div v-else-if="message" data-message tabindex="-1" class="notice" role="status">{{ message }}

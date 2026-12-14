@@ -8,7 +8,8 @@
     "api:check": "node scripts/contract.mjs --check",
     "preview": "vite preview",
     "typecheck": "vue-tsc --noEmit",
-    "build": "vite build"
+    "build": "vite build",
+    "build:hosted": "node scripts/hosted.mjs"
   },
   "dependencies": {
     "aws-amplify": "6.22.2",
