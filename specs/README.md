@@ -4,12 +4,12 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
-| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Planned | Not started |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Domain approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain VERIFIED |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Domain approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain VERIFIED |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Domain approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain VERIFIED |
+| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Backend draft · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Not started |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Backend draft · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend pending |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Backend draft · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend pending |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Backend draft · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend pending |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Domain approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain VERIFIED |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Backend draft · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend pending |
 
 Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
@@ -41,7 +41,7 @@ Coverage above is partial. Individual task states and PO acceptance belong in th
 
 ## IMP-01.1 — Domain specification checkpoint (2026-12-13)
 
-**PO approved 2026-12-13.** Following review of `28861a8`, the PO authorized IMP-01.2–01.6, all eleven domain tasks and both experiment protocols. E1 below supersedes daily expiry. Baseline trace check passed for 19 requirements, 37 criteria and 37 cases with acyclic dependencies. Acceptance pending.
+**PO approved 2026-12-13.** Following review of `28861a8`, the PO authorized IMP-01.2–01.6, all eleven domain tasks and both experiment protocols. E1 below supersedes daily expiry. Baseline trace check passed for 19 requirements, 37 criteria and 37 cases with acyclic dependencies. See IMP-01 closure below.
 
 ### Domain boundary
 
@@ -60,12 +60,59 @@ Source keys refer to the product baseline v1.0 (feature and RNF IDs), technical 
 
 ## IMP-01.2–01.6 — Final checkpoint (2026-12-13)
 
-**VERIFIED for PO review.** All 11 domain tasks mapped to 37 criteria passed. Acceptance remains pending. Baseline 9b10c5f, activity records 9967a27, analytics and templates 668b2fe, engine 2cf207f. The commit containing this checkpoint adds integrated demo verification and [experiment results](F02-recommendation-engine/tasks.md).
+**Initial verification.** All 11 domain tasks mapped to 37 criteria passed. Baseline 9b10c5f, activity records 9967a27, analytics and templates 668b2fe, engine 2cf207f. Commit `c52767a` added integrated demo verification and [experiment results](F02-recommendation-engine/tasks.md).
 
 From backend on Windows x64 with CPython 3.13.13 and uv 0.12.3, using a project-local ignored cache, `uv lock --check --offline --python 3.13` resolved 26 packages. `uv run --locked --offline --python 3.13 pytest -q tests/domain` passed 38 tests (two functions cover TC13 in F02). `uv run --locked --offline --python 3.13 pytest -q` passed all 39 including health, with the two setup warnings unchanged. Windows needed tzdata 2026.6. No new dependency on other platforms.
 
-No clinical or deployment validation. Callers must supply complete histories, fresh IDs, isolated contexts and dated confirmations. No persistence is implemented. Review the observed four-day pattern and sensitivity results with the PO before accepting IMP-01. No further increment authorized.
+No clinical or deployment validation. Callers must supply complete histories, fresh IDs, isolated contexts and dated confirmations. No persistence is implemented. The observed four-day pattern and sensitivity findings remain documented.
 
 ### Independent review follow-up (2026-12-13)
 
-The reviewer identified one E1 defect at `c52767a`. [F02-T02 correction and evidence](F02-recommendation-engine/tasks.md#independent-review-correction) supersede the original confirmation results. Only the latest valid date per mild report determines its status. The locked backend suite passed all 44 tests. IMP-01 remains VERIFIED pending PO acceptance.
+The reviewer identified one E1 defect at `c52767a`. [F02-T02 correction and evidence](F02-recommendation-engine/tasks.md#independent-review-correction) supersede the original confirmation results. Only the latest valid date per mild report determines its status. The locked backend suite passed all 44 tests. The advisor independently reviewed the published domain and E1 correction at `b8a2cea` favourably. **The PO accepted IMP-01 on 2026-12-13 for the verified pure domain only.**
+
+## IMP-02.1 — P0 backend proposal (2026-12-13)
+
+**Specification only, pending PO approval.** [OpenAPI 3.1 draft](../docs/openapi.json) version 0.1.0-draft is a hand-authored consumer contract. Only GET /health exists. The other nine operations are proposals. No API generation, live verification or provisioning took place. For each feature read the backend increment after the accepted domain slice. Previously accepted model, parameters, safety and fixtures remain unchanged.
+
+| Owner | Operations | New requirements | Criteria / cases | Tasks |
+|---|---|---:|---:|---:|
+| F00 | Public GET /health and protected GET, PUT /api/v1/profile | 4 | 7 | 3 |
+| F01 | GET, POST /api/v1/activities and PATCH, DELETE /api/v1/activities/{activity_id} | 3 | 5 | 2 |
+| F02 | POST /api/v1/recommendations/check-in and shared guidance | 2 | 4 | 2 |
+| F03 | GET /api/v1/dashboard | 2 | 3 | 2 |
+| F05 | Public POST /api/v1/demo/dashboard | 2 | 3 | 2 |
+
+### Backend decisions
+
+These are recommendations for PO review. Approval of IMP-01 does not approve the following choices.
+
+1. **Trust and wire conventions.** Approve [F00](F00-authentication-profile/design.md) access-token checks, no added custom scopes initially, explicit mutation headers and Spanish error codes. Require profile setup before personal activity. Confirm the transport limits, including 8/32 KiB bodies, 100 records per page, decimal precision, payload depth and demo throttle target. These are resource controls, not clinical rules.
+2. **Concurrent changes.** Approve one Users version for the complete personal state and one last-write receipt, conditional writes and [F01](F01-activity-logging/design.md) two-part locator plus revision. This trades occasional conflicts between independent edits for bounded duplicate handling, stable pagination and consistent reads without a third table. Confirm whole-entry PATCH and scoped continuation cursor semantics.
+3. **Sensitive state.** Review [F02](F02-recommendation-engine/design.md) retention explicitly. Three dated replies per activity revision protect E1 through local-date reversals. Confirm same-day replacement, single-day gap state and the minimal protected alarm flag with no self-clearance. Decide whether the proposed alarm input and retention are authorized before implementing them. No new clinical workflow, free text or diagnosis.
+4. **Read budgets and copy.** Approve the [complete-history policy](F03-activity-history/design.md), retry once on drift and fail closed rather than issue a partial result after 100 pages, a one-second reserve or a 2 MiB output budget. Review Spanish reason, clarification and precaution strings. Validate budgets later with representative histories.
+5. **Public replay.** Approve [F05](F05-demo-mode/design.md) ordered logs of at most 32 changes, the anchored date, edit window and reset semantics. This avoids server sessions and arbitrary profile input.
+
+### Proposed implementation sequence
+
+| Increment | Dependency order within increment | Deliverable |
+|---|---|---|
+| IMP-02.2 | F00-T01 → F00-T02 | HTTP boundary, verified subject, test fixtures, profiles and shared version protocol |
+| IMP-02.3 | F01-T03 → F01-T04 | Conditional creation, listing, corrections and deletion |
+| IMP-02.4 | F03-T03 → F02-T06 → F02-T07 → F03-T04 | Coherent history, check-ins, deterministic copy and dashboard |
+| IMP-02.5 | F05-T03 → F05-T04 | Stateless demo and isolation |
+| IMP-02.6 | F00-T03 | Contract parity, complete local regression and evidence review |
+
+After contract approval and separate frontend authorization, the consumer can develop typed request/response models, fixtures, error handling, forms, pagination and demo replay against mocked responses. Keep scoring and access control server-side. Cognito UX, infrastructure, deployment and F04 are deferred.
+
+### Verification levels
+
+- **Application and HTTP.** Run each task ledger’s planned pytest path with frozen clocks, isolated synthetic subjects and in-memory stores. Use FastAPI TestClient and synthetic Mangum event fixtures. Exercise malformed input and rejected requests before side effects. For early shared tests use a narrow test harness, then repeat on every assembled route in F00-T03. For cross-feature checks use fixtures at the service seam until consumers are assembled.
+- **DynamoDB stubs.** Drive direct Boto3 calls through injected stubs with exact expected keys, conditions, transaction members, continuation keys and failure replies. Use independent fake snapshots and barriers for interleavings. Capture sanitized call counts and final fake state. Simulated races do not prove live transaction isolation.
+- **Local exit.** Run `uv run --locked --offline --python 3.13 pytest -q` from backend, including health, the full accepted domain suite, simulations, sensitivity and new contract cases. Compare normalized runtime OpenAPI to the approved version and review discrepancies. Keep cloud results separate.
+- **Deployed integration, deferred.** Only after separate environment and deployment authorization, verify target identity and region explicitly. Run F00-TC01–02 with real access and ID tokens for two isolated test accounts, wrong client, expiry, absent credentials and attempted header overrides. Verify the invocation boundary. Replay F00-TC05–06, F01-TC09–13, F02-TC18–20 and F03-TC07–09 with concurrent requests and enough synthetic data for real page boundaries. Verify a single winning state, no half-moves, no orphaned confirmations, no cross-account data and consistent rereads. Exercise public demo rate and size controls and confirm no personal storage calls. Capture request IDs, statuses and sanitized assertions only. Real tab storage and CORS checks require later browser work. No local result closes these live checks.
+
+### Checkpoint
+
+Document validation on 2026-12-13 used `backend/.venv/Scripts/python.exe -X utf8 -B -` with in-memory checks and the installed FastAPI OpenAPI model. The first trace check exposed a Windows decoding error in the new F00 ledger. Corrected UTF-8 and reran. After adding a conditional schema, corrected the checker to distinguish conditional fragments from complete object definitions. The resulting checks covered 7 paths, 10 unique operations, 47 schemas, local references, security, mutation headers, response envelopes, 12 example payloads and six rejected Entry variants. Markdown links, tables, ID continuity, acyclic dependencies, bidirectional traces and sensitive-pattern checks passed. New coverage totals 13 requirements, 22 criteria, 11 tasks and 22 cases. These structural checks do not establish runtime parity or live AWS behaviour.
+
+PO review is required before coding. All 11 backend tasks are PENDING. Test procedures are specified, not executed. Resolve the five decision groups before starting IMP-02.2. No change to running software.

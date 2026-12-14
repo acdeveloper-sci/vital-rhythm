@@ -45,3 +45,30 @@ When a valid example changes, the same F01, F03 and F02 contracts shall determin
 | F05-R03-AC01 | Carlos | Aggregate, score and edit | Match the independent totals, exact scores, winner and historical duration in design |
 | F05-R03-AC02 | Elena | Aggregate, then edit discomfort | Match totals and conservative effort gate. Moderate discomfort takes priority |
 | F05-R03-AC03 | Luis | Aggregate, answer and reduce history | Match totals and gap, exercise both replies, then require general guidance after deletion |
+
+## IMP-02.1 — Backend increment
+
+**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+
+As a visitor, I want to try a fictional scenario in my tab and restore it without using a personal account.
+
+## F05-R04 — Stateless replay
+
+Source — F05.01–06, M1–M2, TDD §5 · IMP-02.1
+
+When a visitor selects or revisits a scenario, the service shall expand the trusted fixture and replay only valid operations at its anchored date.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F05-R04-AC01 | Three scenarios and a fixed D | Load with empty operations, then replay edits and answers | Baselines and changes match F05-TC04–06 and E1. Same request gives identical data |
+
+## F05-R05 — Isolation and limits
+
+Source — F05.04–06, RNF05–06 · IMP-02.1
+
+When anonymous requests interleave, the service shall isolate changes and reject malformed or excessive inputs without reading personal storage.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F05-R05-AC01 | Two sessions on one baseline | Interleave edits then reset one | Other responses unchanged, original restored at anchored D. Zero personal adapter calls |
+| F05-R05-AC02 | Untrusted payloads | Exceed each limit or inject a fixture, owner, unknown operation or stale locator | 413 for excess bytes, 422 for invalid structure, 409 for invalid replay state. No partial success |

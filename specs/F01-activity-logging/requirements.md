@@ -57,3 +57,41 @@ When history changes, the domain shall retain other entries and expose the revis
 |---|---|---|---|
 | F01-R04-AC01 | Two identical sessions with different IDs and a rest on one day | Read, move one session across the window boundary and delete another | Three distinct entries initially, one copy of the moved ID and only rest left on the original date |
 | F01-R04-AC02 | Duplicate identity, stale locator or invalid replacement | Attempt a change | Report conflict, missing entry or validation error without partial change |
+
+## IMP-02.1 — Backend increment
+
+**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+
+As a person maintaining my history, I want reliable retries, corrections and a way to browse earlier records.
+
+## F01-R05 — Creation and retries
+
+Source — F01.01–04, RNF05, TDD §§3–5 · IMP-02.1
+
+When an activity is added, the service shall validate it against local today and commit it at most once per submitted state version.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F01-R05-AC01 | One valid submission sent twice | Race identical POSTs, retry after another write | Exactly one new ID. Immediate duplicate returns the original receipt. Old version cannot insert again |
+| F01-R05-AC02 | Activity type matrix and timezone boundary | Submit valid and invalid examples | Only applicable fields accepted. Tomorrow rejected, past dates allowed |
+
+## F01-R06 — History pages
+
+Source — F01.05, F03.06, TDD §3 · IMP-02.1
+
+When listing personal activity, the service shall return stable reverse key order with bounded pages and complete locators.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F01-R06-AC01 | Same-date rows plus older records | Follow every cursor with a fixed version | Each ID returned once, inclusive range respected, no cursor on final page |
+
+## F01-R07 — Revision-safe changes
+
+Source — F01.05–06, L3, TDD §3 · IMP-02.1
+
+When a mutation targets an existing record, the service shall match its original locator and revision and atomically publish a new state or leave the old state intact.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F01-R07-AC01 | Concurrent edit, date move and deletion | Submit with identical starting version and revision | One winner. A move preserves ID, increments revision and leaves exactly one key. A cancelled transaction changes neither table |
+| F01-R07-AC02 | Deletion, stale retry and recreation | Correct same-day fields, delete and re-add identical content | Receipt replay never repeats the write. Fresh record has a different ID and no inherited answer |

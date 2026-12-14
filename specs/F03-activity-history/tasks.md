@@ -2,18 +2,18 @@
 
 IMP-01.1 · [Requirements](requirements.md) · [Design](design.md) · [Execution order](../README.md#domain-boundary)
 
-Implementation approved by the PO on 2026-12-13. Acceptance pending. Dependencies require verification. Include mapped tests with each change.
+Implementation approved by the PO on 2026-12-13. Domain acceptance recorded below. Dependencies require verification. Include mapped tests with each change.
 
 ## F03-T01 — Build daily classification, detail and totals
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F01-T02
 - Review — H1
 - Completion — all linked criteria pass and evidence is recorded.
 
 ## F03-T02 — Derive continuity and engine facts from the same snapshot
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F03-T01
 - Review — H2
 - Completion — all linked criteria pass and evidence is recorded.
@@ -33,7 +33,7 @@ From backend run `uv run --locked --python 3.13 pytest -q tests/domain/test_f03.
 
 ## Checkpoint — 2026-12-13 (UTC−05:00)
 
-Implementation approved. PO acceptance pending.
+Implementation approved. See domain acceptance below.
 
 - **F03-T01** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q tests/domain/test_f03.py` → 4 passed. TC01–04 covered mixed dates, boundaries, distance and edits.
 
@@ -41,4 +41,38 @@ Implementation approved. PO acceptance pending.
 
 ### Final review gate
 
-All listed tasks VERIFIED. The [locked regression](../README.md) passed on this revision. No remaining implementation blocker. Await PO review and acceptance of IMP-01.
+The [locked regression](../README.md) passed for the domain scope.
+
+**PO acceptance — 2026-12-13.** Following favourable independent review of the published domain and E1 correction at `b8a2cea`, the PO accepted all IMP-01 tasks above within their verified pure-domain scope only. The recorded warnings and limitations remain.
+
+## IMP-02.1 — Backend increment
+
+**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+
+Implementation and acceptance pending. Start only after approval and verification of the listed dependencies. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
+
+## F03-T03 — Build a consistent complete history reader
+
+- State — PENDING
+- Depends on — F01-T04, F03-T02
+- Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
+
+## F03-T04 — Expose dashboard aggregates and recommendation
+
+- State — PENDING
+- Depends on — F03-T03, F02-T07
+- Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
+
+### Backend trace and evidence
+
+Planned from backend on Python 3.13 with network denied, `uv run --locked --offline --python 3.13 pytest -q tests/application/test_f03.py`. Name or parameterize cases by TC ID. Record command, environment, revision, date, result and sanitized evidence for every run including failures. Live checks have a [separate gate](../README.md#verification-levels).
+
+| Requirement | Criterion | Task | Case | Evidence |
+|---|---|---|---|---|
+| F03-R04 | F03-R04-AC01 | F03-T03 | F03-TC07 | Not run |
+| F03-R04 | F03-R04-AC02 | F03-T03 | F03-TC08 | Not run |
+| F03-R05 | F03-R05-AC01 | F03-T04 | F03-TC09 | Not run |
+
+### IMP-02.1 checkpoint — 2026-12-13 (UTC−05:00)
+
+Specification only. No application, storage or live verification performed. See index for document checks. Await PO decisions and task approval before implementation.

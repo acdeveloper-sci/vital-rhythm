@@ -40,3 +40,47 @@ Use synthetic inputs and the linked acceptance criteria as pass conditions.
 | F01-TC06 | F01-R03-AC02 | Try every physical field on rest, missing effort or discomfort, unknown enums, nulls, 0, negatives, true, nonfinite values, numeric strings and fractional minutes. |
 | F01-TC07 | F01-R04-AC01 | Add separately at D, move the first to D−14, remove the second. Compare before and after snapshots by ID. |
 | F01-TC08 | F01-R04-AC02 | Reuse an ID across dates. Replay an old revision after a successful edit. Try a missing ID, wrong original date and a move to tomorrow. |
+
+## IMP-02.1 — Backend increment
+
+**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+
+### F01-R05 — Storage and creation
+
+Apply the [shared write protocol](../F00-authentication-profile/design.md). Activities has user_id = verified sub and activity_key = YYYY-MM-DD#activity_id. Never query an unscoped ID. Store activity_id, activity_date, activity_type, applicable duration_minutes, distance_km, effort and discomfort, revision, created_at and updated_at. The only extra per-record state is the [bounded E1 data](../F02-recommendation-engine/design.md). No redundant counters or persisted derived recommendations.
+
+Map Entry from the [contract](../../docs/openapi.json) to F01-R03. The transport converts activity_type to Activity or Rest, duration_minutes to minutes, distance_km to Decimal km, and perception strings to enums. Keep omitted fields absent. Store kilometres as decimal numbers, never binary floats. Emit ordinary decimal strings with insignificant fractional zeros and a trailing point removed. A rest has only activity_type and activity_date inside Entry. Future writes fail 422 in the profile zone. No user-selected upper history cutoff.
+
+Generate a personal activity_id as lowercase a + decimal post-write state_version + hyphen + 32 lowercase random UUID hex digits. Never accept a create ID. The increasing version prevents recycling even if random bytes repeat. IDs survive date changes. Create at revision 1 with conditional Put requiring an absent destination plus conditional Users update in [one TransactWriteItems call](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html). Two records on one date may have identical physical values. Only the request identity deduplicates. Return 201 Mutation, containing the new version and locator. Never use a mutable process-local idempotency store.
+
+### F01-R06 — List and pagination
+
+GET activities defaults to all retained dates, including records now beyond D after travel. These stay available for correction but are excluded from dashboard calculations. Optional from/to bounds are inclusive and ordered. Query the caller partition with descending sort key. For a bounded range use the lower date prefix and an upper suffix sorting after all legal IDs (for example #~). Use one-sided conditions if only one bound is given. Limit defaults to 25 and ranges from 1 through 100. Validate the original local date even when the caller knows the ID.
+
+Proposed cursor is unpadded base64url of compact JSON [state_version,from-or-null,to-or-null,limit,last_date,last_id]. It confers no authority. Decode and type-check all six fields, reject changed filters, out-of-range or missing anchor and malformed cursors with 422. Require current version or return stale_state. Verify anchor by scoped strong GetItem. Reconstruct ExclusiveStartKey with the verified sub, never a supplied partition. Unknown foreign anchor is invalid even when the date is valid. Bracket page reads with matching Users versions as for [dashboard](../F03-activity-history/design.md). On drift invalidate the cursor. Restart listing from the first page.
+
+Follow [Query pagination](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.Pagination.html) across service page boundaries even for empty intermediate pages. Fetch up to limit plus one matching record or exhaustion. Return the last emitted locator as cursor only if another item exists. Do not skip the lookahead. Page items carry their current revision and latest effective confirmation if any. Record order is independent of insertion order.
+
+### F01-R07 — Locator and atomic mutation
+
+PATCH and DELETE take the personal ID in the path, original_date and revision in the query and both shared headers. Reject demo IDs. PATCH replaces the editable Entry atomically, so removing km or switching to rest leaves no stale fields. Preserve ID and creation timestamp, increase record revision even for a date-only edit, clear confirmations and refresh updated_at. Any activity change invalidates the gap answer. Apply the domain validation and revision rules before submission.
+
+| Operation | Activities actions in the same transaction as the conditional Users update |
+|---|---|
+| Same date | Conditional Put at the original key requiring existing ID and matching revision |
+| Date move | Conditional Delete of that original item and conditional Put at the absent new key. Never operate twice on one key |
+| Delete | Conditional Delete requiring existing ID and revision, returning 200 Removed with the deleted ID and new state version |
+
+Never issue a separate unguarded copy, overwrite or cleanup. A destination collision returns 409 revision_conflict without changing either key. An older request version fails before lookup. A fresh lookup using a moved or deleted original locator returns 404. Deletion removes all embedded check-ins. Never resurrect its ID. Account-scoped commands may resolve just the addressed item and rely on the transaction for uniqueness. Only dashboard evaluation requires complete history.
+
+### Verification cases
+
+Each row uses the setup and expected result in [requirements](requirements.md). See [tasks](tasks.md) for commands.
+
+| Case | Criterion | Setup and procedure |
+|---|---|---|
+| F01-TC09 | F01-R05-AC01 | HTTP + stub: race two copies at the same version, then submit identical content with a fresh version and key. Expect two distinct sessions in total. Change payload under the latest key and expect 409. |
+| F01-TC10 | F01-R05-AC02 | HTTP: freeze 04:59Z and 05:00Z on Dec 14 in UTC−5. Check Dec 14 switches from 422 to valid. Exercise rest, both distance types, prohibited fields, nonpositive and excessive precision. |
+| F01-TC11 | F01-R06-AC01 | Stub: return three Query pages with a service page smaller than requested. Traverse with limit 2, test an empty page, changed range, stale version and foreign locator. Verify ExclusiveStartKey always uses the caller’s partition. |
+| F01-TC12 | F01-R07-AC01 | App + stub: inspect source Delete and destination Put with Users update in one transaction. Inject occupied destination, stale source and transient cancellation. Assert 409 or 503 as specified and unchanged original. |
+| F01-TC13 | F01-R07-AC02 | HTTP + stub: check revision mismatch, wrong date and fresh missing locator. Verify confirmation invalidation on edit and removal on delete, then recompute dashboard. |

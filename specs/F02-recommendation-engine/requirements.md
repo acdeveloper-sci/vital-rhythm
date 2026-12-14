@@ -112,3 +112,31 @@ When evaluating a candidate version, the team shall report reproducibility, safe
 |---|---|---|---|
 | F02-R09-AC01 | Balanced and repetitive synthetic routines | Simulate 30 successive targets per scenario | Report counts, consecutive repeats, cycles and every gate violation. Zero violations and identical reruns required |
 | F02-R09-AC02 | Frozen daily inputs | Vary each weight by ±10 percent and renormalize | Report eight paired comparison sets, changed decisions over all cases and separate safety violations |
+
+## IMP-02.1 — Backend increment
+
+**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+
+As a person reporting current discomfort, I want my latest answer applied to the correct session and guidance I can understand.
+
+## F02-R10 — Persisted check-ins
+
+Source — F02, E1–E3, HC01–07 · IMP-02.1
+
+When a check-in is submitted, the service shall apply only a valid answer for the caller’s snapshot and preserve every domain safety gate.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F02-R10-AC01 | Mild report and dated answers | Submit present then resolved on different dates, reopen later | Correct E1 status across rollover. No activity on present or increased. Same-day resolution retains its precaution |
+| F02-R10-AC02 | Two answers on one date or a competing edit | Race writes and attempt replacement | One winner. Differing same-day answer needs explicit replacement and matching versions. No old answer reattaches |
+| F02-R10-AC03 | Gap, moderate/severe report or explicit alarm | Answer or refresh dashboard | Gap response expires on snapshot/date change. Holds suppress exercise and minutes. Alarms remain primary |
+
+## F02-R11 — Deterministic delivery
+
+Source — F02, RNF08, AI-DEC-001 · IMP-02.1
+
+When guidance is delivered, the adapter shall expose facts, stable reason codes and deterministic Spanish text without scores.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F02-R11-AC01 | Each gate, tie and duration case | Serialize twice with the same inputs | Identical recommendation, factual Spanish explanation and precautions. No internal weights or diagnostic claims |

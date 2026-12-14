@@ -2,39 +2,39 @@
 
 IMP-01.1 · [Requirements](requirements.md) · [Design](design.md) · [Execution order](../README.md#domain-boundary)
 
-Implementation approved by the PO on 2026-12-13. Acceptance pending. Dependencies require verification. Include mapped tests with each change.
+Implementation approved by the PO on 2026-12-13. Domain acceptance recorded below. Dependencies require verification. Include mapped tests with each change.
 
 ## F02-T01 — Define a validated immutable parameter set and evaluation context
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F03-T02
 - Review — E4
 - Completion — all linked criteria pass and evidence is recorded.
 
 ## F02-T02 — Implement safety, check-in and evidence gates
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F02-T01
 - Review — E1–E3
 - Completion — all linked criteria pass and evidence is recorded.
 
 ## F02-T03 — Implement eligibility, scoring, selection and duration
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F02-T02
 - Review — E4
 - Completion — all linked criteria pass and evidence is recorded.
 
 ## F02-T04 — Assemble explanations and deterministic results
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F02-T03
 - Review — E2, E4
 - Completion — all linked criteria pass and evidence is recorded.
 
 ## F02-T05 — Run longitudinal and sensitivity experiments and report results
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F02-T04, F05-T02
 - Review — Experiment protocol
 - Completion — all linked criteria pass and evidence is recorded.
@@ -65,7 +65,7 @@ From backend run `uv run --locked --python 3.13 pytest -q tests/domain/test_f02.
 
 ## Checkpoint — 2026-12-13 (UTC−05:00)
 
-Implementation approved. PO acceptance pending.
+Implementation approved. See domain acceptance below.
 
 - **F02-T01** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q tests/domain/test_f02.py` → 2 passed. TC01–02 checked all metadata, protected thresholds and invalid variants.
 
@@ -117,4 +117,39 @@ Windows x64, Python 3.13, from backend, 2026-12-13. Each run used `uv run --lock
 | F02-T02 correction in this commit | `tests/domain/test_f02.py -k tc04 --tb=short` | 6 passed, including permutations, conflicting latest replies, rollover and invalid contexts or dates. |
 | Same correction | `-s` | 44 passed with two existing warnings. Moderate, severe and alarm holds passed. TC16 and TC17 reproduced the tables above, with zero violations in 153 safety checks. |
 
-F02-T02 VERIFIED. Await PO acceptance of IMP-01.
+F02-T02 verified after correction.
+
+**PO acceptance — 2026-12-13.** Following favourable independent review of the published domain and E1 correction at `b8a2cea`, the PO accepted all IMP-01 tasks above within their verified pure-domain scope only. The recorded warnings and limitations remain.
+
+## IMP-02.1 — Backend increment
+
+**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+
+Implementation and acceptance pending. Start only after approval and verification of the listed dependencies. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
+
+## F02-T06 — Deliver recommendations and bounded check-in writes
+
+- State — PENDING
+- Depends on — F01-T04, F03-T03, F02-T04
+- Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
+
+## F02-T07 — Render Spanish explanations and precautions from domain decisions
+
+- State — PENDING
+- Depends on — F02-T06
+- Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
+
+### Backend trace and evidence
+
+Planned from backend on Python 3.13 with network denied, `uv run --locked --offline --python 3.13 pytest -q tests/application/test_f02.py`. Name or parameterize cases by TC ID. Record command, environment, revision, date, result and sanitized evidence for every run including failures. Live checks have a [separate gate](../README.md#verification-levels).
+
+| Requirement | Criterion | Task | Case | Evidence |
+|---|---|---|---|---|
+| F02-R10 | F02-R10-AC01 | F02-T06 | F02-TC18 | Not run |
+| F02-R10 | F02-R10-AC02 | F02-T06 | F02-TC19 | Not run |
+| F02-R10 | F02-R10-AC03 | F02-T06 | F02-TC20 | Not run |
+| F02-R11 | F02-R11-AC01 | F02-T07 | F02-TC21 | Not run |
+
+### IMP-02.1 checkpoint — 2026-12-13 (UTC−05:00)
+
+Specification only. No application, storage or live verification performed. See index for document checks. Await PO decisions and task approval before implementation.

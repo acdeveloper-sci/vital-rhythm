@@ -106,3 +106,66 @@ Use synthetic inputs and the linked acceptance criteria as pass conditions.
 | F02-TC15 | F02-R08-AC02 | Use equal-date equal-count walk and tai chi across two days, swap the sole favourite and verify the winner follows. Delete one type and verify eligibility and minimum gates anew. |
 | F02-TC16 | F02-R09-AC01 | Follow the longitudinal protocol twice, compare per-day traces and check that a recommendation never silently creates a record. |
 | F02-TC17 | F02-R09-AC02 | Check sums, same snapshots, identical gates and zero violations. Report counts and fractions without inventing acceptance thresholds. |
+
+## IMP-02.1 — Backend increment
+
+**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+
+### F02-R10 — Check-in command and retention
+
+Use [Users versioning](../F00-authentication-profile/design.md) and [activity locators](../F01-activity-logging/design.md). Read the current local D once. POST check-in accepts exactly one of the three CheckIn variants, always for reference_date = D. Return Acknowledgement (200, new state_version and reference_date) after commit. Refetch dashboard. Unknown fields including owner, confirmation timestamps and safety overrides are invalid.
+
+**Discomfort.** Require a physical record with reported discomfort, original date ≤ D, matching ID and revision. Reject rest or none with 422. Bind owner from the partition, demo=false, record identity and revision from the row and confirmed_on from D. Confirmations change the user version, never the activity revision. Set the complete bounded confirmation attribute on this Activities row only, conditioned on the unchanged entry revision and the previous confirmation attribute (or absence) in the same transaction as the Users version update. The binding is implicit in the containing row, including its revision. Never copy this attribute across an edit, move or deletion.
+
+**Proposed bound.** Keep one effective reply per local date and the three most recent distinct dates per revision. Under a nondecreasing server UTC clock a change between supported IANA zones can move local today back by up to two calendar dates. Three distinct dates retain the latest applicable answer even across that reversal, including sparse answers. When inserting an earlier D, sort and trim **after** merging. Never apply a later answer early. Reject any future-dated stored answer beyond the two-day envelope as inconsistent with 503. Example: present at D−8, resolved at D−1, increased at D. At D−2 use present, at D−1 use resolved and at D use increased. Test rotation with a fourth date. There is no arbitrary historical dashboard query. Submit this bound and clock assumption for review.
+
+With replace_today=false a different reply already present on D returns 409 answer_conflict. A repeated equal value with a new key can commit the same effective value under the normal user version protocol. With replace_today=true require an existing same-day answer and a fresh version, otherwise 409. Replace only D’s value, including when a newer date is temporarily future. If contradictory same-day values are encountered during evaluation, forward the conflict to the domain. Do not select by arrival order. An explicit replacement can clear that date’s ambiguity. A request racing another answer, edit, move or delete cannot silently win against a changed version. Only the latest valid date per revision counts. Self-reported moderate or severe resolution never releases the hold. The newest unambiguous valid reply appears as confirmation in Record and MildQuestion. Omit it for no answer or conflict.
+
+**Gap.** Only accept a gap reply when the current snapshot qualifies under E3, otherwise return 422 invalid_input. Store at most one {day, reply} in Users. Reconstruct GapAnswer with the current immutable History only on that date and while unchanged. Clear on any profile or activity change. Ignore on other dates. Later answers require a current version. No inference from silence.
+
+**Alarm.** Proposed minimal explicit signal, without a symptom questionnaire. Preserve one protected signal in Users under the same conditional version protocol. Retain the strongest communicated state (severe, current, prior in descending order) across reads and unrelated writes. Do not infer or auto-clear a signal. This MVP has no release operation. This sensitive retention decision requires explicit PO approval before implementation. Do not imply that a rejected write is saved. A failed alarm submission must leave the consumer in a conservative state pending refresh and retry. No other response may override HC02.
+
+### F02-R11 — Projection and Spanish copy
+
+Map the accepted Decision to the [Decision union](../../docs/openapi.json). Use reason as the stable primary code, restrictions in domain order, factors as the supplied factual arguments, public precautions and questions in their original order. Exclude internal scores. Map check:<id> to a MildQuestion including the original locator even for older reports. Map break_or_missing_logs to GapQuestion. Render the following Spanish copy deterministically. Replace {tipo} using walk → caminata, light_jog → trote suave, calisthenics → calistenia, tai_chi → tai-chi. Append “Referencia histórica: {minutes} min.” only when a historical reference exists. Use exact rational minutes serialized as integer or half-minute text and rounded integer minutes from the engine. Never send either field for a hold. Do not calculate new scores or durations.
+
+| reason | explanation |
+|---|---|
+| alarm | Por la señal de alarma comunicada, no se sugiere ejercicio. |
+| discomfort_hold | Por las molestias registradas, no se sugiere una nueva sesión. |
+| conflict | Hay respuestas distintas para el mismo día. Revisa tu respuesta. |
+| mild_check | Antes de sugerir actividad, necesitamos saber cómo siguen las molestias. |
+| insufficient_history | Aún hay pocos registros para personalizar la sugerencia de mañana. |
+| gap | Han pasado {days_since_activity} días desde la última actividad registrada. |
+| return | Indicaste una pausa. Considera retomar la actividad poco a poco. |
+| missing_logs | Indicaste que faltan registros. Puedes completarlos y volver a consultar. |
+| rest | Registraste {recent_intense} sesiones intensas en los últimos tres días. Considera descansar mañana. |
+| no_candidate | No hay una actividad conocida que podamos sugerir para mañana. |
+| weighted_selection | Para mañana se sugiere {tipo} según tu historial. Registraste {weekly_type_sessions} sesiones de este tipo en los últimos siete días. |
+| tie_preference | Entre opciones similares, se sugiere {tipo} por tus preferencias. |
+| tie_days | Entre opciones similares, se sugiere {tipo} porque hace más días que no la registras. |
+| tie_affinity | Entre opciones similares, se sugiere {tipo} por su frecuencia en las últimas dos semanas. |
+| tie_id | Las opciones resultaron equivalentes. Se sugiere {tipo} por el orden fijo de desempate. |
+
+| Precaution code | text |
+|---|---|
+| attention | Busca atención profesional por la señal de alarma comunicada. |
+| urgent_attention | Busca atención urgente por la señal de alarma comunicada. |
+| professional_review | Consulta a un profesional de salud sobre las molestias. |
+| review_conflicting_reports | Revisa las respuestas del mismo día antes de continuar. |
+| gradual_return | Retoma la actividad de forma gradual. |
+| update_logs | Completa los registros que faltan. |
+| no_progression | Evita aumentar la duración o la intensidad. |
+
+Discomfort question “¿Cómo siguen las molestias del {original_date}?” maps resolved / present / increased to “Ya no las siento” / “Todavía las siento” / “Han aumentado”. Gap question “¿Hiciste una pausa o faltan registros?” maps return / missing_logs to “Hice una pausa” / “Faltan registros”. Use ISO local dates in the wire text. Explanations and precautions are deterministic domain translations without clinical claims.
+
+### Verification cases
+
+Each row uses the setup and expected result in [requirements](requirements.md). See [tasks](tasks.md) for commands.
+
+| Case | Criterion | Setup and procedure |
+|---|---|---|
+| F02-TC18 | F02-R10-AC01 | App + stub: advance local time, reconstruct from storage after each write. Check out-of-window unresolved reports, a two-day rollback, stale revision, foreign and future answers. |
+| F02-TC19 | F02-R10-AC02 | Stub: reject silent overwrite and outdated CAS, allow explicit replacement after refresh. Race with move and delete. Feed conflicting effective replies and assert conflict hold. |
+| F02-TC20 | F02-R10-AC03 | App: branch Luis into return and missing logs, change history and D. Submit resolution for moderate/severe and verify hold. Test prior, current and severe alarm with simultaneous holds and later refresh. |
+| F02-TC21 | F02-R11-AC01 | Contract: snapshot each reason and precaution in the mapping. Verify 27.5 exact and 28 visible, missing minutes on holds, dates and versions. Assert no ranking values and compare personal and demo decisions. |

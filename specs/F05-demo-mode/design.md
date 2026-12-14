@@ -55,3 +55,32 @@ Use synthetic inputs and the linked acceptance criteria as pass conditions.
 | F05-TC04 | F05-R03-AC01 | Add a walk at D, edit a qualifying tai chi duration and remove that session. Compare to the derived changes, then reset. |
 | F05-TC05 | F05-R03-AC02 | Change the last record from none to moderate. Check that scoring and duration are absent before and after. |
 | F05-TC06 | F05-R03-AC03 | Branch from clean copies for break and missing logs. Remove the oldest walk and verify the evidence threshold fails. |
+
+## IMP-02.1 — Backend increment
+
+**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+
+### F05-R04 — Baseline and bounded replay
+
+POST demo/dashboard is public. Its only source of initial data is the server-owned [version 1 fixture](../../backend/src/domain/scenarios.v1.json) validated through materialize. The three fixed IDs DEMO-01, DEMO-02 and DEMO-03 select Carlos, Elena and Luis. No sign-in, personalized adapter, remote API, credentials or AI dependency. Ignore any authorization header for this route. Never treat client-supplied content as trusted synthetic data.
+
+1. For initial selection send scenario, version 1, IANA timezone and operations=[]. Without a reference_date derive D from the request instant in that zone. For a subsequent request send the returned date with the same zone, version and scenario and the complete ordered operations log. Permit anchored dates from 0001-01-14 through local today, excluding dates without a representable tomorrow. An explicit D selects fictional context only. If operations is nonempty require D. The caller retains D across midnight.
+2. Materialize a pristine instance with an internal request-local demo identity. Never accept a profile, owner, raw history, answers array or fictional label. Return DemoResult with fictional=true, fixed profile and a [shared dashboard](../F03-activity-history/design.md). Its state_version equals operation count. Timeline includes all current rows because edits and additions must stay within D−13 through D. Stable baseline IDs are scenario ID, hyphen and two-digit original one-based ordinal.
+3. Apply each action once in list order to a fresh copy. Add assigns new- followed by the one-based position in the entire operations log, revision 1. Edit uses original_date, activity_id, revision and a complete editable Entry. Increment revision and invalidate old answers. Delete requires the same locator, removes answers and never recycles an ID. Preserve the anchor. Never reuse personal identifiers. Do not sort, deduplicate or merge logs. To retry, resend the identical log without appending twice.
+4. Answer wraps one CheckIn with reference_date equal to the anchor. Use [F02](../F02-recommendation-engine/design.md) validity, explicit same-day replacement and precedence, confined to this replay. Gap state clears after record changes. A demo alarm holds through the replay until reset. No personal mutation headers. Return 409 invalid_replay for missing or stale replay targets, duplicate identity, invalid replacement or inconsistent operation order. Structural and domain input errors including out-of-window additions return 422. Fail the whole replay without a partial result.
+
+### F05-R05 — Isolation and reset
+
+Store only the selected scenario, version, zone, anchor and successful log in per-tab sessionStorage, never in personal storage. Scope each log to a scenario instance. Replace local state only after a complete successful response. Reset sends the original scenario/version, zone and D with [] and discards prior edits and check-ins. A new selection can omit D to start again. No server-side session identifier or mutable instance survives a request. Results derived from public inputs are never trusted as personal or eligible for generation.
+
+Proposed bounds are 32 operations total, maximum 14 baseline rows plus 32 additions, no arbitrary text or fixture uploads, and the [shared public limits](../F00-authentication-profile/design.md). Enforce byte limits before parsing, then validate all shapes before domain evaluation. Oversize body returns 413, excess actions 422. A failed replay leaves the last good session intact. Later browser tests must separately verify actual tab isolation.
+
+### Verification cases
+
+Each row uses the setup and expected result in [requirements](requirements.md). See [tasks](tasks.md) for commands.
+
+| Case | Criterion | Setup and procedure |
+|---|---|---|
+| F05-TC07 | F05-R04-AC01 | HTTP: load each v1 scenario at 2026-12-13, verify every locator, then replay add, replace, remove, mild and gap actions. Repeat without credentials after simulated midnight. |
+| F05-TC08 | F05-R05-AC01 | App: fail on any storage or credential lookup. Send two independent logs in alternating order, include a bearer header and repeat in a fresh process. |
+| F05-TC09 | F05-R05-AC02 | HTTP: probe 32 and 33 actions, wrong scenario/version, foreign row, duplicate add, malformed decimal, personal fields and forged fictional label. Verify sanitized responses. |

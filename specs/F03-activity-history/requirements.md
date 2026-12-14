@@ -45,3 +45,30 @@ When deriving context, the domain shall distinguish recent frequencies from last
 |---|---|---|---|
 | F03-R03-AC01 | Activity on D−4, D−3 and D, rest D−1, unknown D−2 | Compute regularity | 3 active days, longest run 2, trailing run 1 under H2 |
 | F03-R03-AC02 | Sessions at D−14, −13, −7, −6, −3, −2 and 0 | Build the 3, 7 and 14 day facts | 2, 4 and 6 physical sessions respectively. The D−14 type remains historically known |
+
+## IMP-02.1 — Backend increment
+
+**Draft pending PO review.** [OpenAPI proposal](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
+
+As a reader of my history, I want one dashboard consistent with my complete log and current answers.
+
+## F03-R04 — Complete evaluation
+
+Source — F03.01–06, F02, HC01–07 · IMP-02.1
+
+When preparing the dashboard, the service shall evaluate one coherent version using all eligible past records.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F03-R04-AC01 | A type and unresolved report older than 14 days | Follow paginated history through D | Old type remains known and unresolved report blocks scoring. Neither is counted in the displayed fortnight |
+| F03-R04-AC02 | Write between pages, missing page or read budget exhausted | Assemble facts | Retry from the beginning once on version drift. Otherwise return a typed error and no partial decision |
+
+## F03-R05 — Dashboard shape
+
+Source — F03.01–06, H1–H2, F01.06 · IMP-02.1
+
+When a valid snapshot is available, the service shall return exactly fourteen local days, domain totals and next-day guidance.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F03-R05-AC01 | Mixed, empty and partially measured histories | GET dashboard before and after corrections | Daily and aggregate values match the accepted domain for the same version and local date |
