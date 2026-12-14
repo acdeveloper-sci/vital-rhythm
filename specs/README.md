@@ -4,12 +4,12 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
-| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Frontend draft · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, UI pending |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Frontend draft · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Frontend draft · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Frontend draft · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
+| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Frontend approved · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, UI pending |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Frontend approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Frontend approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Frontend approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Frontend draft · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Frontend approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
 
 Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
@@ -143,7 +143,7 @@ Revised baseline: 13 backend requirements, 25 criteria, 11 tasks and 25 cases. F
 
 ## IMP-03.1 · Frontend specification checkpoint · 2026-12-14 COT
 
-**DRAFT. PO review required before coding or delegation.** Scope is the Spanish public shell and functional fictional demo. The approved visual direction, accepted backend and its safety behaviour are inputs. Proposed implementation groups, test procedures and recovery choices are pending review. Personal authentication, real profile and complete personal history stay in IMP-04. P1, cloud operations and deployment are excluded.
+**PO approved a018de3 on 2026-12-14 COT.** Scope is the Spanish public shell and functional fictional demo. The approved visual direction, accepted backend and its safety behaviour are inputs. All fifteen implementation tasks and the verification protocol are authorized. Personal authentication, real profile and complete personal history stay in IMP-04. P1, cloud operations and deployment are excluded.
 
 ### Reading order
 
@@ -175,9 +175,9 @@ Revised baseline: 13 backend requirements, 25 criteria, 11 tasks and 25 cases. F
 | UX-09 | Demo journeys, profile and reset | F00-R06, F00-R07, F00-R08, F01-R08, F01-R09, F02-R12, F02-R13, F02-R14, F03-R07, F05-R06, F05-R08, F05-R09 |
 | UX-10 | Real Playwright actions and reviewed images | F00-R08 |
 
-UX-07 applies the two-week entry restriction only to anchored fictional replay. Personal recording remains unrestricted by the analysis window. UX-09 is explicitly partial until IMP-04. RNF01–04 cover visual usability, RNF05–08 cover isolation, privacy, feedback and deterministic availability, RNF09–11 address separation, reproducibility and bounded requests, RNF12–13 cover testing and image review. No cloud or account controls are accepted through this draft.
+UX-07 applies the two-week entry restriction only to anchored fictional replay. Personal recording remains unrestricted by the analysis window. UX-09 is explicitly partial until IMP-04. RNF01–04 cover visual usability, RNF05–08 cover isolation, privacy, feedback and deterministic availability, RNF09–11 address separation, reproducibility and bounded requests, RNF12–13 cover testing and image review. No cloud or account controls are accepted through this increment.
 
-### Proposed order after approval
+### Approved order
 
 | Group | Order and dependency | Exit evidence |
 |---|---|---|
@@ -187,17 +187,19 @@ UX-07 applies the two-week entry restriction only to anchored fictional replay. 
 | UI-D | F02-T08 → F02-T09 → F02-T10, plus F00-T06 after profile data and home exist | Real scenario, safety, Insights and profile checks |
 | UI-E | F00-T07 joins F02-T10 and F00-T06 | Full build, linked browser regressions and actual review of responsive images |
 
-Default to sequential work. F05-T06 may start once F00-T04 is stable. With explicit approval, only F03-T05 may overlap F05-T07–08 after the component interface, shared controls, tokens and generated types are frozen. The lead integrates and verifies everything. No new branch or worktree is proposed.
+Default to sequential work. F05-T06 may start once F00-T04 is stable. Under U5, only F03-T05 may overlap F05-T07–08 after the component interface, shared controls, tokens and generated types are frozen. The lead integrates and verifies everything. No new branch or worktree is proposed.
 
-### Decisions for PO review
+### PO decisions · a018de3 · 2026-12-14
 
-- **Presentation.** Keep the reference composition with one live demo entry and informational personal-access text. Use an independent pristine Carlos preview for welcome, with an immediate CTA even if offline. This adds one bounded public replay on entry. For multiple sessions display the returned individual minute values, since Day has no daily minute total. This avoids a second analytics implementation. Retain the 860 px starting transition with content-driven reflow and the compact 320 px staff treatment.
-- **Architecture and tooling.** Approve hash navigation, app-owned composables, local type generation, checked decoding, the proposed development dependencies, licensed local font delivery and a separate locked Playwright package. No new production UI or state framework. Review the proposed 15-second request timeout with measured results.
-- **Isolation and recovery.** Approve explicit opt-in reload recovery with exclusive instance ownership, clean starts on ambiguous copies, in-memory fallback and stricter handling during uncertain safety changes. Preserve the backend log and original anchor rules. Never send personal data.
-- **Execution.** Approve the task groups and verification matrix separately from any authorization for one optional UI implementer. Nothing has been delegated.
+- **U1 · Presentation.** Keep the reference composition with one live demo entry and informational personal-access text. Use an independent pristine Carlos preview for welcome, with an immediate CTA even if offline. This adds one bounded public replay on entry. For multiple sessions display the returned individual minute values, since Day has no daily minute total. This avoids a second analytics implementation. Retain the 860 px starting transition with content-driven reflow and the compact 320 px staff treatment.
+- **U2 · Architecture and tooling.** Use hash navigation, app-owned composables, local type generation, checked decoding, the proposed development dependencies, licensed local font delivery and a separate locked Playwright package. No new production UI or state framework. Use the approved initial timeout of 15 seconds.
+- **U3 · Isolation and recovery.** Use explicit opt-in reload recovery with exclusive instance ownership, clean starts on ambiguous copies, in-memory fallback and stricter handling during uncertain safety changes. Preserve the backend log and original anchor rules. Never send personal data.
+- **Execution.** U4 authorizes UI-A through UI-E. U5 permits a single optional implementer for F03-T05 under the exclusive boundaries in the integration guide.
 
 ### Verification and next action
 
-Document checks ran from the repository root through `backend/.venv/Scripts/python.exe -X utf8 -B -` using in-memory assertions. The OpenAPI 0.2.0 reference at `16ecb2a` has seven paths, ten operations, 48 schemas and 13 validated examples. Checks passed for local links, Markdown tables, sensitive patterns, sequential IDs, bidirectional traces and acyclic task dependencies. A second pass matched every UX source to the index, checked RNF01–13, retained all existing trace rows and verified the contract blob and specification-only file set. The draft adds 15 requirements, 37 criteria, 15 tasks and 37 cases, bringing totals to 47 requirements, 99 criteria, 37 tasks and 99 cases. All 22 earlier tasks are accepted within their original scopes. All 15 frontend tasks are PENDING.
+Document checks ran from the repository root through `backend/.venv/Scripts/python.exe -X utf8 -B -` using in-memory assertions. The OpenAPI 0.2.0 reference at `16ecb2a` has seven paths, ten operations, 48 schemas and 13 validated examples. Checks passed for local links, Markdown tables, sensitive patterns, sequential IDs, bidirectional traces and acyclic task dependencies. A second pass matched every UX source to the index, checked RNF01–13, retained all existing trace rows and verified the contract blob and specification-only file set. The baseline adds 15 requirements, 37 criteria, 15 tasks and 37 cases, bringing totals to 47 requirements, 99 criteria, 37 tasks and 99 cases. All 22 earlier tasks are accepted within their original scopes. All 15 frontend tasks are PENDING.
 
-This increment changes specifications only. No dependency installation, implementation, backend test rerun, browser execution, visual inspection of a Vue implementation, deployment or live verification. No current documentation blocker. Next action is PO review of this draft. F00-T04 is the first implementation task only after authorization.
+### Implementation gate · 2026-12-14 COT
+
+U1–U5 supersede draft status. Before code, in-memory checks passed for the 99 bidirectional criterion mappings, all 37 task dependencies, approved source coverage and the unchanged OpenAPI blob. Commit only this baseline, then begin F00-T04. Acceptance remains with the PO. If exclusive recovery fails, always offer a fresh isolated demo. If storage fails, use memory and explain the limitation in Spanish. No additional synchronization service.

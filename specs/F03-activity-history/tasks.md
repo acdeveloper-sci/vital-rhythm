@@ -91,7 +91,7 @@ VERIFIED locally in IMP-02.6 on develop. The final `uv run --locked --offline --
 
 ## IMP-03.1 — Frontend tasks
 
-**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+**IMP-03.1 at a018de3 · PO approved U1–U5 on 2026-12-14 COT.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
 
 [Requirements](requirements.md) · [Cases](design.md) · [Commands and evidence protocol](../browser-verification.md) · [Integration and ownership](../ui-integration.md)
 
@@ -101,7 +101,7 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 - State — PENDING
 - Depends on — F00-T04, F05-T06, F03-T04
-- Scope — UI-C. components/rhythm/ only for the proposed UI implementer. Lead owns integrated tests and evidence. Complete when the mapped criteria below pass.
+- Scope — UI-C. components/rhythm/ only for the optional UI implementer. Lead owns integrated tests and evidence. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F03-TC10|F03-TC11"` with the mapped scenarios and visual checks.
 
 ## F03-T06 — Compose home, history, indicator rows and day details from one snapshot
@@ -123,4 +123,4 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
-Drafted F03-R06, F03-R07 and mapped 5 criteria to cases and pending tasks. [Index](../README.md) records document checks and open decisions. No implementation, browser, accessibility or visual results yet. Await PO specification approval. First feature task after approval and prerequisites is F03-T05.
+Drafted F03-R06, F03-R07 and mapped 5 criteria to cases and pending tasks. [Index](../README.md) records document checks and approved decisions. No implementation, browser, accessibility or visual results yet. PO approved the group subject to U1–U5. First feature task after prerequisites is F03-T05.

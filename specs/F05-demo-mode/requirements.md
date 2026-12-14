@@ -75,7 +75,7 @@ When anonymous requests interleave, the service shall isolate changes and reject
 
 ## IMP-03.1 — Frontend increment
 
-**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+**IMP-03.1 at a018de3 · PO approved U1–U5 on 2026-12-14 COT.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
 
 As a visitor, I want to explore each fictional scenario, retry safely and start over without affecting another tab.
 
@@ -123,6 +123,6 @@ When browser contexts or scenarios change, the UI shall isolate fictional histor
 
 | Criterion | Given | When | Then |
 |---|---|---|---|
-| F05-R09-AC01 | Valid, missing, copied or inaccessible storage | Reload, duplicate, open another tab or deny storage | Only an eligible same-session recovery can restore after validation. Independent opens start clean. No automatic use of inherited edits or cross-tab effects. |
+| F05-R09-AC01 | Valid, missing, copied or inaccessible storage | Reload, duplicate, open another tab or deny storage | Only an eligible same-session recovery can restore after validation. Independent opens start clean. Unavailable recovery never blocks a fresh demo. No automatic use of inherited edits or cross-tab effects. |
 | F05-R09-AC02 | Edited session | Cancel reset, fail reset, then successfully reset | Preserve the confirmed state until success. Empty log at original D restores pristine scenario, including alarm state and operation budget. |
 | F05-R09-AC03 | Active or pending session | Exit, use Back and reselect | Drop local session, transient answers and prior responses. New selection starts unanchored and pristine. No personal storage or identity access. |

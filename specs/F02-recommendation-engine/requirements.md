@@ -146,7 +146,7 @@ When guidance is delivered, the adapter shall expose facts, stable reason codes 
 
 ## IMP-03.1 — Frontend increment
 
-**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+**IMP-03.1 at a018de3 · PO approved U1–U5 on 2026-12-14 COT.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
 
 As a visitor, I want tomorrow’s suggestion explained and any reported restriction respected across all demo views.
 

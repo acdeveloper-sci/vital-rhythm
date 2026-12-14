@@ -2,7 +2,7 @@
 
 Active Editorial Wellness · IMP-03.1 · English implementation handoff · 2026-12-14 COT
 
-The PO approved the visual direction on 2026-12-13. The operational decisions below await review with [the frontend increment](README.md). Use this specification for lead and delegated work. Preserve the visual reference’s proportions and interactions where compatible with [the API](../docs/openapi.json), product scope and safety. All displayed text, help, errors, alt text and accessible names use Spanish. Light mode only.
+The PO approved the visual direction on 2026-12-13. The PO approved the operational decisions below on 2026-12-14 with [the frontend increment](README.md). Use this specification for lead and delegated work. Preserve the visual reference’s proportions and interactions where compatible with [the API](../docs/openapi.json), product scope and safety. All displayed text, help, errors, alt text and accessible names use Spanish. Light mode only.
 
 ## F00-R05 · Visual grammar
 
@@ -47,7 +47,7 @@ Action terracotta, primary green, outlined secondary and underlined link variant
 | Registrar / Editar | Heading and record preview at left, form at right in 4:8 proportions. Type choices as five radios, date shortcuts, minute stepper and segmented answers. | Single column, wrap choices to three, two or one per row. Sticky save/cancel replaces bottom navigation while editing. |
 | Insights / Perfil | Simple ruled label and detail rows in 3:7 or 4:8 proportions. | Stack label above content. Keep reset and exit distinct. |
 
-The welcome example may render a labelled, non-interactive preview from a pristine DEMO-01 response, isolated from selection, with “Ejemplo con datos ficticios”. Do not hardcode fixture rows. If loading fails, retain the entry action and plain staff motif. The proposal for review is to load this example independently without creating or persisting a session. No prototype authentication notes, placeholder chat or fabricated functioning personal flow.
+The welcome example must render a labelled, non-interactive preview from a pristine DEMO-01 response, isolated from selection, with “Ejemplo con datos ficticios”. Do not hardcode fixture rows. If loading fails, retain the entry action and plain staff motif. Load this example independently without creating or persisting a session. No prototype authentication notes, placeholder chat or fabricated functioning personal flow.
 
 ### Navigation and reflow
 

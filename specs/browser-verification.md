@@ -1,10 +1,10 @@
 # IMP-03 browser verification protocol
 
-Draft · planned work only · F00-T07 integrates the [feature cases](README.md). No browser result is claimed for IMP-03.1. This protocol defines future executable scenarios, selector conventions and the scripts to supply after approval.
+Approved protocol · 2026-12-14 · F00-T07 integrates the [feature cases](README.md). No browser result is claimed for IMP-03.1. This protocol defines future executable scenarios, selector conventions and the scripts to supply after approval.
 
 ## Reproduction
 
-Use the repository runtime baseline and installed lockfiles. Proposed scripts below run from the repository root in PowerShell after the respective groups supply the tooling. Keep the runner, config and tests in tests/e2e, separated from the frontend package. Pin one local Chromium revision initially and record the exact browser and OS. Install its matching binary once with the approved runner. No AWS profile, credentials, hosted service or external fonts.
+Use the repository runtime baseline and installed lockfiles. Approved scripts below run from the repository root in PowerShell after the respective groups supply the tooling. Keep the runner, config and tests in tests/e2e, separated from the frontend package. Pin one local Chromium revision initially and record the exact browser and OS. Install its matching binary once with the approved runner. No AWS profile, credentials, hosted service or external fonts.
 
 ```powershell
 npm --prefix frontend ci --no-audit --no-fund

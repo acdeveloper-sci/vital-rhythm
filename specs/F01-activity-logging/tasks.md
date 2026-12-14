@@ -95,7 +95,7 @@ VERIFIED locally in IMP-02.6 on develop. The final `uv run --locked --offline --
 
 ## IMP-03.1 — Frontend tasks
 
-**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+**IMP-03.1 at a018de3 · PO approved U1–U5 on 2026-12-14 COT.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
 
 [Requirements](requirements.md) · [Cases](design.md) · [Commands and evidence protocol](../browser-verification.md) · [Integration and ownership](../ui-integration.md)
 
@@ -127,4 +127,4 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
-Drafted F01-R08, F01-R09 and mapped 5 criteria to cases and pending tasks. [Index](../README.md) records document checks and open decisions. No implementation, browser, accessibility or visual results yet. Await PO specification approval. First feature task after approval and prerequisites is F01-T05.
+Drafted F01-R08, F01-R09 and mapped 5 criteria to cases and pending tasks. [Index](../README.md) records document checks and approved decisions. No implementation, browser, accessibility or visual results yet. PO approved the group subject to U1–U5. First feature task after prerequisites is F01-T05.

@@ -87,7 +87,7 @@ Each row uses the setup and expected result in [requirements](requirements.md). 
 
 ## IMP-03.1 — Frontend design
 
-**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+**IMP-03.1 at a018de3 · PO approved U1–U5 on 2026-12-14 COT.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
 
 [Requirements](requirements.md) · [Task ledger](tasks.md) · [OpenAPI 0.2.0](../../docs/openapi.json)
 
@@ -107,7 +107,7 @@ Implement the [request protocol, storage policy and interfaces](../ui-integratio
 | Reset | Confirm “¿Restablecer la demostración? Se perderán los cambios de este ejemplo.” Send [] at same anchor | Clear transient inputs, selection, guards and prior operations. Return to Inicio. |
 | Exit | Confirm loss of edits, no API call | Clear local instance, focus welcome and reject late completions. |
 
-Use state_version only as a count check alongside request identity. Two branches of a fictional log can have identical lengths. At 32 operations permit reset, exit and read-only inspection. Never remove earlier answers to make space. Privacy and isolation include independent empty starts for new tabs and an explicit recovery policy for copied storage. All browser proofs belong to [UI-E](../browser-verification.md).
+Use state_version only as a count check alongside request identity. Two branches of a fictional log can have identical lengths. At 32 operations permit reset, exit and read-only inspection. Never remove earlier answers to make space. Privacy and isolation include independent empty starts for new tabs and an explicit recovery policy for copied storage. If no exclusive recovery is possible, offer a clean instance. Storage failure leaves the fictional demo usable in memory with a Spanish notice. All browser proofs belong to [UI-E](../browser-verification.md).
 
 ### Frontend verification cases
 
