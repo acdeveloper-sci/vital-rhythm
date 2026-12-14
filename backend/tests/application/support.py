@@ -41,6 +41,18 @@ class Memory(Dynamo):
         with self.lock:
             return deepcopy(self.users_by_id.get(owner))
 
+    def record(self, owner, key):
+        return deepcopy(self.rows.get((owner, key)))
+
+    def page(self, owner, low, high, start, limit):
+        rows = [deepcopy(row) for (subject, key), row in sorted(self.rows.items(), reverse=True)
+                if subject == owner and (not low or key >= low) and (not high or key <= high)
+                and (not start or key < start)]
+        if limit and len(rows) > limit:
+            return rows[:limit], rows[limit - 1]["activity_key"]
+        return rows, None
+
+
     def commit(self, user, changes=()):
         self.before()
         owner = user["user_id"]

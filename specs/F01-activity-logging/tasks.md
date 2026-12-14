@@ -55,13 +55,13 @@ Implementation authorized. Acceptance pending. Verify dependencies in order. Eac
 
 ## F01-T03 — Implement versioned creation and owner-scoped pages
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F00-T02, F01-T02
 - Scope — IMP-02.3. Complete when each linked local case passes and evidence is recorded.
 
 ## F01-T04 — Implement conditional edits, atomic moves and deletes
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F01-T03
 - Scope — IMP-02.3. Complete when each linked local case passes and evidence is recorded.
 
@@ -71,12 +71,16 @@ Planned from backend on Python 3.13 with network denied, `uv run --locked --offl
 
 | Requirement | Criterion | Task | Case | Evidence |
 |---|---|---|---|---|
-| F01-R05 | F01-R05-AC01 | F01-T03 | F01-TC09 | Not run |
-| F01-R05 | F01-R05-AC02 | F01-T03 | F01-TC10 | Not run |
-| F01-R06 | F01-R06-AC01 | F01-T03 | F01-TC11 | Not run |
-| F01-R07 | F01-R07-AC01 | F01-T04 | F01-TC12 | Not run |
-| F01-R07 | F01-R07-AC02 | F01-T04 | F01-TC13 | Not run |
+| F01-R05 | F01-R05-AC01 | F01-T03 | F01-TC09 | IMP-02.3 local evidence below |
+| F01-R05 | F01-R05-AC02 | F01-T03 | F01-TC10 | IMP-02.3 local evidence below |
+| F01-R06 | F01-R06-AC01 | F01-T03 | F01-TC11 | IMP-02.3 local evidence below |
+| F01-R07 | F01-R07-AC01 | F01-T04 | F01-TC12 | IMP-02.3 local evidence below |
+| F01-R07 | F01-R07-AC02 | F01-T04 | F01-TC13 | IMP-02.3 local evidence below |
 
 ### IMP-02.1 checkpoint — 2026-12-13 (UTC−05:00)
 
 Specification only. No application, storage or live verification performed. See index for document checks. B1–B5 approved. Proceed after the baseline commit.
+
+### IMP-02.3 local verification · 2026-12-13
+
+On develop, Windows / Python 3.13, ran `uv run --locked --offline --python 3.13 pytest -q --tb=short tests/application/test_f01.py`. 6 passed. Based on eaabed4. HTTP and memory races, three stub Query pages and exact transaction members passed, including conflict retry, move collision, deletion replay and ID non-reuse. Same two deprecations as A. Next F03-T03.

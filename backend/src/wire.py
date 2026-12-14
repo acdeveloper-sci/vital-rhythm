@@ -71,3 +71,63 @@ class Error(Model):
     message: Annotated[str, Field(min_length=1, max_length=240)]
     fields: Annotated[list[Issue], Field(min_length=0, max_length=20)]
     request_id: Annotated[str, Field(min_length=1, max_length=100)]
+
+
+PersonalId = Annotated[str, Field(pattern=r"^a[1-9][0-9]{0,15}-[0-9a-f]{32}$", max_length=50)]
+DemoId = Annotated[str, Field(pattern=r"^(DEMO-0[123]-[0-9]{2}|new-([1-9]|[12][0-9]|3[0-2]))$",
+                              max_length=10)]
+Cursor = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]+$", min_length=1, max_length=512)]
+Reply = Literal["resolved", "present", "increased"]
+
+
+class Rest(Model):
+    activity_date: DayString
+    activity_type: Literal["rest"]
+
+
+class Exercise(Model):
+    activity_date: DayString
+    duration_minutes: Annotated[int, Field(ge=1, le=999999)]
+    effort: Literal["gentle", "normal", "intense"]
+    discomfort: Literal["none", "mild", "moderate", "severe"]
+
+
+class Travel(Exercise):
+    activity_type: Literal["walk", "light_jog"]
+    distance_km: Annotated[str, Field(min_length=1, max_length=10,
+        pattern=r"^([1-9][0-9]{0,5}([.][0-9]{1,3})?|0[.]([1-9][0-9]{0,2}|0[1-9][0-9]?|00[1-9]))$") ] = None
+
+
+class Stationary(Exercise):
+    activity_type: Literal["calisthenics", "tai_chi"]
+
+
+Entry = Rest | Travel | Stationary
+
+
+class Confirmation(Model):
+    confirmed_on: DayString
+    reply: Reply
+
+
+class Record(Model):
+    activity_id: PersonalId | DemoId
+    revision: Revision
+    entry: Entry
+    confirmation: Confirmation = None
+
+
+class Page(Model):
+    state_version: Version
+    items: Annotated[list[Record], Field(min_length=0, max_length=100)]
+    next_cursor: Cursor = None
+
+
+class Removed(Model):
+    state_version: Version
+    activity_id: PersonalId
+
+
+class Mutation(Removed):
+    revision: Revision
+    activity_date: DayString

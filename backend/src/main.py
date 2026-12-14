@@ -1,3 +1,12 @@
+from typing import Annotated
+
+from fastapi import Depends, Query
+
+import activities
+from http_api import identifiers
+from wire import Cursor, DayString, Entry, Mutation, Page, PersonalId, Removed, Revision
+
+
 from fastapi import FastAPI, Response
 from mangum import Mangum
 
@@ -22,6 +31,38 @@ def get_profile(owner: Owner, instant: Instant, store: Store) -> Profile:
             responses=errors(409, body=True) | {201: {"model": Profile}}, response_model=Profile)
 def replace_profile(fields: ProfileInput, command: Command, store: Store, response: Response):
     return success(response, put_profile(store, command, fields.data()))
+
+
+@router.get("/api/v1/activities", response_model=Page, operation_id="listActivities",
+            responses=errors(404, 409), response_model_exclude_none=True)
+def listing(owner: Owner, instant: Instant, store: Store,
+            lower: Annotated[DayString, Query(alias="from")] = None,
+            to: DayString = None, limit: Annotated[int, Query(ge=1, le=100)] = 25,
+            cursor: Cursor = None):
+    return activities.list_page(store, owner, instant, lower, to, limit, cursor)
+
+
+@router.post("/api/v1/activities", operation_id="createActivity", response_model=Mutation,
+             status_code=201, responses=errors(404, 409, body=True))
+def create_activity(entry: Entry, command: Command, store: Store, response: Response,
+                    factory=Depends(identifiers)):
+    return success(response, activities.modify(store, command, entry, factory=factory))
+
+
+@router.patch("/api/v1/activities/{activity_id}", operation_id="editActivity",
+              response_model=Mutation, responses=errors(404, 409, body=True))
+def edit_activity(activity_id: PersonalId, original_date: DayString, revision: Revision,
+                  entry: Entry, command: Command, store: Store, response: Response):
+    return success(response, activities.modify(store, command, entry, activity_id,
+                                                original_date, revision))
+
+
+@router.delete("/api/v1/activities/{activity_id}", operation_id="deleteActivity",
+               response_model=Removed, responses=errors(404, 409))
+def delete_activity(activity_id: PersonalId, original_date: DayString, revision: Revision,
+                    command: Command, store: Store, response: Response):
+    return success(response, activities.modify(store, command, None, activity_id,
+                                                original_date, revision))
 
 
 def create_app():

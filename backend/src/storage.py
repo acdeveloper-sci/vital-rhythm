@@ -50,6 +50,50 @@ class Dynamo:
     def user(self, owner):
         return self.get(self.users, {"user_id": owner})
 
+    def record(self, owner, key):
+        return self.get(self.activities, {"user_id": owner, "activity_key": key})
+
+    def page(self, owner, low, high, start, limit):
+        bounds = "user_id = :owner"
+        values = {":owner": owner}
+        if low and high:
+            bounds += " AND activity_key BETWEEN :low AND :high"
+        elif low:
+            bounds += " AND activity_key >= :low"
+        elif high:
+            bounds += " AND activity_key <= :high"
+        if low:
+            values[":low"] = low
+        if high:
+            values[":high"] = high
+        args = dict(TableName=self.activities, ConsistentRead=True, ScanIndexForward=False,
+                    KeyConditionExpression=bounds, ExpressionAttributeValues=encode(values))
+        if limit:
+            args["Limit"] = limit
+        if start:
+            args["ExclusiveStartKey"] = encode({"user_id": owner, "activity_key": start})
+        result = self.client.query(**args)
+        cursor = decode(result.get("LastEvaluatedKey", {}))
+        if cursor and (cursor.get("user_id") != owner or not cursor.get("activity_key")):
+            raise Failure("unavailable")
+        return [decode(row) for row in result["Items"]], cursor.get("activity_key")
+
+    def changes(self, old, new):
+        actions = []
+        if old:
+            condition = dict(ConditionExpression="activity_id = :id AND revision = :revision",
+                             ExpressionAttributeValues=encode({":id": old["activity_id"],
+                                                               ":revision": old["revision"]}))
+            if new and new["activity_key"] == old["activity_key"]:
+                return [{"Put": dict(TableName=self.activities, Item=encode(new), **condition)}]
+            key = {k: old[k] for k in ("user_id", "activity_key")}
+            actions.append({"Delete": dict(TableName=self.activities, Key=encode(key), **condition)})
+        if new:
+            actions.append({"Put": dict(TableName=self.activities, Item=encode(new),
+                                        ConditionExpression="attribute_not_exists(activity_key)")})
+        return actions
+
+
     def commit(self, user, changes=()):
         previous = user["state_version"] - 1
         put = dict(TableName=self.users, Item=encode(user),
