@@ -3,6 +3,7 @@ name = "vital-rhythm"
 version = "0.0.0"
 requires-python = "==3.13.*"
 dependencies = [
+    "boto3>=1.44.23",
     "fastapi<1",
     "mangum<1",
     "pydantic>=2,<3",
