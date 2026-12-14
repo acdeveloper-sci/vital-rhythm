@@ -132,6 +132,38 @@ test('INFRA-TC09 INFRA-TC10 explicit v2 route inventory, invoke scopes and acces
   }
 })
 
+test('INFRA-TC16 proposed execution policy matches the assembly and protects state',()=>{
+  const policy=json('../specs/infrastructure/iam/VitalRhythmCfnExecution.json')
+  const bounded=json('../specs/infrastructure/iam/VitalRhythmCfnExecution.bounded.json')
+  const boundary=json('../specs/infrastructure/iam/VitalRhythmWorkloadBoundary.json')
+  const allows=policy.Statement.filter(s=>s.Effect==='Allow')
+  const granted=new Set(allows.flatMap(s=>[].concat(s.Action)))
+  const services={'AWS::DynamoDB::Table':'dynamodb:CreateTable','AWS::Cognito::UserPool':'cognito-idp:CreateUserPool',
+    'AWS::Cognito::UserPoolClient':'cognito-idp:CreateUserPoolClient','AWS::Logs::LogGroup':'logs:CreateLogGroup',
+    'AWS::IAM::Role':'iam:CreateRole','AWS::Lambda::Function':'lambda:CreateFunction','AWS::Lambda::Permission':'lambda:AddPermission',
+    'AWS::ApiGatewayV2::Api':'apigateway:POST','AWS::ApiGatewayV2::Authorizer':'apigateway:POST',
+    'AWS::ApiGatewayV2::Integration':'apigateway:POST','AWS::ApiGatewayV2::Stage':'apigateway:POST','AWS::ApiGatewayV2::Route':'apigateway:POST'}
+  for(const type of new Set(Object.values(resources).map(r=>r.Type))) assert.ok(granted.has(services[type]),type)
+  for(const s of [...allows,...bounded.Statement,...boundary.Statement])
+    assert.ok([].concat(s.Action).every(a=>!a.includes('*')),s.Sid)
+  const star=allows.filter(s=>[].concat(s.Resource).includes('*'))
+  assert.deepEqual(star.map(s=>s.Sid),['UserPoolCreateHasNoResourceArn','DescribeCallsHaveNoResourceArn'])
+  for(const s of star) assert.deepEqual(s.Condition,{StringEquals:{'aws:RequestedRegion':'us-east-2'}})
+  const named=allows.flatMap(s=>[].concat(s.Resource)).filter(r=>/:(table|role|function|log-group):/.test(r))
+  assert.ok(named.every(r=>/:(table|role|function|log-group):?\/?VitalRhythm-\*/.test(r)),'stack-prefixed names')
+  for(const a of ['dynamodb:DeleteTable','cognito-idp:DeleteUserPool','iam:AttachRolePolicy','iam:CreatePolicyVersion'])
+    assert.ok(!granted.has(a) && policy.Statement.some(s=>s.Effect==='Deny'&&s.Action.includes(a)),a)
+  const pass=allows.find(s=>[].concat(s.Action).includes('iam:PassRole'))
+  assert.deepEqual(pass.Condition,{StringEquals:{'iam:PassedToService':'lambda.amazonaws.com'}})
+  const guard=bounded.Statement.find(s=>s.Sid==='RuntimeRoleWritesRequireWorkloadBoundary')
+  assert.ok(guard.Action.includes('iam:CreateRole')&&guard.Action.includes('iam:PutRolePolicy'))
+  assert.match(guard.Condition.StringEquals['iam:PermissionsBoundary'],/policy\/VitalRhythmWorkloadBoundary$/)
+  // The runtime role's inline grants must stay inside the boundary so option 2 changes no behaviour.
+  const inside=new Set(boundary.Statement.flatMap(s=>s.Action))
+  for(const s of props('RuntimeRole').Policies[0].PolicyDocument.Statement)
+    for(const a of [].concat(s.Action)) assert.ok(inside.has(a),a)
+})
+
 test('INFRA-TC11 INFRA-TC12 explicit CORS and demo throttle only',()=>{
   for(const value of ['*','https://hosting.invalid','http://demo.example.com','https://localhost',
     'https://*.example.com','https://example.com/path','https://example.com/','https://x@example.com'])

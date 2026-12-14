@@ -25,65 +25,212 @@ The deploying role's effective permissions were not simulated. Its name suggests
 
 ## 2. Bootstrap authorization packet
 
-**Proposed operation.** Run from infrastructure after the separately approved execution policy below exists. Account placeholder is filled only at execution time and never committed.
+**Proposed operation.** Bootstrap runs only after the chosen execution policy exists (section 3, steps B–C). The account is captured from STS at execution time and never committed.
 
-```powershell
-npx --no-install cdk bootstrap aws://<ACCOUNT>/us-east-2 --profile vital-rhythm `
-  --cloudformation-execution-policies arn:aws:iam::<ACCOUNT>:policy/VitalRhythmCfnExecution `
-  --tags Project=VitalRhythm
-```
-
-**Template.** Modern CDK bootstrap template, BootstrapVersion 34, extracted locally with `cdk bootstrap --show-template` into ignored .scratch/bootstrap/template.yaml (810 lines). Default qualifier hnb659fds. Stack name CDKToolkit.
+**Template.** Modern CDK bootstrap template, BootstrapVersion 34. It was extracted locally with `cdk bootstrap --show-template` into ignored .scratch/bootstrap/template.yaml (810 lines). Default qualifier hnb659fds. Stack name CDKToolkit.
 
 | Resource | Physical name pattern | Notes |
 | --- | --- | --- |
-| S3 StagingBucket and bucket policy | cdk-hnb659fds-assets-ACCOUNT-us-east-2 | Public access block on, versioning on, noncurrent versions expire after 30 days, TLS-only policy. Holds the 21.4 MB Lambda ZIP and templates |
+| S3 StagingBucket and bucket policy | cdk-hnb659fds-assets-ACCOUNT-us-east-2 | SSE-KMS with the AWS managed aws/s3 key. Public access block on, versioning on, noncurrent versions expire after 30 days, TLS-only policy. Holds the 21.4 MB Lambda ZIP and templates |
 | KMS key | Not created | The CLI passes AWS_MANAGED_KEY by default. No key cost |
-| ECR ContainerAssetsRepository | cdk-hnb659fds-container-assets-ACCOUNT-us-east-2 | Always created by the template, unused here because there are no image assets. Empty repository has no storage charge |
+| ECR ContainerAssetsRepository | cdk-hnb659fds-container-assets-ACCOUNT-us-east-2 | Always created by the template. Unused, because there are no image assets. An empty repository has no storage charge |
 | IAM FilePublishingRole | cdk-hnb659fds-file-publishing-role-ACCOUNT-us-east-2 | Writes assets to the bucket |
-| IAM ImagePublishingRole | cdk-hnb659fds-image-publishing-role-ACCOUNT-us-east-2 | Unused here |
-| IAM LookupRole | cdk-hnb659fds-lookup-role-ACCOUNT-us-east-2 | ReadOnlyAccess for context lookups. The app performs no lookups |
+| IAM ImagePublishingRole | cdk-hnb659fds-image-publishing-role-ACCOUNT-us-east-2 | Unused |
+| IAM LookupRole | cdk-hnb659fds-lookup-role-ACCOUNT-us-east-2 | ReadOnlyAccess for context lookups. The app performs none |
 | IAM DeploymentActionRole | cdk-hnb659fds-deploy-role-ACCOUNT-us-east-2 | Creates and executes change sets, passes the execution role |
-| IAM CloudFormationExecutionRole | cdk-hnb659fds-cfn-exec-role-ACCOUNT-us-east-2 | Gets the policies passed with --cloudformation-execution-policies. Defaults to AdministratorAccess when none are passed |
+| IAM CloudFormationExecutionRole | cdk-hnb659fds-cfn-exec-role-ACCOUNT-us-east-2 | Receives VitalRhythmCfnExecution. The template defaults to AdministratorAccess only when no policy is passed |
 | SSM parameter | /cdk-bootstrap/hnb659fds/version | Value 34 after success |
 
 **Trust.** Without --trust, the publishing, lookup and deploy roles trust only principals in the same account. The execution role trusts only cloudformation.amazonaws.com. No cross-account trust is proposed.
 
-**Execution permissions.** AdministratorAccess is not proposed and must not be approved implicitly. Options for PO decision:
+**Cost on the Free plan.** S3 storage is a few tens of MB including versions, and requests are negligible. An empty ECR repository, IAM roles and a standard SSM parameter cost nothing. There is no KMS key, no NAT gateway and no always-on compute. Expected cost is well under 1 USD per month, drawn from the remaining credits. The PO confirms service eligibility (section 6).
 
-1. **Recommended.** Create a customer-managed policy VitalRhythmCfnExecution first. This is an IAM write that needs its own approval. Pass it to the execution role. Draft scope: DynamoDB table lifecycle on table/VitalRhythm-*. Cognito CreateUserPool on * and the remaining pool and client lifecycle on userpool/*. Lambda function lifecycle, permissions and tags on function:VitalRhythm-*. HTTP API lifecycle on apigateway /apis and /apis/*. Logs group lifecycle and retention on log-group:VitalRhythm-*. DescribeLogGroups on *. IAM role lifecycle and inline policies on role/VitalRhythm-*. iam:PassRole on role/VitalRhythm-* limited to lambda.amazonaws.com. s3:GetObject on the staging bucket. Exact JSON is reviewed with the policy approval. A missing action fails the stack during creation. Retained tables and pool protect data, but a retained empty resource left by a failed first attempt must be reconciled before retry.
-2. Option 1 plus `--custom-permissions-boundary` naming a boundary policy that caps roles created by the execution role. This is stronger, needs a second IAM policy and has more to review.
-3. Default AdministratorAccess. Simplest and fewest failure modes, but broadest blast radius. Only on explicit PO choice.
+**Failure reconciliation.** Inspect CDKToolkit events first. From ROLLBACK_COMPLETE, delete only the failed CDKToolkit stack, with PO approval, then retry. A versioned bucket kept by a failed rollback is emptied and removed only with explicit approval. A partially created bucket is never reused blindly. On success verify the SSM value is 34, the bucket's encryption and public access block, and that the execution role has VitalRhythmCfnExecution attached and not AdministratorAccess.
 
-**Cost on the Free plan.** S3 storage is a few tens of MB including versions, and requests are negligible. Empty ECR, IAM and the standard SSM parameter cost nothing. No KMS key, NAT or always-on compute. Expected cost is well under 1 USD per month and draws on remaining credits. Eligibility of each service under the Free plan must be confirmed by the PO in the console (section 4).
+## 3. Execution policy VitalRhythmCfnExecution
 
-**Failure reconciliation.** If bootstrap fails, inspect CDKToolkit events and status first. In ROLLBACK_COMPLETE, delete only the failed CDKToolkit stack after PO approval, then retry. A versioned bucket retained by a failed rollback must be emptied and removed only with explicit approval. Never reuse a partially created bucket blindly. On success verify the SSM value 34, the bucket encryption and public access block, the execution role's attached policy and the absence of AdministratorAccess under options 1 or 2.
+Exact proposed JSON lives in [iam/VitalRhythmCfnExecution.json](iam/VitalRhythmCfnExecution.json). The option 2 variant is [iam/VitalRhythmCfnExecution.bounded.json](iam/VitalRhythmCfnExecution.bounded.json), and its workload boundary is [iam/VitalRhythmWorkloadBoundary.json](iam/VitalRhythmWorkloadBoundary.json). `<ACCOUNT>` is substituted only in an ignored scratch copy at execution time. No policy has been created or attached.
 
-## 3. Ordered deployment procedure
+### Derivation and evidence
 
-Each step needs the approval named. Every AWS CLI or CDK invocation uses --profile vital-rhythm and region us-east-2. Run the identity check before each account phase. Stop on mismatch, uncertainty or an unexpected diff.
+- **Sources.** Two public, official, machine-readable references, downloaded read-only into ignored .scratch. The first is the CloudFormation resource-provider schemas for us-east-2 (schema.cloudformation.us-east-2.amazonaws.com/CloudformationSchema.zip), which list each handler's required permissions. The second is the AWS Service Authorization Reference (servicereference.us-east-1.amazonaws.com), which gives action names, resource types and condition keys. The aws-iam skill guided the escalation and PassRole review. The AWS MCP remains unavailable here.
+- **Inventory.** 12 resource types in the template: DynamoDB Table ×2, Cognito UserPool and UserPoolClient, Logs LogGroup, IAM Role, Lambda Function, Lambda Permission ×10, and the ApiGatewayV2 Api, Authorizer, Integration, Stage and Route ×10. Every create, read, update and delete handler permission was compared with the grants. Each omission is listed below.
+- **Validation.** `node .scratch/policycheck.cjs` found all 98 base actions and all 6 boundary actions in the Service Authorization Reference. There are no wildcard actions. Sizes are 4,457 and 4,708 non-whitespace characters, under the 6,144 limit for managed policies. The new [INFRA-TC16](../../infrastructure/test/stack.test.mjs) ties the JSON to the synthesized template. It checks that every template type has a create grant. It checks that `*` resources appear only in the two justified statements and only in us-east-2. It checks the stack-prefixed names, the explicit denies, the PassRole condition and the bounded guard. It also checks that the runtime role's inline grants fit inside the boundary.
 
-1. **Freeze the candidate.** PO approves a develop SHA. Clean tree. Repeat the INFRA-T08 local gate on that SHA. Rebuild the Lambda ZIP and confirm the manifest hash.
-2. **Bootstrap** under section 2 approvals. Verify the SSM version.
-3. **Reserve hosting.** With explicit approval, prepare an isolated frontend-only working directory outside the repository containing only the built output and a minimal amplify.jsonc. Run `aws amplifygen3 create --name ritmo-vital --profile vital-rhythm --region us-east-2`. It creates the app and its IAM roles (role-permissions-mode scoped by default). Read the assigned environment domain with `aws amplifygen3 env get` or `aws amplifygen3 app get`. If no HTTPS origin is assigned before the first publication, stop. Request separate approval to publish an inert static holding page and read the origin from that result. Never guess the domain.
-4. **Bind CORS.** In infrastructure set HOSTING_ORIGIN to the exact origin and REVIEWED_ACCOUNT to the verified account. Pass `-c reviewedOrigin=<origin>`. app.ts rejects synthesis unless origin, context, account and us-east-2 agree. Run build, test, then `npx --no-install cdk synth` and `cdk diff`. Confirm 31 resources, no replacements and no AdministratorAccess.
-5. **Deploy backend** with explicit approval: `npx --no-install cdk deploy VitalRhythm --profile vital-rhythm --require-approval any-change`. Review the IAM and security change summary before confirming. Record outputs privately.
-6. **Smoke checks** with approval: GET /health returns 200. Preflight OPTIONS from the hosting origin is allowed, and from a foreign origin it is not. A personal route without a token returns 401.
-7. **Build the SPA** from the outputs: set VITE_API_BASE_URL to ApiOrigin without a trailing slash, VITE_USER_POOL_ID, VITE_USER_POOL_CLIENT_ID and VITE_AWS_REGION to us-east-2. Then `npm --prefix frontend ci`, api:check, typecheck and `npm --prefix frontend run build:hosted`. The gate rejects missing, extra or invalid inputs. Inspect and hash frontend/dist.
-8. **Publish** with explicit approval: `aws amplifygen3 deploy --app ritmo-vital --env <approved env> --prebuilt frontend/dist --profile vital-rhythm --region us-east-2`. Always pass --app, because deploy creates a new app when none resolves. Confirm the printed URL equals HOSTING_ORIGIN.
-9. **Stop.** INFRA-T10 and F00-T17 live verification need separate approval.
+### Physical names and resource scoping
 
-Recovery follows design INFRA-E step 5. Inspect stack events, the Amplify deployment and outputs before any retry. Preserve tables and pool. No destroy or forced recreation. Restore the last good static artifact first when safe.
+The template names no table, function, role or log group. CloudFormation therefore generates stack-name-prefixed names: VitalRhythm-Users-…, VitalRhythm-Activities-…, VitalRhythm-RuntimeRole-…, VitalRhythm-Backend-… and VitalRhythm-RuntimeLogs-…. Grants use `VitalRhythm-*` for these types. The HTTP API is named VitalRhythm, but its ARN uses a random ID, so /apis/* is scoped by region only. User pool ARNs use a random pool ID, so userpool/* is scoped by account and region.
 
-## 4. Remaining PO checks before any write
-
-| # | Check | Why it cannot be closed here |
+| Statement | Grants | Justification |
 | --- | --- | --- |
-| 1 | Free plan eligibility of CloudFormation, S3, ECR, IAM, SSM, Lambda, API Gateway HTTP API, DynamoDB, Cognito Lite and Amplify Hosting | Not exposed by read-only APIs used. Confirm in the Billing console |
-| 2 | Create a budget or usage alert, for example at 5 USD and a credit-consumption threshold | Write operation. None exists |
-| 3 | Choose execution-permission option 1, 2 or 3 and approve the IAM policy JSON | IAM write and security decision |
-| 4 | Confirm the deploying role may create IAM roles, CloudFormation stacks and Amplify apps | Role permissions were not simulated |
-| 5 | Confirm Cognito default email headroom (50 per day account-wide) and two controlled mailboxes | No read API for remaining daily sends |
-| 6 | Accept the Lambda concurrency limit of 10 or request an increase | Quota request is a write |
-| 7 | Approve the Amplify app name and environment, and the holding-page fallback if needed | Reservation is a write |
-| 8 | Approve the candidate SHA for integration deployment | Only the PO approves deployment revisions |
+| TablesLifecycleWithoutDelete | Create, describe and update tables, plus their tags and read-handler describes | No DeleteTable. Both tables are Retain with deletion protection |
+| UserPoolCreateHasNoResourceArn | cognito-idp:CreateUserPool on `*`, us-east-2 only | The action has no resource type in the Service Authorization Reference |
+| UserPoolAndClientLifecycleWithoutPoolDelete | Pool describe, update, MFA config and tags. Client create, describe, update and delete | No DeleteUserPool. The pool is Retain with deletion protection. The client is replaceable |
+| RuntimeRoleLifecycleInlineOnly | Role create, update and delete, inline policies, tags and lists on role/VitalRhythm-* | No AttachRolePolicy, so no managed policy such as AdministratorAccess can be attached |
+| PassRuntimeRoleToLambdaOnly | iam:PassRole on role/VitalRhythm-* with iam:PassedToService lambda.amazonaws.com | Never `*`. No other service |
+| FunctionLifecycleAndInvokePermissions | Function lifecycle, read-handler gets, recursion and runtime config, tags, AddPermission and RemovePermission on function:VitalRhythm-* | Covers the function and the 10 invoke permissions |
+| ReadLambdaAssetFromBootstrapBucket | s3:GetObject and s3:GetObjectVersion on the bootstrap assets bucket | Lambda fetches code using the caller's permissions |
+| LogGroupLifecycle | Create, delete, retention, data-protection read and delete, and tags on log-group:VitalRhythm-* | The log group is replaceable |
+| DescribeCallsHaveNoResourceArn | logs:DescribeLogGroups, DescribeIndexPolicies, DescribeResourcePolicies and ec2:DescribeNetworkInterfaces on `*`, us-east-2 only | Read-only and with no resource type. The ec2 call is listed in the Lambda delete handler |
+| HttpApiLifecycleAndTags | apigateway GET, POST, PUT, PATCH and DELETE on /apis, /apis/* and /tags/* | HTTP API control plane. Tagging uses /tags/* |
+| ResolveBootstrapVersionParameter | ssm:GetParameters on /cdk-bootstrap/hnb659fds/version | Needed to resolve the BootstrapVersion parameter type |
+| NeverDeletePersistentStateOrEscalate | Explicit Deny of DeleteTable, backup deletion and restore, DeleteUserPool, managed-policy and user or group escalation, boundary changes, CreateUser and CreateAccessKey | Holds even if another policy is attached to the execution role later |
+
+### Privilege escalation and the permissions boundary
+
+- **Option 1 alone is not a security boundary.** CreateRole, PutRolePolicy (one of the eight direct escalation actions) and PassRole to Lambda on VitalRhythm-* let any principal who can deploy through the bootstrap deploy role do three things. It can create a VitalRhythm-prefixed role with an arbitrary inline policy, attach it to a VitalRhythm-prefixed function, and run code with it. Option 1 still blocks managed-policy attachment, deletion of persistent state, other service roles and out-of-region writes. It protects against template mistakes, not against a hostile deployer.
+- **Option 2 makes the restriction meaningful.** Every role write (create, inline policy, trust, update, delete and tags) requires `iam:PermissionsBoundary` to equal VitalRhythmWorkloadBoundary. The explicit Deny prevents removing or replacing a boundary. The boundary caps any VitalRhythm role at GetItem, Query, PutItem and DeleteItem on VitalRhythm tables, plus log stream writes. PassRole has no boundary condition key, so it cannot be conditioned directly. It is safe because any passable VitalRhythm-* role can only have been created with the boundary.
+- **Cost of option 2.** It needs two IAM managed policies, which are separately approved writes. It also needs a small CDK change outside the current authorization: set `permissionsBoundary` on RuntimeRole to the boundary ARN derived from the stack account, then update INFRA-TC06. Without that change, CreateRole is denied and the first deploy fails safely. The runtime's effective permissions do not change, because its inline grants already lie inside the boundary (INFRA-TC16).
+- **Context.** The deploying principal observed is AccountFullAccessRole. A boundary on CloudFormation does not reduce what that principal can do directly. It limits what templates, the pipeline and anyone limited to the CDK deploy role can do.
+
+### Rollback and updates
+
+- Creation rollback retains both tables and the pool, because of Retain, and deletes the client, role, function, permissions, log group and API. Retained resources left by a failed first attempt must be reconciled before retry: import them, or delete them with PO approval outside this policy.
+- Updates in place are covered for all types. Replacement is covered for the client, role, function, permissions, log group and API. A key change on a table or pool creates a new resource and keeps the old one. INFRA-TC04 and review already reject such diffs.
+- Stack deletion cannot remove tables or the pool under this policy, which is intended.
+
+### Omitted handler permissions
+
+Omitted on purpose because the template does not use the feature. If a handler nevertheless calls one, the deploy fails with AccessDenied naming the action, and nothing is broadened silently.
+
+- KMS for customer-managed keys on tables, pool or function. All three use AWS-owned or default encryption.
+- Kinesis streaming, replicas, ImportTable and table resource policies. Also DynamoDB data-plane actions, which the handlers use only for import and replica features.
+- Lambda VPC (ec2 describes except the delete-handler NetworkInterfaces), container images (ecr), EFS and s3files, layers, code signing, concurrency, scaling config, capacity providers and AssociateRuntimeAlias.
+- Cognito SMS and service-linked roles (iam:PassRole, iam:CreateServiceLinkedRole), client secrets through Secrets Manager (GenerateSecret is false) and AddCustomAttributes.
+- Logs KMS association, log delivery to Firehose or S3, resource, index and data-protection policy writes, bearer-token auth and deletion protection.
+- IAM managed-policy attach and detach, and permissions-boundary edits.
+- apigateway:TagResource and UntagResource, which appear in the Stage schema but are not IAM actions. Tags use apigateway PUT and DELETE on /tags/*.
+
+### Explicit uncertainties
+
+1. Whether some provider handlers call a feature action unconditionally (for example lambda:PutFunctionConcurrency or AssociateRuntimeAlias on create). Only the first real deploy proves this. A failure names the action for a reviewed, separately approved addition.
+2. That generated physical names start with `VitalRhythm-`. This follows the documented CloudFormation pattern and our short logical IDs, but it is not machine-verified here.
+3. That CloudFormation resolves the SSM BootstrapVersion parameter with the execution role (hence the scoped grant), and that Lambda's S3 code fetch needs no kms:Decrypt for the AWS managed aws/s3 key, whose key policy authorizes account principals through S3.
+4. That CloudFormation system tags reach the Cognito pool, function, log group and API through the granted tag actions. The schemas declare cloudFormationSystemTags for those types.
+
+## 4. Production synthesis inventory
+
+Synthesized locally with a placeholder account 111111111111, a placeholder origin https://main.d1abcdefexample.amplifyapp.com and matching reviewedOrigin context, into ignored .scratch/prod-synth. No AWS call was made.
+
+- Same 31 deployable resources as the local fixture, with identical logical IDs and types. There are 10 outputs.
+- Local-only guard: the NeverDeployFixture rule exists only with `--local`, together with the https://hosting.invalid origin. Production keeps only CDK's CheckBootstrapVersion rule and the BootstrapVersion parameter.
+- Production binds CORS to exactly the reviewed origin. Lambda code points to cdk-hnb659fds-assets-ACCOUNT-us-east-2 with the same asset key as the local fixture. The assembly targets the account and us-east-2 through the deploy and cfn-exec roles of qualifier hnb659fds, with bootstrap version 6 or later.
+- app.ts guards were exercised. A reviewedOrigin that differs from HOSTING_ORIGIN, and a REVIEWED_ACCOUNT that differs from CDK_DEFAULT_ACCOUNT, both threw "Review the assigned origin and target first". The origin validator rejects wildcards, paths, http, localhost and reserved test domains (INFRA-TC11).
+
+## 5. Ordered deployment procedure
+
+**Consistency rule.** Synthesize once into a dedicated ignored assembly with HOSTING_ORIGIN, REVIEWED_ACCOUNT, `-c reviewedOrigin`, AWS_REGION and the profile all set. Then run diff and deploy with `--app` pointing at that assembly. Diff and deploy then act on exactly the reviewed template and asset and never re-synthesize. The default infrastructure/cdk.out stays the local fixture used by the tests.
+
+Each lettered step needs the approval named. Placeholders in angle brackets become available only during execution. Stop on any mismatch, prompt, unexpected diff or uncertainty.
+
+```powershell
+# A. Session and candidate (read-only). Run in the repository root of the approved SHA.
+$ErrorActionPreference = 'Stop'
+$env:AWS_PAGER = ''; $env:AWS_REGION = 'us-east-2'; $env:AWS_DEFAULT_REGION = 'us-east-2'
+$Account = aws sts get-caller-identity --profile vital-rhythm --region us-east-2 --query Account --output text
+if ($Account -notmatch '5531$' -or $Account -match '2441$') { throw 'Unexpected AWS account' }
+if (git status --porcelain) { throw 'Working tree not clean' }
+if ((git rev-parse HEAD) -ne '<APPROVED_SHA>') { throw 'Not the approved revision' }
+New-Item -ItemType Directory -Force .scratch/deploy | Out-Null
+# Repeat the INFRA-T08 local gate here, including scripts/package_lambda.py and npm --prefix infrastructure test.
+```
+
+```powershell
+# B. Execution policy (IAM write, PO approval of option 1 or 2).
+# Option 2 also requires the separately approved RuntimeRole permissionsBoundary change and its boundary policy.
+$Policy = 'specs/infrastructure/iam/VitalRhythmCfnExecution.json'   # or VitalRhythmCfnExecution.bounded.json
+(Get-Content $Policy -Raw).Replace('<ACCOUNT>', $Account) | Set-Content -NoNewline .scratch/deploy/cfn-exec.json
+aws iam create-policy --policy-name VitalRhythmCfnExecution --policy-document file://.scratch/deploy/cfn-exec.json --profile vital-rhythm --region us-east-2
+# Option 2 only:
+# (Get-Content specs/infrastructure/iam/VitalRhythmWorkloadBoundary.json -Raw).Replace('<ACCOUNT>', $Account) | Set-Content -NoNewline .scratch/deploy/boundary.json
+# aws iam create-policy --policy-name VitalRhythmWorkloadBoundary --policy-document file://.scratch/deploy/boundary.json --profile vital-rhythm --region us-east-2
+```
+
+```powershell
+# C. Bootstrap (PO approval), then verify.
+Push-Location infrastructure
+npx --no-install cdk bootstrap "aws://$Account/us-east-2" --profile vital-rhythm `
+  --cloudformation-execution-policies "arn:aws:iam::${Account}:policy/VitalRhythmCfnExecution" --tags Project=VitalRhythm
+Pop-Location
+aws ssm get-parameter --name /cdk-bootstrap/hnb659fds/version --query Parameter.Value --output text --profile vital-rhythm --region us-east-2
+aws iam list-attached-role-policies --role-name "cdk-hnb659fds-cfn-exec-role-$Account-us-east-2" --profile vital-rhythm --region us-east-2
+```
+
+```powershell
+# D. Reserve hosting (PO approval). Isolated frontend-only directory outside tracked sources.
+$Pub = (New-Item -ItemType Directory -Force .scratch/amplify-publish).FullName
+Push-Location $Pub
+aws amplifygen3 create --name ritmo-vital --profile vital-rhythm --region us-east-2
+# Stop if it prompts for a framework adapter, Git source or anything not in this packet.
+aws amplifygen3 env list --profile vital-rhythm --region us-east-2
+aws amplifygen3 env get --profile vital-rhythm --region us-east-2   # read the target environment's HTTPS domain
+Pop-Location
+$Origin = '<ASSIGNED_HTTPS_ORIGIN>'   # copied from the output, scheme and host only, no trailing slash
+# If no origin exists before first publication, stop and request approval for an inert holding page.
+```
+
+```powershell
+# E. Synthesize once with the reviewed origin (read-only account lookups only).
+$env:HOSTING_ORIGIN = $Origin; $env:REVIEWED_ACCOUNT = $Account
+$Assembly = (Resolve-Path .scratch).Path + '\deploy-assembly'
+Push-Location infrastructure
+npm ci --no-audit --no-fund; npm run build; npm run synth:local; npm test
+npx --no-install cdk synth VitalRhythm --profile vital-rhythm -c "reviewedOrigin=$Origin" --output $Assembly
+node -e "const t=require(process.argv[1]+'/VitalRhythm.template.json');const ok=Object.keys(t.Resources).length===31&&!t.Rules.NeverDeployFixture&&t.Resources.Api.Properties.CorsConfiguration.AllowOrigins[0]===process.argv[2];if(!ok)throw Error('Unexpected assembly');console.log('assembly ok')" $Assembly $Origin
+npx --no-install cdk diff VitalRhythm --profile vital-rhythm --app $Assembly
+Pop-Location
+```
+
+```powershell
+# F. Deploy the reviewed assembly (PO approval after reading the diff and IAM summary).
+Push-Location infrastructure
+npx --no-install cdk deploy VitalRhythm --profile vital-rhythm --app $Assembly --require-approval any-change `
+  --outputs-file ..\.scratch\deploy\outputs.json
+Pop-Location
+$Out = (Get-Content .scratch/deploy/outputs.json -Raw | ConvertFrom-Json).VitalRhythm
+```
+
+```powershell
+# G. Smoke checks (PO approval, synthetic requests only).
+curl.exe -s -o NUL -w "%{http_code}`n" "$($Out.ApiOrigin)/health"                                  # expect 200
+curl.exe -s -i -X OPTIONS -H "Origin: $Origin" -H "Access-Control-Request-Method: POST" `
+  -H "Access-Control-Request-Headers: content-type" "$($Out.ApiOrigin)/api/v1/demo/dashboard"   # allow-origin equals $Origin
+curl.exe -s -i -X OPTIONS -H "Origin: https://foreign.example.org" -H "Access-Control-Request-Method: POST" `
+  "$($Out.ApiOrigin)/api/v1/demo/dashboard"                                                        # no allow-origin header
+curl.exe -s -o NUL -w "%{http_code}`n" "$($Out.ApiOrigin)/api/v1/profile"                          # expect 401
+```
+
+```powershell
+# H. Hosted build from the outputs (local).
+$env:VITE_API_BASE_URL = $Out.ApiOrigin.TrimEnd('/'); $env:VITE_USER_POOL_ID = $Out.UserPoolId
+$env:VITE_USER_POOL_CLIENT_ID = $Out.UserPoolClientId; $env:VITE_AWS_REGION = 'us-east-2'
+npm --prefix frontend ci --no-audit --no-fund
+npm --prefix frontend run api:check; npm --prefix frontend run typecheck; npm --prefix frontend run build:hosted
+Get-ChildItem frontend/dist -Recurse -File | Get-FileHash -Algorithm SHA256 | Select-Object Hash, Path | Out-File .scratch/deploy/dist-hashes.txt
+```
+
+```powershell
+# I. Publish the prebuilt SPA (PO approval). Always name the app, or deploy creates a new one.
+aws amplifygen3 deploy --app ritmo-vital --env <APPROVED_ENV> --config "$Pub\amplify.jsonc" `
+  --prebuilt (Resolve-Path frontend/dist).Path --profile vital-rhythm --region us-east-2
+# Confirm the printed URL equals $Origin. Then stop: INFRA-T10 and F00-T17 need separate approval.
+'HOSTING_ORIGIN','REVIEWED_ACCOUNT','VITE_API_BASE_URL','VITE_USER_POOL_ID','VITE_USER_POOL_CLIENT_ID','VITE_AWS_REGION' |
+  ForEach-Object { Remove-Item "env:$_" -ErrorAction SilentlyContinue }
+```
+
+Notes. The CDK CLI has no --region flag, so AWS_REGION supplies CDK_DEFAULT_REGION, which app.ts requires to be us-east-2. The local help confirms the amplifygen3 flags used (create --name and --config; deploy --app, --env, --config and --prebuilt; env list and get). The exact output field carrying the environment domain could not be checked without an app, so step D reads it by eye and stops if it is absent. Recovery follows design INFRA-E step 5: inspect stack events, the Amplify deployment and outputs before any retry, preserve tables and pool, no destroy or forced recreation.
+
+## 6. Outstanding PO decisions before any write
+
+| # | Decision or check | Why it cannot be closed here |
+| --- | --- | --- |
+| 1 | Choose option 1 (accident protection) or option 2 (boundary-enforced) for VitalRhythmCfnExecution. AdministratorAccess is not proposed | Security decision and IAM write |
+| 2 | If option 2, authorize the small CDK change setting RuntimeRole permissionsBoundary, its test update and creation of VitalRhythmWorkloadBoundary | Infrastructure code change outside the current authorization |
+| 3 | Accept the explicit uncertainties in section 3, or request a different validation path before the first deploy | Only a real deploy or account-level simulation resolves them |
+| 4 | Confirm Free plan eligibility of CloudFormation, S3, ECR, IAM, SSM, Lambda, API Gateway HTTP API, DynamoDB, Cognito Lite and Amplify Hosting | Not exposed through the read-only APIs used |
+| 5 | Create a budget or usage alert | Write operation. None exists |
+| 6 | Confirm the deploying role may create IAM policies and roles, CloudFormation stacks and Amplify apps | Role permissions were not simulated |
+| 7 | Confirm Cognito default email headroom (50 per day account-wide) and two controlled mailboxes | No read API for remaining daily sends |
+| 8 | Accept Lambda concurrency 10 or request an increase | Quota request is a write |
+| 9 | Approve the Amplify app name ritmo-vital, the environment, and the holding-page fallback if needed | Reservation is a write |
+| 10 | Approve the candidate SHA for integration deployment | Only the PO approves deployment revisions |

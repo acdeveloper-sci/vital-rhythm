@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "MaximumRuntimeDataAccess",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:Query", "dynamodb:PutItem", "dynamodb:DeleteItem"],
+      "Resource": "arn:aws:dynamodb:us-east-2:<ACCOUNT>:table/VitalRhythm-*"
+    },
+    {
+      "Sid": "MaximumRuntimeLogging",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:us-east-2:<ACCOUNT>:log-group:VitalRhythm-*:log-stream:*"
+    }
+  ]
+}

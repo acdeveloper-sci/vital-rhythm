@@ -195,3 +195,15 @@ PO authorized a test-only correction. Root cause confirmed with temporary loggin
 Fix — each iteration awaits p.waitForEvent('dialog') armed before the click and accepts that exact dialog before the existing assertions. No assertion, timeout, retry or application code changed. personal.spec.ts is not in the 289b1e6 frozen set.
 
 Results — repeat-each=12 with 2 workers 12/12 (31.0 s). repeat-each=10 with 1 worker 10/10 (47.4 s). Full npm --prefix tests/e2e run test:browser 65/65 (1.1 min). test:contract 22/22 including F00-TC39 (17.2 s).
+
+### Readiness corrections · 2026-12-14 COT · Claude Code
+
+PO published f423d08 and requested final readiness corrections. No AWS writes, bootstrap, deployment, Amplify reservation, application change or push.
+
+- Execution policy — exact proposals in [iam](iam/): VitalRhythmCfnExecution (option 1), the bounded variant (option 2) and VitalRhythmWorkloadBoundary. They were derived from the official us-east-2 CloudFormation provider schemas and checked against the Service Authorization Reference. Both sources were public downloads into ignored .scratch. All 98 and 6 actions exist. There are no wildcard actions. Only CreateUserPool and four describes use `*`, limited to us-east-2. Explicit denies cover state deletion and escalation. Without a boundary, option 1 is accident protection only. Option 2 needs a separately approved RuntimeRole permissionsBoundary change. See [readiness](readiness.md) section 3 for justification, omitted handler permissions and explicit uncertainties.
+- INFRA-TC16 — new static case in [stack.test.mjs](../../infrastructure/test/stack.test.mjs) binds the proposed JSON to the synthesized template. npm --prefix infrastructure run build, synth:local and test passed 7/7 (0.7 s).
+- Production synthesis — local synth with placeholder account and origin into .scratch/prod-synth produced the same 31 resources. Only the NeverDeployFixture rule is local-only. The origin and account mismatch guards threw as designed. The step E assembly check accepted the production assembly and rejected the local fixture.
+- Procedure — synthesize once into .scratch/deploy-assembly with HOSTING_ORIGIN, REVIEWED_ACCOUNT, reviewedOrigin context and AWS_REGION, then diff and deploy with --app on that assembly. The default cdk.out stays the test fixture. Copy-ready PowerShell steps A–I are in readiness section 5.
+- INFRA-TC16 now has static evidence as well as the readiness review. The decisions table in readiness section 6 lists ten PO items.
+
+Next action — PO decisions in readiness section 6. INFRA-T09, INFRA-T10 and F00-T17 remain gated.
