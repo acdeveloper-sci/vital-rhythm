@@ -4,12 +4,12 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
-| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Demo approved · personal draft · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, demo UI ACCEPTED |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Demo approved · personal draft · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Demo approved · personal draft · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Demo approved · personal draft · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Demo and personal specs approved · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, demo UI ACCEPTED |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Demo and personal specs approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Demo and personal specs approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Demo and personal specs approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Demo approved · personal draft · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Demo and personal specs approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
 
 Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
@@ -256,3 +256,7 @@ This supplements the [original local evidence](ui-evidence.md) without another a
 The draft adds 16 requirements, 43 criteria, 16 pending tasks and 43 cases. Total coverage is 63 requirements, 142 criteria, 53 tasks and 142 cases. The earlier 37 tasks retain their accepted scopes. Documentation checks cover both directions of traceability, sequential IDs, task ordering, local links, Markdown tables, sensitive content, the eight protected operations and unchanged contract blob. The 97 backend and 55 frontend tests are preserved baselines, not rerun results here.
 
 Next action is PO review of AUTH-A through AUTH-E. Start F00-T08 only after approval and implementation authorization. F00-T16 can establish local readiness. F00-T17 requires a separately approved deployment and real services before final acceptance. F02-TC40 exercises the existing B3.3 local date comparison across zone changes. No change to that behavior is included.
+
+### IMP-04.2 · Local implementation authorization · 2026-12-14 COT
+
+PO approved f0be9fd after favorable independent review. Resume verified develop and origin/develop at that revision, clean worktree, 37 accepted and 16 pending tasks. AUTH-A through AUTH-E local work only. Password minimum 12 characters without composition rules, preserve B3.3 including F02-TC40. No cloud operations or production bypass. F00-T17 remains pending separate authorization. First action F00-T08.

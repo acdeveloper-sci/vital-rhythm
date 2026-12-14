@@ -149,7 +149,7 @@ This supplements the [original local evidence](../ui-evidence.md) without anothe
 
 # IMP-04.1 · Personal integration tasks
 
-Implementation gate — Pending PO approval of this draft and explicit implementation authorization. The approved A1–A5 and I1–I6 decisions do not authorize changes to resources or runtime code. [Requirements](requirements.md) · [Case definitions](design.md) · [Commit order](../personal-integration.md) · [Verification](../personal-verification.md)
+Implementation gate — PO approved f0be9fd for local implementation only on 2026-12-14. The approved A1–A5 and I1–I6 decisions do not authorize changes to resources or runtime code. [Requirements](requirements.md) · [Case definitions](design.md) · [Commit order](../personal-integration.md) · [Verification](../personal-verification.md)
 
 Local tests below use the proposed harness and the linked protocol. Run each grep against the applicable contract and browser suites. Record the matching IDs and exercise every case. A filter with no matching tests provides no evidence. Repeat provider-dependent checks under F00-T17.
 
@@ -172,3 +172,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 ### IMP-04.1 checkpoint · 2026-12-14 COT
 
 Drafted F01-R10 with 3 mapped criteria and cases. All new tasks pending. [Index](../README.md) records specification checks and the approval gate. No application or cloud tests run for this draft. Next action is PO review. After approval and authorization start F01-T07 only when its prerequisites are met.
+
+### IMP-04.2 · Local implementation authorization · 2026-12-14 COT
+
+PO approved f0be9fd after favorable independent review. Resume verified develop and origin/develop at that revision, clean worktree, 37 accepted and 16 pending tasks. AUTH-A through AUTH-E local work only. Password minimum 12 characters without composition rules, preserve B3.3 including F02-TC40. No cloud operations or production bypass. F00-T17 remains pending separate authorization. First action F00-T08.
