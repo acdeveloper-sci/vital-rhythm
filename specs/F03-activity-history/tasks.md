@@ -99,14 +99,14 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F03-T05 — Build the controlled two-week staff and selectable day marks
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T04, F05-T06, F03-T04
 - Scope — UI-C. components/rhythm/ only for the optional UI implementer. Lead owns integrated tests and evidence. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F03-TC10|F03-TC11"` with the mapped scenarios and visual checks.
 
 ## F03-T06 — Compose home, history, indicator rows and day details from one snapshot
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F03-T05, F05-T08
 - Scope — UI-C. Inicio and Historial views, DayDetail, HistoryDay, RecordRow and guidance slot. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F03-TC12|F03-TC13|F03-TC14"` with the mapped scenarios and visual checks.
@@ -124,3 +124,17 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
 Drafted F03-R06, F03-R07 and mapped 5 criteria to cases and pending tasks. [Index](../README.md) records document checks and approved decisions. No implementation, browser, accessibility or visual results yet. PO approved the group subject to U1–U5. First feature task after prerequisites is F03-T05.
+
+### Usage-limit recovery · 2026-12-14 05:53 COT
+
+Resumed on develop at a4b87ca above bd926e1 and f5430af, origin/develop at a018de3. Index empty of staged changes. Only F01 and F03 ledgers changed to IN_PROGRESS and three untracked rhythm components were present. Verified F00-T04–05 and F05-T05–08 IMPLEMENTED, most recent checks 3 isolated contract tests and 1 real selection/reload/exit test passing. UI-C had four open tasks and no parent wiring yet. UI-D and UI-E still pending. Preserved the existing installation and files. First unfinished action is to integrate F03-T05 with both parent views, then verify selection and detail against the real endpoint. No repeat delegation.
+
+### Isolated delivery and lead review
+
+One authorized UI implementer on bd926e1 worked 00:53:41–00:58:08 COT (267 seconds) overlapping the lead's demo validation, storage/session work, selector wiring and tests in F05-T07–08. The usage-limit gap is excluded from integration time. No inferred speedup. Delivered frontend/src/components/rhythm/ActivityMark.vue, DayMark.vue and RhythmStrip.vue plus ignored .scratch/ui-rhythm/. All three reviewed by lead. Props, selectDay, formatDay and ActivityGlyph match the frozen inputs. No transport, routing, storage or alternative analytics. Staff and labelled marks use backend values.
+
+Reported Windows 10.0.26300 / Node 24.18.0 / Chromium 160.0.8195.19. Isolated `node frontend/node_modules/vue-tsc/bin/vue-tsc.js --project .scratch/ui-rhythm/tsconfig.json --noEmit`, then `node .scratch/ui-rhythm/check.mjs` with PLAYWRIGHT_BROWSERS_PATH pointing to .scratch/browsers, repeated with FALLBACK=1, exited 0. F03-TC10–11 exercised 160, 280, 320, 390, 861, 1024 and 1440 px, fourteen keyboard targets, touch, pointer, dense and empty rows. Author corrected adjacent long values by stacking or exposing Ver. Lead recovered and inspected the eight v2 captures (Carlos 320/390/1024/1440, dense 320/1024, preview 861/1440). The narrow two-week rows, mixed markers, legend and selection are visible. Integrated exact detail and 320 px gutter check remain open.
+
+### UI-C · 2026-12-14 COT · IMPLEMENTED
+
+Base a4b87ca. Lead review, integration and tests after the recovery checkpoint spanned 05:53:50–06:00:11 COT including CRUD and waits, not a dedicated time measurement. Retained all three controlled components unchanged. Verified shared typed inputs, formatting and glyphs, no independent IO or analytics. Inicio and Historial now share selection, announcements, exact details including 999999 behind Ver and confirmed updates. npm --prefix frontend run typecheck and run build passed. npm --prefix tests/e2e run test:browser passed 14/14 with no skips in 10.7 s on local Chromium and real API, including 320/390/1024/1440 keyboard selection, Carlos 425→435→445→415, empty Luis, mixed day, moved record, cancelled deletion, lost upstream success and injected obsolete revision with real 409 then refresh. Added Escape handling and alert focus. Only NO_COLOR warning on rerun. Full matrix and visual gate in UI-E.

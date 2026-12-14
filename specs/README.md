@@ -203,3 +203,7 @@ Document checks ran from the repository root through `backend/.venv/Scripts/pyth
 ### Implementation gate · 2026-12-14 COT
 
 U1–U5 supersede draft status. Before code, in-memory checks passed for the 99 bidirectional criterion mappings, all 37 task dependencies, approved source coverage and the unchanged OpenAPI blob. Commit only this baseline, then begin F00-T04. Acceptance remains with the PO. If exclusive recovery fails, always offer a fresh isolated demo. If storage fails, use memory and explain the limitation in Spanish. No additional synchronization service.
+
+### Usage-limit recovery · 2026-12-14 05:53 COT
+
+Resumed on develop at a4b87ca above bd926e1 and f5430af, origin/develop at a018de3. Index empty of staged changes. Only F01 and F03 ledgers changed to IN_PROGRESS and three untracked rhythm components were present. Verified F00-T04–05 and F05-T05–08 IMPLEMENTED, most recent checks 3 isolated contract tests and 1 real selection/reload/exit test passing. UI-C had four open tasks and no parent wiring yet. UI-D and UI-E still pending. Preserved the existing installation and files. First unfinished action is to integrate F03-T05 with both parent views, then verify selection and detail against the real endpoint. No repeat delegation.

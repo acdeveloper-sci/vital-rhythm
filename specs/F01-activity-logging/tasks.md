@@ -103,14 +103,14 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F01-T05 — Build the conditional entry form, date shortcuts and accessible validation
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F03-T06, F01-T04
 - Scope — UI-C. ActivityForm, ActivityTypePicker, DurationField, SegmentedControl and draft preview. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F01-TC14|F01-TC15|F01-TC16"` with the mapped scenarios and visual checks.
 
 ## F01-T06 — Integrate CRUD, locator checks, success and conflict recovery
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F01-T05
 - Scope — UI-C. form route, confirmation, history actions and refresh through the replay owner. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F01-TC17|F01-TC18"` with the mapped scenarios and visual checks.
@@ -128,3 +128,11 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
 Drafted F01-R08, F01-R09 and mapped 5 criteria to cases and pending tasks. [Index](../README.md) records document checks and approved decisions. No implementation, browser, accessibility or visual results yet. PO approved the group subject to U1–U5. First feature task after prerequisites is F01-T05.
+
+### Usage-limit recovery · 2026-12-14 05:53 COT
+
+Resumed on develop at a4b87ca above bd926e1 and f5430af, origin/develop at a018de3. Index empty of staged changes. Only F01 and F03 ledgers changed to IN_PROGRESS and three untracked rhythm components were present. Verified F00-T04–05 and F05-T05–08 IMPLEMENTED, most recent checks 3 isolated contract tests and 1 real selection/reload/exit test passing. UI-C had four open tasks and no parent wiring yet. UI-D and UI-E still pending. Preserved the existing installation and files. First unfinished action is to integrate F03-T05 with both parent views, then verify selection and detail against the real endpoint. No repeat delegation.
+
+### UI-C · 2026-12-14 COT · IMPLEMENTED
+
+Base a4b87ca. Lead review, integration and tests after the recovery checkpoint spanned 05:53:50–06:00:11 COT including CRUD and waits, not a dedicated time measurement. Retained all three controlled components unchanged. Verified shared typed inputs, formatting and glyphs, no independent IO or analytics. Inicio and Historial now share selection, announcements, exact details including 999999 behind Ver and confirmed updates. npm --prefix frontend run typecheck and run build passed. npm --prefix tests/e2e run test:browser passed 14/14 with no skips in 10.7 s on local Chromium and real API, including 320/390/1024/1440 keyboard selection, Carlos 425→435→445→415, empty Luis, mixed day, moved record, cancelled deletion, lost upstream success and injected obsolete revision with real 409 then refresh. Added Escape handling and alert focus. Only NO_COLOR warning on rerun. Full matrix and visual gate in UI-E.
