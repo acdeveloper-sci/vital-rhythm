@@ -6,7 +6,7 @@ const api = JSON.parse(await readFile(source,'utf8'))
 if (api.info.version !== '0.2.0') throw Error('Contract review required')
 const types = astToString(await openapiTS(source))
 
-// Generate only the rules reachable from the public replay operation.
+// Generate only the rules reachable from public replay and personal operations.
 const rules = {}
 function collect(value) {
   if (Array.isArray(value)) return value.map(collect)
@@ -20,7 +20,7 @@ function collect(value) {
     .filter(([k])=>!['example','examples','description'].includes(k))
     .map(([k,v])=>[k,collect(v)]))
 }
-for (const name of ['DemoRequest','DemoResult','Error']) collect({$ref:'#/components/schemas/'+name})
+for (const name of ['DemoRequest','DemoResult','Error','ProfileInput','Profile','Entry','Page','Mutation','Removed','Dashboard','CheckIn','Acknowledgement']) collect({$ref:'#/components/schemas/'+name})
 for (const [file,data] of [['contract.d.ts',types],['rules.json',JSON.stringify(rules,null,2)+'\n']]) {
   const path = new URL('../src/api/'+file,import.meta.url)
   if (!process.argv.includes('--check')) await writeFile(path,data)

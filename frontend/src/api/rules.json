@@ -1412,5 +1412,141 @@
       "request_id"
     ],
     "additionalProperties": false
+  },
+  "Profile": {
+    "type": "object",
+    "properties": {
+      "display_name": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      },
+      "age": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 999
+      },
+      "preferred_activities": {
+        "type": "array",
+        "items": {
+          "ref": "Physical"
+        },
+        "minItems": 0,
+        "maxItems": 4,
+        "uniqueItems": true
+      },
+      "timezone": {
+        "ref": "Timezone"
+      },
+      "state_version": {
+        "ref": "Version"
+      },
+      "reference_date": {
+        "ref": "Date"
+      }
+    },
+    "required": [
+      "display_name",
+      "age",
+      "preferred_activities",
+      "timezone",
+      "state_version",
+      "reference_date"
+    ],
+    "additionalProperties": false
+  },
+  "Cursor": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 512,
+    "pattern": "^[A-Za-z0-9_-]+$"
+  },
+  "Page": {
+    "type": "object",
+    "properties": {
+      "state_version": {
+        "ref": "Version"
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "ref": "Record"
+        },
+        "minItems": 0,
+        "maxItems": 100
+      },
+      "next_cursor": {
+        "ref": "Cursor"
+      }
+    },
+    "required": [
+      "state_version",
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "Mutation": {
+    "type": "object",
+    "properties": {
+      "state_version": {
+        "ref": "Version"
+      },
+      "activity_id": {
+        "ref": "PersonalId"
+      },
+      "revision": {
+        "ref": "Revision"
+      },
+      "activity_date": {
+        "ref": "Date"
+      }
+    },
+    "required": [
+      "state_version",
+      "activity_id",
+      "revision",
+      "activity_date"
+    ],
+    "additionalProperties": false
+  },
+  "Removed": {
+    "type": "object",
+    "properties": {
+      "state_version": {
+        "ref": "Version"
+      },
+      "activity_id": {
+        "ref": "PersonalId"
+      }
+    },
+    "required": [
+      "state_version",
+      "activity_id"
+    ],
+    "additionalProperties": false
+  },
+  "Acknowledgement": {
+    "type": "object",
+    "properties": {
+      "state_version": {
+        "ref": "Version"
+      },
+      "reference_date": {
+        "ref": "Date"
+      },
+      "outcome": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "alarm_closed"
+        ]
+      }
+    },
+    "required": [
+      "state_version",
+      "reference_date",
+      "outcome"
+    ],
+    "additionalProperties": false
   }
 }

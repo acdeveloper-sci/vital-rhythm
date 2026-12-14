@@ -167,7 +167,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T12 — Own renewal, invalidation and late completions
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T11
 - Scope — AUTH-C · F00-R13. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC27|F00-TC28|F00-TC29"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -175,7 +175,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T13 — Extend type generation, decoders and the personal Fetch boundary
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T12, F00-T03
 - Scope — AUTH-C · F00-R14. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC30|F00-TC31|F00-TC32"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -183,7 +183,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T14 — Implement the write coordinator, reconciliation and uncertainty barrier
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T13
 - Scope — AUTH-C · F00-R15. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC33|F00-TC34|F00-TC35"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -260,3 +260,7 @@ Pinned aws-amplify 6.22.2. Typecheck and build passed. Fixed test ESM import the
 ### IMP-04.2 · 2026-12-14 COT · F00-T09, F00-T10, F00-T11 · IMPLEMENTED
 
 Account forms behind the adapter seam. Typecheck, build and test:contract -- --grep F00-TC passed 4/4 (4.3s). Navigation wiring follows ownership and workspace integration. Browser verification remains open. Next AUTH-C.
+
+### IMP-04.2 · 2026-12-14 COT · F00-T12, F00-T13, F00-T14 · IMPLEMENTED
+
+Typecheck, build, targeted test:contract -- --grep F00-TC passed 8/8 (6.6s). Exercised delayed SDK completion, renewal, malformed reads, exact replay, race, eviction and GET-only recovery using test-process Memory. Next AUTH-D starting F05-T09. Full gates pending.

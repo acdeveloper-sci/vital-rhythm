@@ -2,7 +2,7 @@ import rules from './rules.json' with { type:'json' }
 import { offset, validDate } from '../app/dates'
 import type { DemoRequest, DemoResult, ApiError } from './types'
 
-// Closed subset of JSON Schema reachable from demoDashboard.
+// Closed subset of JSON Schema shared by demo and personal endpoints.
 interface Rule {
   ref?:string; type?:string; oneOf?:Rule[]; enum?:unknown[]; const?:unknown
   minimum?:number; maximum?:number; minLength?:number; maxLength?:number
@@ -10,8 +10,8 @@ interface Rule {
   additionalProperties?:boolean; items?:Rule; minItems?:number; maxItems?:number; uniqueItems?:boolean
   if?:Rule; then?:Rule; else?:Rule; not?:Rule; dependentRequired?:Record<string,string[]>
 }
-const schemas:Record<string,Rule> = rules
-function matches(r:Rule,x:unknown):boolean {
+export const schemas:Record<string,Rule> = rules
+export function matches(r:Rule,x:unknown):boolean {
   if(r.ref) return matches(schemas[r.ref],x)
   if(r.oneOf) return r.oneOf.filter(s=>matches(s,x)).length===1
   if(r.enum && !r.enum.includes(x) || 'const' in r && x!==r.const) return false
@@ -20,8 +20,8 @@ function matches(r:Rule,x:unknown):boolean {
   if(r.type==='boolean') return typeof x==='boolean'
   if(r.type==='integer') return typeof x==='number' && Number.isSafeInteger(x) &&
     x >= (r.minimum??-Infinity) && x <= (r.maximum??Infinity)
-  if(r.type==='string') return typeof x==='string' && x.length >= (r.minLength??0) &&
-    x.length <= (r.maxLength??Infinity) && (!r.pattern || new RegExp(r.pattern).test(x)) &&
+  if(r.type==='string') return typeof x==='string' && [...x].length >= (r.minLength??0) &&
+    [...x].length <= (r.maxLength??Infinity) && (!r.pattern || new RegExp(r.pattern).test(x)) &&
     (r.format!=='date' || validDate(x))
   if(r.type==='array' || r.minItems!==undefined)
     return Array.isArray(x) && x.length >= (r.minItems??0) && x.length <= (r.maxItems??Infinity) &&
