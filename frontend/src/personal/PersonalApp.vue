@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowReactive, shallowRef, watch } from 'vue'
+import { localToday } from '../app/dates'
 import { accounts, type PrivateRoute } from '../app/navigation'
 import { Owner, type Sessions } from '../auth/session'
 import type { AccountRoute, Step } from '../auth/config'
@@ -34,12 +35,37 @@ const urgency='Si la señal es actual o grave, busca atención urgente.'
 const unresolved=computed(()=>!!(work.value?.barrier||work.value?.pending||work.value?.saved))
 let owner:Owner
 let transition=false
+let returning=false
+let affected=''
+let observedDay=''
+const rollover=ref(false)
+watch(d,snapshot=>{
+  if(snapshot){
+    observedDay=localToday(snapshot.timezone,new Date())
+    rollover.value=false
+  }
+})
+function recheck(){
+  const w=work.value
+  if(!w?.owner.live||document.hidden||!w.ready||!w.dashboard||w.busy)return
+  if(w.owner.due)void w.owner.access().catch(()=>{})
+  if(localToday(w.dashboard.timezone,new Date())!==observedDay)rollover.value=true
+  if(rollover.value&&!dirty.value&&!unresolved.value&&!question.value&&!editing.value)void refresh()
+}
+const timer=window.setInterval(recheck,30000)
+document.addEventListener('visibilitychange',recheck)
+onBeforeUnmount(()=>{
+  clearInterval(timer)
+  document.removeEventListener('visibilitychange',recheck)
+})
 function focus(selector='main h1'){
   nextTick(()=>document.querySelector<HTMLElement>(selector)?.focus({preventScroll:false}))
 }
 function change(value=true){dirty.value=value;emit('dirty',value)}
 watch(unresolved,v=>emit('unresolved',v),{flush:'sync'})
 function discard(){
+  rollover.value=false
+  observedDay=affected=''
   work.value?.dispose()
   work.value=undefined
   email.value=selected.value=date.value=from.value=to.value=status.value=''
@@ -70,7 +96,7 @@ async function logout(){
   discard()
   checking.value=true
   const success=await done
-  if(current!==owner||props.hidden)return
+  if(current!==owner||props.hidden||!checking.value)return
   emit('go','')
   emit('notice',props.sessions.blocked?'No pudimos borrar la sesión. Cierra esta pestaña antes de continuar.':
     success?'Sesión cerrada en esta pestaña.':'Se borró la sesión local. No pudimos confirmar el cierre remoto.')
@@ -129,7 +155,7 @@ watch(()=>[props.route,props.hidden] as const,async([route,hidden],previous)=>{
     return
   }
   if(!work.value){
-    if(transition)owner.adopt()
+    if(transition){owner.adopt();void owner.retire()}
     else void owner?.retire()
     transition=false
     checking.value=false
@@ -138,7 +164,12 @@ watch(()=>[props.route,props.hidden] as const,async([route,hidden],previous)=>{
     work.value=shallowReactive(new Workspace(owner))
     await refresh()
   }else{
-    if(route!==prior)selected.value=''
+    if(route!==prior){
+      selected.value=''
+      if(!returning)work.value.notice=''
+      else selected.value=affected
+      returning=false
+    }
     routeReady(work.value)
   }
 },{immediate:true})
@@ -160,13 +191,27 @@ function cancel(){
 }
 function afterWrite(w:Workspace){
   change(false)
-  selected.value=''
-  if(editing.value||view.value==='configurar')emit('go',editing.value?back.value:'personal/inicio')
+  selected.value=affected
+  if(editing.value||view.value==='configurar'){
+    returning=true
+    emit('go',editing.value?back.value:'personal/inicio')
+  }
   else routeReady(w)
   focus('[data-warning], [data-success]')
 }
 async function write(intent?:Intent){
   const w=work.value!
+  if(w.busy)return
+  if(intent){
+    if(!w.dashboard&&intent.op!=='profile')return
+    if(w.dashboard&&localToday(w.dashboard.timezone,new Date())!==observedDay){
+      rollover.value=true
+      return
+    }
+    const day=intent.op==='delete'?intent.target.original_date:
+      intent.op==='edit'||intent.op==='add'?intent.data.activity_date:''
+    affected=w.dashboard?.timeline.days.some(group=>group.date===day)?day:''
+  }
   if(await w.write(intent)&&w.owner.live)afterWrite(w)
   else if(w.owner.live){
     if(w.review){
@@ -177,6 +222,12 @@ async function write(intent?:Intent){
     }
     if(!w.problem?.fields.length)focus('[data-error]')
   }
+}
+function reloadDay(){
+  if(dirty.value&&!confirm('¿Descartar los cambios sin guardar y actualizar la fecha?'))return
+  change(false)
+  if(editing.value)emit('go',back.value)
+  void refresh()
 }
 function answer(data:CheckIn){
   question.value=undefined
@@ -208,6 +259,10 @@ function correct(item:ActivityRecord){
           <p v-if="warning||!work.barrier">{{d?.alarm_notice}}</p>
           <button v-if="warning" class="btn" :disabled="locked" @click="question='alarm_closure'">Cerrar señal de alarma</button>
         </div>
+        <div v-if="rollover" class="notice" role="alert">
+          Cambió el día. Actualiza los datos y revisa la fecha antes de guardar.
+          <button class="link" :disabled="work.busy||!!work.pending" @click="reloadDay">Actualizar datos</button>
+        </div>
         <div v-if="work.problem" role="alert" data-error tabindex="-1" class="error">
           {{work.problem.message}}
           <button class="link" v-if="work.pending" :disabled="work.busy" @click="write()">Reintentar el mismo cambio</button>
@@ -225,7 +280,7 @@ function correct(item:ActivityRecord){
             :selected="selected" :disabled="locked" @select="selected=$event"
             @add="edit" @edit="edit($event.entry.activity_date,$event)" @correct="correct"
             @remove="write({op:'delete',target:locator($event)})">
-            <SuggestionPanel v-if="!work.barrier" personal :dashboard="d" :today="d.reference_date"
+            <SuggestionPanel v-if="!work.barrier&&!rollover" personal :dashboard="d" :today="d.reference_date"
               :insights="false" :disabled="locked" @answer="question=$event"/>
             <p v-else>Recomendación en pausa. Mantén las precauciones.</p>
             <template #filters>
@@ -249,7 +304,7 @@ function correct(item:ActivityRecord){
           <template v-if="view==='insights'">
             <h1 tabindex="-1">Insights</h1>
             <p class="lead">Cómo influyen tus registros en la recomendación</p>
-            <SuggestionPanel v-if="!work.barrier" personal :dashboard="d" :today="d.reference_date" insights :disabled="locked"/>
+            <SuggestionPanel v-if="!work.barrier&&!rollover" personal :dashboard="d" :today="d.reference_date" insights :disabled="locked"/>
           </template>
           <button class="link report" :disabled="locked" @click="question='alarm'">Comunicar señal de alarma</button>
           <SafetyDialog v-if="question" :action="question" :dashboard="d" :warning="warning||(work.barrier||question==='alarm'?urgency:'')"

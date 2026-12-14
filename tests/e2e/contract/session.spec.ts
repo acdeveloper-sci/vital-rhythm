@@ -100,3 +100,15 @@ test('F00-TC31 F00-TC36 F03-TC16 fail closed on malformed or unexpected wire res
   expect(()=>page(o,{limit:101})).toThrow()
   await expect(dashboard(o)).rejects.toThrow()
 })
+
+test('F00-TC18 F00-TC24 F00-TC29 refuse reuse if local cleanup cannot be verified',async()=>{
+  let calls=0
+  const queue=new Sessions({origin,send:async()=>ok(),auth:{...auth,
+    async session(){calls++;return identity()},
+    async clear(){throw Error('storage denied')}}})
+  const first=new Owner(queue,()=>{})
+  expect(await first.retire(true)).toBe(false)
+  const second=new Owner(queue,()=>{})
+  await expect(second.access()).rejects.toThrow()
+  expect(queue.blocked&&!second.live&&calls===0).toBe(true)
+})

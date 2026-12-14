@@ -104,6 +104,7 @@ export class Workspace {
   async list(filters:Filters,more=false){
     if(!this.ready||this.busy||this.pending||!this.owner.live||more&&!this.cursor)return
     if(!more){this.resetPages();this.filters={...filters}}
+    const conflict=this.review?this.problem:undefined
     this.busy=true
     this.problem=undefined
     const ticket=++this.serial
@@ -126,6 +127,7 @@ export class Workspace {
       this.rows=[...this.rows,...items]
       this.cursor=next
       if(next)this.cursors.add(next)
+      this.problem=conflict
       this.listed=true
       this.pageFailed=false
     }catch(e){
@@ -151,7 +153,7 @@ export class Workspace {
     try{
       if(intent){
         const hold=precaution(intent)
-        if(this.barrier&&this.barrier!==hold)throw new Problem('Revisa el cambio pendiente antes de continuar.','fields')
+        if(this.barrier&&this.barrier!==hold&&hold!=='alarm')throw new Problem('Revisa el cambio pendiente antes de continuar.','fields')
         this.pending=command(this.owner,this.minimum,intent)
         this.barrier=hold
       }

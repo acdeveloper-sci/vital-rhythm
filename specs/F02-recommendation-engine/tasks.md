@@ -275,3 +275,15 @@ PO approved f0be9fd after favorable independent review. Resume verified develop 
 ### IMP-04.2 · 2026-12-14 COT · F02-T11, F02-T12 · IMPLEMENTED
 
 Integrated personal routes, profile, dashboard, full history, records and safety actions. Typecheck, build (2.55s) and all 13 current contract tests passed (18.0s). Next F00-T16 including interaction and safety fault injection. Live gate remains pending.
+
+### IMP-04.2 · 2026-12-14 COT · F02-T12 · IN_PROGRESS
+
+AUTH-E review · tighten stale notices, failed page recovery, session cleanup and safety recovery before full rerun.
+
+### IMP-04.2 · 2026-12-14 COT · F02-T11 · IN_PROGRESS
+
+AUTH-E · verify civil rollover, selected record restoration and current dashboard behavior.
+
+### IMP-04.2 · 2026-12-14 COT · F02-T12, F02-T11 · IMPLEMENTED
+
+AUTH-E follow-up · clear old notices on navigation, fence retired SDK writes, check access expiry and civil date, restore selected dates, preserve conflict warnings and allow urgent reporting. Typecheck, build and 22/22 contract tests passed. Full browser review in progress.

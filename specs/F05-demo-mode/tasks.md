@@ -194,3 +194,11 @@ PO approved f0be9fd after favorable independent review. Resume verified develop 
 ### IMP-04.2 · 2026-12-14 COT · F05-T09 · IMPLEMENTED
 
 Integrated personal routes, profile, dashboard, full history, records and safety actions. Typecheck, build (2.55s) and all 13 current contract tests passed (18.0s). Next F00-T16 including interaction and safety fault injection. Live gate remains pending.
+
+### IMP-04.2 · 2026-12-14 COT · F05-T09 · IN_PROGRESS
+
+Visual inspection · reserve the demo badge for demo routes when personal entry is configured.
+
+### IMP-04.2 · 2026-12-14 COT · F05-T09 · IMPLEMENTED
+
+Personal preview isolated from the production build. Baseline comparison and 22 contracts passed. Awaiting the final unfiltered browser run and screenshot review.

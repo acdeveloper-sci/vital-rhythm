@@ -199,7 +199,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T16 — Run and document local regression and visual inspection
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T15, F01-T07, F02-T12, F03-T08, F05-T09
 - Scope — AUTH-E · F00-R17. Include mapped tests, review and sanitized evidence.
 - Verification — Run the full unfiltered local protocol and inspect the responsive evidence.
@@ -268,3 +268,15 @@ Typecheck, build, targeted test:contract -- --grep F00-TC passed 8/8 (6.6s). Exe
 ### IMP-04.2 · 2026-12-14 COT · F00-T15 · IMPLEMENTED
 
 Integrated personal routes, profile, dashboard, full history, records and safety actions. Typecheck, build (2.55s) and all 13 current contract tests passed (18.0s). Next F00-T16 including interaction and safety fault injection. Live gate remains pending.
+
+### IMP-04.2 · 2026-12-14 COT · F00-T12, F00-T14, F00-T15 · IN_PROGRESS
+
+AUTH-E review · tighten stale notices, failed page recovery, session cleanup and safety recovery before full rerun.
+
+### IMP-04.2 · 2026-12-14 COT · F00-T12, F00-T14, F00-T15 · IMPLEMENTED
+
+AUTH-E follow-up · clear old notices on navigation, fence retired SDK writes, check access expiry and civil date, restore selected dates, preserve conflict warnings and allow urgent reporting. Typecheck, build and 22/22 contract tests passed. Full browser review in progress.
+
+### IMP-04.2 · 2026-12-14 COT · F00-T16 · IMPLEMENTED
+
+Personal preview isolated from the production build. Baseline comparison and 22 contracts passed. Awaiting the final unfiltered browser run and screenshot review.

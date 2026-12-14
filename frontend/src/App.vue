@@ -217,7 +217,7 @@ async function retry(){
     <div class="frame mast-in">
       <a :href="active?'#/inicio':'#/'" aria-label="Ritmo Vital"><BrandLockup/></a>
       <AppNavigation v-if="active && !editing" :route="route"/>
-      <span class="demo"><span><span class="wide">Modo </span>demostración</span></span>
+      <span v-if="!sessions||route" class="demo"><span><span class="wide">Modo </span>demostración</span></span>
     </div>
   </header>
   <main class="frame" id="contenido" tabindex="-1">

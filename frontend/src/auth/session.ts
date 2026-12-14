@@ -40,7 +40,7 @@ export class Owner {
     this.controller.abort()
     this.latest=this.email=undefined
     this.subject=''
-    return this.signing||logout?this.sessions.cleanup(logout):Promise.resolve(true)
+    return this.signing||this.renewal||logout?this.sessions.cleanup(logout):Promise.resolve(true)
   }
   expire():never{
     if(this.live){
@@ -55,11 +55,18 @@ export class Owner {
     const result=await this.sessions.queue(async()=>{
       this.check()
       return this.sessions.services.auth.act(action,input)
+    }).catch(async e=>{
+      if(this.live&&this.signing){
+        this.signing=false
+        await this.sessions.cleanup()
+      }
+      throw e
     })
     this.check()
     if(result!=='signedIn')this.signing=false
     return result
   }
+  get due(){return !!this.latest&&this.latest.expires<=Date.now()/1000+30}
   adopt(){this.signing=false}
   async access(rejected?:Access):Promise<Access>{
     this.check()
