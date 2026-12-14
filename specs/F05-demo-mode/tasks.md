@@ -99,7 +99,7 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F05-T05 — Connect the fictional selector and persistent demo labels to selection intents
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T05, F05-T04
 - Scope — UI-A. ScenarioSelector, DemoTag and route handoff. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC10"` with the mapped scenarios and visual checks.
@@ -143,3 +143,7 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
 Drafted F05-R06, F05-R07, F05-R08, F05-R09 and mapped 10 criteria to cases and pending tasks. [Index](../README.md) records document checks and approved decisions. No implementation, browser, accessibility or visual results yet. PO approved the group subject to U1–U5. First feature task after prerequisites is F05-T05.
+
+### UI-A · 2026-12-14 COT · IMPLEMENTED
+
+Based on f5430af. npm rejected TypeScript 6 with openapi-typescript 7.13.0. Installed compatible 5.9.3 without overriding peers. npm warns lucide-vue-next 1.0.0 is deprecated. Fontsource Variable Manrope 5.3.2 and DM Sans 5.3.1 Latin WOFF2 packages checked against npm SHA-512, OFL notices included. From root, npm --prefix frontend run typecheck and npm --prefix frontend run build passed. The managed preview hung on shutdown after two successful tests and was interrupted. Separate preview with npm --prefix tests/e2e run test:browser -- --grep F00-TC11 passed 2 tests at 320 and 1024 with mouse, Enter and touch. Keep integrated checks open through UI-E. Next F05-T06.

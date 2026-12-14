@@ -1,8 +1,5 @@
-import { createApp, h } from 'vue'
+import { createApp } from 'vue'
+import App from './App.vue'
+import './styles/theme.css'
 
-createApp({
-  render: () => h('main', [
-    h('h1', 'Ritmo Vital'),
-    h('p', 'Entorno de desarrollo. Las funciones aún no están disponibles.'),
-  ]),
-}).mount('#app')
+createApp(App).mount('#app')
