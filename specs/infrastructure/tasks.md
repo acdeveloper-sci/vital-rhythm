@@ -14,7 +14,7 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 
 ## INFRA-T02 — Protect persistent state
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — INFRA-A review
 - Scope — INFRA-C · Define two tables in the existing CDK app.
 - Verification — Follow [INFRA-R02 cases](design.md#verification-cases) in the order below.
@@ -22,7 +22,7 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 
 ## INFRA-T03 — Limit compute and access
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — INFRA-T01, INFRA-T02, INFRA-T04
 - Scope — INFRA-C · Bind Lambda, environment, explicit log group and IAM policies.
 - Verification — Follow [INFRA-R03 cases](design.md#verification-cases) in the order below.
@@ -30,7 +30,7 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 
 ## INFRA-T04 — Provision the public client
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — INFRA-A review
 - Scope — INFRA-C · Define Cognito Lite and its public client with explicit policies.
 - Verification — Follow [INFRA-R04 cases](design.md#verification-cases) in the order below.
@@ -38,7 +38,7 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 
 ## INFRA-T05 — Route and authorize requests
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — INFRA-T03
 - Scope — INFRA-C · Define the HTTP API, integration, route permissions, stage and JWT authorizer.
 - Verification — Follow [INFRA-R05 cases](design.md#verification-cases) in the order below.
@@ -46,7 +46,7 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 
 ## INFRA-T06 — Restrict browser access
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — INFRA-T05
 - Scope — INFRA-C · Parameterize CORS and add a per-route stage override.
 - Verification — Follow [INFRA-R06 cases](design.md#verification-cases) in the order below.
@@ -90,16 +90,16 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 | --- | --- | --- | --- | --- | --- |
 | INFRA-R01 | INFRA-R01-AC01 | INFRA-T01 | INFRA-TC01 | Local | Pass · INFRA-B checkpoint below |
 | INFRA-R01 | INFRA-R01-AC02 | INFRA-T01 | INFRA-TC02 | Local | Pass · INFRA-B checkpoint below |
-| INFRA-R02 | INFRA-R02-AC01 | INFRA-T02 | INFRA-TC03 | Local | Not run |
-| INFRA-R02 | INFRA-R02-AC02 | INFRA-T02 | INFRA-TC04 | Local | Not run |
-| INFRA-R03 | INFRA-R03-AC01 | INFRA-T03 | INFRA-TC05 | Local | Not run |
-| INFRA-R03 | INFRA-R03-AC02 | INFRA-T03 | INFRA-TC06 | Local | Not run |
-| INFRA-R04 | INFRA-R04-AC01 | INFRA-T04 | INFRA-TC07 | Local | Not run |
-| INFRA-R04 | INFRA-R04-AC02 | INFRA-T04 | INFRA-TC08 | Local | Not run |
-| INFRA-R05 | INFRA-R05-AC01 | INFRA-T05 | INFRA-TC09 | Local | Not run |
-| INFRA-R05 | INFRA-R05-AC02 | INFRA-T05 | INFRA-TC10 | Local | Not run |
-| INFRA-R06 | INFRA-R06-AC01 | INFRA-T06 | INFRA-TC11 | Local | Not run |
-| INFRA-R06 | INFRA-R06-AC02 | INFRA-T06 | INFRA-TC12 | Local | Not run |
+| INFRA-R02 | INFRA-R02-AC01 | INFRA-T02 | INFRA-TC03 | Local | Pass locally · INFRA-C below |
+| INFRA-R02 | INFRA-R02-AC02 | INFRA-T02 | INFRA-TC04 | Local | Pass locally · INFRA-C below |
+| INFRA-R03 | INFRA-R03-AC01 | INFRA-T03 | INFRA-TC05 | Local | Pass locally · INFRA-C below |
+| INFRA-R03 | INFRA-R03-AC02 | INFRA-T03 | INFRA-TC06 | Local | Pass locally · INFRA-C below |
+| INFRA-R04 | INFRA-R04-AC01 | INFRA-T04 | INFRA-TC07 | Local | Pass locally · INFRA-C below |
+| INFRA-R04 | INFRA-R04-AC02 | INFRA-T04 | INFRA-TC08 | Local | Pass locally · INFRA-C below |
+| INFRA-R05 | INFRA-R05-AC01 | INFRA-T05 | INFRA-TC09 | Local | Pass locally · INFRA-C below |
+| INFRA-R05 | INFRA-R05-AC02 | INFRA-T05 | INFRA-TC10 | Local | Pass locally · INFRA-C below |
+| INFRA-R06 | INFRA-R06-AC01 | INFRA-T06 | INFRA-TC11 | Local | Pass locally · INFRA-C below |
+| INFRA-R06 | INFRA-R06-AC02 | INFRA-T06 | INFRA-TC12 | Local | Pass locally · INFRA-C below |
 | INFRA-R07 | INFRA-R07-AC01 | INFRA-T07 | INFRA-TC13 | Local | Not run |
 | INFRA-R07 | INFRA-R07-AC02 | INFRA-T07 | INFRA-TC14 | Local | Not run |
 | INFRA-R08 | INFRA-R08-AC01 | INFRA-T08 | INFRA-TC15 | Local + readiness review | Not run |
@@ -133,3 +133,13 @@ The independent ZIP inventory rejected the additional jmespath CLI helper bin/jp
 Develop based on d783fef. INFRA-T01 complete. Reproduce from root with backend/.venv/Scripts/python.exe -B -u scripts/package_lambda.py (58.20 s) then backend/.venv/Scripts/python.exe -B scripts/test_package_lambda.py (2/2 in 1.39 s). Python 3.13.13, uv 0.12.3, packaging 26.4 from the locked development environment for metadata checks only. Locked Linux closure 19/19. Two fresh targets shared a verified wheel cache. Both ZIPs byte identical, SHA-256 9592f2e751fec7f6f0bc967a38c283b0c83ab302c62e695af905e8faed4a5643. 2,732 files, 21,376,727 bytes compressed, 34,213,268 expanded. RECORD digests, main.handler, tracked sources and fixture matched. Sole native library pydantic-core 2.50.5 CPython 313 ELF64 little-endian AArch64. Hardlink fallback to copy was harmless. No native execution claimed.
 
 Ignored .scratch/lambda/lambda.zip and manifest.json are local CDK inputs. Rebuild if missing or stale. No CDK implementation started. Next T02 and T04, then T03, T05, T06, T07 and T08. T09, T10, F00-T17 and all writes remain gated.
+
+### INFRA-C checkpoint · 2026-12-14 COT
+
+After f0480a1 implemented T02/T04, then T03, T05 and T06. npm --prefix infrastructure run build (9.39 s), run synth:local (6.00 s) and test (6/6, 2.31 s) passed after replacing deprecated CDK dependency calls. Programmatic app.synth with no lookups, credentials or account operations. Local origin https://hosting.invalid with a failing CloudFormation deployment rule. Template and asset inspected in ignored infrastructure/cdk.out. 31 resources, two retained tables, retained pool, public client, explicit role, logs, one Lambda, HTTP API, integration, authorizer, stage, ten routes and ten scoped permissions. Current assembly requires bootstrap version >= 6. Runtime has no JWT_AUDIENCE for the unbound client. Reject changed claims until reviewed. All results local only. Live mailbox budget, deployer authority and runtime checks remain gated.
+
+Attribution — Codex implemented T02–T06 and produced the evidence above. Claude Code changed no CDK source.
+
+Independent rerun by Claude Code · 2026-12-14 COT, unchanged sources over f0480a1 — npm --prefix infrastructure run build exit 0 (7.5 s), run synth:local exit 0 (3.6 s), test 6/6 (0.8 s wall, 193 ms runner). Template audit counted 31 resources: 2 tables, pool, client, log group, role, function, API, authorizer, integration, stage, 10 routes and 10 permissions. Only BootstrapVersion parameter, NeverDeployFixture and CheckBootstrapVersion rules. Assembly environment aws://unknown-account/us-east-2 requires bootstrap version 6 at /cdk-bootstrap/hnb659fds/version with the default qualifier. Two file assets, the Lambda ZIP and template, target the standard assets bucket. Packaged ZIP bytes equal the manifest SHA-256 9592f2e7…5643. The CDK asset fingerprint differs by design. Validation report has no plugin findings. git diff --check clean. Sensitive-pattern scan matched only policy property names. Open for live proof in T10 — execute-api source ARN form with the $default stage segment, effective claim shape and real IAM evaluation.
+
+Next T07. Scope the historical F00-TC39 infrastructure freeze to the last approved pre-implementation checkpoint while preserving live checks on the accepted backend, OpenAPI, tests and bundle.
