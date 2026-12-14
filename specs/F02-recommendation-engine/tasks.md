@@ -179,21 +179,21 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F02-T08 — Render the exact decision in Inicio and Insights
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F01-T06, F02-T07
 - Scope — UI-D. SuggestionPanel, InsightsView, supported reason labels and safety guard shared by both views. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC25|F02-TC26"` with the mapped scenarios and visual checks.
 
 ## F02-T09 — Bind discomfort replies, explicit replacement and gap clarification
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F02-T08
 - Scope — UI-D. question components, row correction control and answer intents. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC27|F02-TC28|F02-TC29"` with the mapped scenarios and visual checks.
 
 ## F02-T10 — Integrate alarm reporting, closure, urgent notices and uncertain outcomes
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F02-T09
 - Scope — UI-D. SafetyDialog, shared alert, guarded session recovery and cross-view regression. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC30|F02-TC31|F02-TC32|F02-TC33"` with the mapped scenarios and visual checks.
@@ -223,3 +223,9 @@ Base 0c9b836. npm --prefix frontend run typecheck and run build passed. npm --pr
 ### UI-ABCDE · 2026-12-14 COT · VERIFIED
 
 UI-E evidence for this ledger is in the [case review, exact commands, reruns, visual log and limitations](../ui-evidence.md). On develop based on db95cce, Windows and Chromium 160, locked installs, type regeneration, typecheck and build passed. Contract 5/5, integrated browser 50/50 and unchanged locked backend 97/97, all exit 0 with no skips. Reviewed 148 integrated images under .scratch/ui-lead/db95cce-ui-e/. No critical UI blocker remains. Native duplication, actual zoom, readers, devices and guaranteed cache restoration remain unverified. Next action is PO review. Acceptance pending.
+
+### IMP-03 · PO acceptance · 2026-12-14 COT
+
+The PO accepted the work on F02-T08, F02-T09, F02-T10 in the public frontend and functional demo at 289b1e6 after favorable independent source review and visual review of shared screenshots. The PO reported testing a physical phone and tablet in portrait and landscape over the local network. Plain HTTP there produced a memory-only demo with no reload recovery. Verify recovery separately over deployed HTTPS. No further visual changes requested.
+
+This supplements the [original local evidence](../ui-evidence.md) without another automated run. The 97 backend and 55 frontend checks and previously recorded limits stand. Native duplication, real zoom, assistive readers and guaranteed browser cache restoration remain unverified. Personal flows and cloud acceptance are separate. Next step is the approved operational baseline and personal specification draft.

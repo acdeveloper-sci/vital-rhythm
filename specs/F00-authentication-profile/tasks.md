@@ -66,28 +66,28 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F00-T04 — Establish the SFC build, locked tools, tokens, fonts, BrandLockup, ActivityGlyph and shared controls
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F00-T03
 - Scope — UI-A. frontend package, Vite, TypeScript, styles, assets and tests/e2e harness. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC08|F00-TC09|F00-TC10"` with the mapped scenarios and visual checks.
 
 ## F00-T05 — Build welcome and accessible navigation with a guarded route map
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F00-T04
 - Scope — UI-A. AppShell, Welcome, AppNavigation, status and focus management. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC11|F00-TC12"` with the mapped scenarios and visual checks.
 
 ## F00-T06 — Present the fictional profile and bind reset and exit
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F05-T08, F03-T06
 - Scope — UI-D. DemoProfile and session actions, without authentication UI. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC13"` with the mapped scenarios and visual checks.
 
 ## F00-T07 — Run the complete local integration and accessibility gate
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F00-T06, F02-T10
 - Scope — UI-E. all affected views, tests/e2e, visual inspection, regression results and shared ledgers. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser` plus review of all required images and logs.
@@ -120,3 +120,9 @@ Base 0c9b836. npm --prefix frontend run typecheck and run build passed. npm --pr
 ### UI-ABCDE · 2026-12-14 COT · VERIFIED
 
 UI-E evidence for this ledger is in the [case review, exact commands, reruns, visual log and limitations](../ui-evidence.md). On develop based on db95cce, Windows and Chromium 160, locked installs, type regeneration, typecheck and build passed. Contract 5/5, integrated browser 50/50 and unchanged locked backend 97/97, all exit 0 with no skips. Reviewed 148 integrated images under .scratch/ui-lead/db95cce-ui-e/. No critical UI blocker remains. Native duplication, actual zoom, readers, devices and guaranteed cache restoration remain unverified. Next action is PO review. Acceptance pending.
+
+### IMP-03 · PO acceptance · 2026-12-14 COT
+
+The PO accepted the work on F00-T04, F00-T05, F00-T06, F00-T07 in the public frontend and functional demo at 289b1e6 after favorable independent source review and visual review of shared screenshots. The PO reported testing a physical phone and tablet in portrait and landscape over the local network. Plain HTTP there produced a memory-only demo with no reload recovery. Verify recovery separately over deployed HTTPS. No further visual changes requested.
+
+This supplements the [original local evidence](../ui-evidence.md) without another automated run. The 97 backend and 55 frontend checks and previously recorded limits stand. Native duplication, real zoom, assistive readers and guaranteed browser cache restoration remain unverified. Personal flows and cloud acceptance are separate. Next step is the approved operational baseline and personal specification draft.

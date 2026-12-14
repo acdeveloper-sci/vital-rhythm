@@ -99,28 +99,28 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F05-T05 — Connect the fictional selector and persistent demo labels to selection intents
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F00-T05, F05-T04
 - Scope — UI-A. ScenarioSelector, DemoTag and route handoff. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC10"` with the mapped scenarios and visual checks.
 
 ## F05-T06 — Derive wire types and validate demo requests, responses and civil dates
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F00-T04, F05-T04
 - Scope — UI-B. api/, date helpers, contract scripts, typed component props, local proxy and isolated tests. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC11|F05-TC12|F05-TC13"` with the mapped scenarios and visual checks.
 
 ## F05-T07 — Serialize replay intents and guard against late responses and duplicate submissions
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F05-T06
 - Scope — UI-B. useDemoSession, pending candidate, cancellation, retry, safe error and limit paths. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC14|F05-TC15|F05-TC16"` with the mapped scenarios and visual checks.
 
 ## F05-T08 — Wire instance isolation, explicit resume, reset and exit
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F05-T05, F05-T07
 - Scope — UI-B. app session ownership, storage and lock adapters, welcome preview and scenario selection integration. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC17|F05-TC18|F05-TC19"` with the mapped scenarios and visual checks.
@@ -155,3 +155,9 @@ Based on bd926e1. npm --prefix frontend run api:types, api:check, typecheck and 
 ### UI-ABCDE · 2026-12-14 COT · VERIFIED
 
 UI-E evidence for this ledger is in the [case review, exact commands, reruns, visual log and limitations](../ui-evidence.md). On develop based on db95cce, Windows and Chromium 160, locked installs, type regeneration, typecheck and build passed. Contract 5/5, integrated browser 50/50 and unchanged locked backend 97/97, all exit 0 with no skips. Reviewed 148 integrated images under .scratch/ui-lead/db95cce-ui-e/. No critical UI blocker remains. Native duplication, actual zoom, readers, devices and guaranteed cache restoration remain unverified. Next action is PO review. Acceptance pending.
+
+### IMP-03 · PO acceptance · 2026-12-14 COT
+
+The PO accepted the work on F05-T05, F05-T06, F05-T07, F05-T08 in the public frontend and functional demo at 289b1e6 after favorable independent source review and visual review of shared screenshots. The PO reported testing a physical phone and tablet in portrait and landscape over the local network. Plain HTTP there produced a memory-only demo with no reload recovery. Verify recovery separately over deployed HTTPS. No further visual changes requested.
+
+This supplements the [original local evidence](../ui-evidence.md) without another automated run. The 97 backend and 55 frontend checks and previously recorded limits stand. Native duplication, real zoom, assistive readers and guaranteed browser cache restoration remain unverified. Personal flows and cloud acceptance are separate. Next step is the approved operational baseline and personal specification draft.

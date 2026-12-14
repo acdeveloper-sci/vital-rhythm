@@ -99,14 +99,14 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F03-T05 — Build the controlled two-week staff and selectable day marks
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F00-T04, F05-T06, F03-T04
 - Scope — UI-C. components/rhythm/ only for the optional UI implementer. Lead owns integrated tests and evidence. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F03-TC10|F03-TC11"` with the mapped scenarios and visual checks.
 
 ## F03-T06 — Compose home, history, indicator rows and day details from one snapshot
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F03-T05, F05-T08
 - Scope — UI-C. Inicio and Historial views, DayDetail, HistoryDay, RecordRow and guidance slot. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F03-TC12|F03-TC13|F03-TC14"` with the mapped scenarios and visual checks.
@@ -142,3 +142,9 @@ Base a4b87ca. Lead review, integration and tests after the recovery checkpoint s
 ### UI-ABCDE · 2026-12-14 COT · VERIFIED
 
 UI-E evidence for this ledger is in the [case review, exact commands, reruns, visual log and limitations](../ui-evidence.md). On develop based on db95cce, Windows and Chromium 160, locked installs, type regeneration, typecheck and build passed. Contract 5/5, integrated browser 50/50 and unchanged locked backend 97/97, all exit 0 with no skips. Reviewed 148 integrated images under .scratch/ui-lead/db95cce-ui-e/. No critical UI blocker remains. Native duplication, actual zoom, readers, devices and guaranteed cache restoration remain unverified. Next action is PO review. Acceptance pending.
+
+### IMP-03 · PO acceptance · 2026-12-14 COT
+
+The PO accepted the work on F03-T05, F03-T06 in the public frontend and functional demo at 289b1e6 after favorable independent source review and visual review of shared screenshots. The PO reported testing a physical phone and tablet in portrait and landscape over the local network. Plain HTTP there produced a memory-only demo with no reload recovery. Verify recovery separately over deployed HTTPS. No further visual changes requested.
+
+This supplements the [original local evidence](../ui-evidence.md) without another automated run. The 97 backend and 55 frontend checks and previously recorded limits stand. Native duplication, real zoom, assistive readers and guaranteed browser cache restoration remain unverified. Personal flows and cloud acceptance are separate. Next step is the approved operational baseline and personal specification draft.

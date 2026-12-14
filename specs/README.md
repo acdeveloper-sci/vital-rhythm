@@ -4,12 +4,12 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
-| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Frontend approved · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, demo UI VERIFIED locally |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Frontend approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI VERIFIED locally |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Frontend approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI VERIFIED locally |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Frontend approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI VERIFIED locally |
+| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Frontend approved · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, demo UI ACCEPTED |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Frontend approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Frontend approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Frontend approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Frontend approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI VERIFIED locally |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Frontend approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI ACCEPTED |
 
 Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
@@ -213,3 +213,9 @@ Resumed on develop at a4b87ca above bd926e1 and f5430af, origin/develop at a018d
 U1–U5 and the approved baseline f5430af led to UI-A bd926e1, UI-B a4b87ca, the recovered UI-C 0c9b836 and UI-D db95cce. UI-E completes all 15 tasks against the accepted public contract. Usage-limit recovery preserved the returned component work without further delegation. [Verification record](ui-evidence.md) links the recovery, commands, screen review, failures, fixes and residual limitations to the [browser protocol](browser-verification.md). Locked regeneration, typecheck and production build passed. Contract 5/5, integrated Chromium 50/50, backend 97/97. All 37 UI criteria have evidence in the task ledgers. No acceptance decision yet.
 
 Next action is PO visual and functional review on develop. No push, main integration, release, deployment or personal implementation is authorized here. IMP-04 retains personal authentication, profile and complete history. Native zoom, native duplicate tabs, assistive readers, devices and guaranteed browser cache restoration remain open.
+
+### IMP-03 · PO acceptance · 2026-12-14 COT
+
+The PO accepted the public frontend and functional demo at 289b1e6 after favorable independent source review and visual review of shared screenshots. The PO reported testing a physical phone and tablet in portrait and landscape over the local network. Plain HTTP there produced a memory-only demo with no reload recovery. Verify recovery separately over deployed HTTPS. No further visual changes requested.
+
+This supplements the [original local evidence](ui-evidence.md) without another automated run. The 97 backend and 55 frontend checks and previously recorded limits stand. Native duplication, real zoom, assistive readers and guaranteed browser cache restoration remain unverified. Personal flows and cloud acceptance are separate. Next step is the approved operational baseline and personal specification draft.
