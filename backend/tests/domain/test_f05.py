@@ -1,11 +1,17 @@
 import json
 from dataclasses import replace
 from datetime import date, timedelta
+from fractions import Fraction as Q
 from pathlib import Path
 
 import pytest
 
+from domain.analytics import facts, summarize
 from domain.demo import materialize
+from domain.engine import recommend
+from domain.parameters import DEFAULT
+from domain.ranking import candidates
+from domain.safety import GapAnswer, GapReply
 from domain.records import Confirmation, Discomfort, DomainError, History, Reply, Rest, Session
 
 D = date(2026, 12, 13)
@@ -72,3 +78,59 @@ def test_tc03_isolation():
     for invalid in (b.current, History("a")):
         with pytest.raises(DomainError):
             replace(a, current=invalid)
+
+
+def totals(h):
+    t = summarize(h, D)
+    return (t.total.minutes, t.total.sessions, t.count("active"), t.count("rest"),
+            t.count("unknown"), len(t.types))
+
+
+def test_tc04_carlos():
+    a = demo(0)
+    h = a.current
+    assert totals(h) == (425, 12, 11, 2, 1, 4)
+    pool = candidates(a.profile, facts(h, D), DEFAULT)
+    assert {c.activity.value: c.score for c in pool} == {
+        "walk": Q(157, 240), "light_jog": Q(7, 12),
+        "calisthenics": Q(127, 240), "tai_chi": Q(221, 240),
+    }
+    baseline = recommend(a.profile, h, D)
+    assert (baseline.activity, baseline.minutes) == ("tai_chi", 20)
+    h = h.add(replace(h.entries[0], id="new", day=D, minutes=10), D)
+    assert totals(h)[:3] == (435, 13, 11)
+    day = D - timedelta(days=6)
+    target = h.get(day, "DEMO-01-08")
+    h = h.edit(day, 1, replace(target, revision=2, minutes=30), D)
+    assert totals(h)[0] == 445 and recommend(a.profile, h, D).minutes == 20
+    h = h.remove(day, target.id, 2)
+    result = recommend(a.profile, h, D)
+    assert (totals(h)[0], result.activity, result.minutes) == (415, "tai_chi", None)
+    assert recommend(a.profile, replace(a, current=h).reset().current, D) == baseline
+
+
+def test_tc05_elena(monkeypatch):
+    a = demo(1)
+    h = a.current
+    assert totals(h) == (225, 7, 7, 1, 6, 4)
+    monkeypatch.setattr("domain.engine.candidates", lambda *_: pytest.fail("unexpected ranking"))
+    result = recommend(a.profile, h, D)
+    assert result.kind == "rest" and result.minutes is None
+    changed = replace(h.entries[-1], revision=2, discomfort=Discomfort.MODERATE)
+    result = recommend(a.profile, h.edit(D, 1, changed, D), D)
+    assert result.reason == "discomfort_hold" and result.activity is result.minutes is None
+
+
+def test_tc06_luis():
+    a = demo(2)
+    h = a.current
+    assert totals(h) == (70, 3, 3, 1, 10, 2)
+    out = recommend(a.profile, h, D)
+    assert out.reason == "gap" and dict(out.factors)["days_since_activity"] == 8
+    for reply in GapReply:
+        out = recommend(a.profile, h, D, gap=GapAnswer(h, D, reply))
+        assert out.reason == reply.value and out.activity is out.minutes is None
+    first = h.entries[0]
+    reduced = h.remove(first.day, first.id, 1)
+    assert totals(reduced)[:2] == (45, 2)
+    assert recommend(a.profile, reduced, D).reason == "insufficient_history"

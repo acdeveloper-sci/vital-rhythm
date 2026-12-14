@@ -1,7 +1,8 @@
+from collections import Counter
 from dataclasses import replace
 from datetime import date, timedelta
 from fractions import Fraction as Q
-from itertools import permutations
+from itertools import groupby, pairwise, permutations
 from random import Random
 
 import pytest
@@ -10,7 +11,7 @@ from domain.analytics import facts
 from domain.engine import recommend
 from domain.ranking import candidates, duration, select, visible_minutes, weighted
 from domain.safety import Alarm, GapAnswer, GapReply, assess
-from domain.parameters import CATALOGUE, DEFAULT, Config
+from domain.parameters import CATALOGUE, DEFAULT, WEIGHTS, Config
 from domain.records import (
     Activity, Confirmation, Discomfort, DomainError, Effort, History, ProfileFacts,
     Reply, Rest, Session,
@@ -254,3 +255,113 @@ def test_tc15_preference_and_edits():
     h = h.remove(D, "3", 1).remove(D - timedelta(days=1), "4", 1)
     assert set(pool(h)) == {W}
     assert recommend(other, h, D).reason == "insufficient_history"
+
+
+def scenarios():
+    """Fixed observations, independent of decisions, one snapshot per target."""
+    for name, pattern in (("balanced", (W, T, C, J)), ("repetitive", (W,))):
+        for continued in (True, False):
+            entries = tuple(session(i, i - 13, pattern[i % len(pattern)]) for i in range(44))
+            rows = []
+            for day in range(30):
+                observed = entries[:14 + day] if continued else entries[:14]
+                rows.append((History("seed", observed), D + timedelta(days=day)))
+            yield name + ("-continued" if continued else "-no-logs"), rows
+
+
+def replay(rows, config):
+    profile = replace(PROFILE, preferred_types=(W, T))
+    trace = []
+    for h, day in rows:
+        before = h.entries
+        result = recommend(profile, h, day, config=config)
+        assert before == h.entries and before[-1].day <= day
+        assert result.target == day + timedelta(days=1)
+        # Each seed has normal observations on distinct dates.
+        recent = [s for s in before if (day - s.day).days < 14]
+        if len(recent) < 3 or (day - before[-1].day).days >= 7:
+            assert result.kind == "caution" and result.activity is result.minutes is None
+            assert result.reason == ("insufficient_history" if len(recent) < 3 else "gap")
+        else:
+            assert result.kind == "activity" and result.activity in {s.activity for s in before}
+            support = sum(s.activity == result.activity for s in recent)
+            assert result.minutes == (20 if support >= 3 else None)
+        trace.append(result)
+    return trace
+
+
+def cycles(seq):
+    sizes = set()
+    for size in range(1, 8):
+        for i in range(len(seq) - 3 * size + 1):
+            block = seq[i:i + size]
+            if None not in block and block * 3 == seq[i:i + size * 3]:
+                sizes.add(size)
+    return sorted(sizes)
+
+
+def test_tc16_longitudinal():
+    for name, rows in scenarios():
+        trace = replay(rows, DEFAULT)
+        assert len(trace) == 30 and trace == replay(rows, DEFAULT)
+        seq = [d.activity for d in trace]
+        counts = Counter(str(d.activity or d.kind) for d in trace)
+        pairs = sum(a == b and a is not None for a, b in pairwise(seq))
+        longest = max(len(list(run)) for a, run in groupby(seq) if a)
+        print("summary", name, dict(counts), pairs, longest, cycles(seq))
+        for (h, day), d in zip(rows, trace, strict=True):
+            print(name, day, len(h.entries), d.gates.restrictions, d.kind,
+                  d.activity, d.minutes, d.reason)
+
+
+def variants():
+    for key in WEIGHTS:
+        for multiplier in (Q("0.9"), Q("1.1")):
+            values = {k: getattr(DEFAULT, k) for k in WEIGHTS}
+            values[key] *= multiplier
+            total = sum(values.values())
+            normalized = {k: v / total for k, v in values.items()}
+            yield replace(DEFAULT, version=f"{key}-{multiplier}", **normalized)
+
+
+def safety_panel():
+    intense = Effort.INTENSE
+    two = routine(session(1, effort=intense), session(2, effort=intense))
+    yield two, {}, "rest"
+    yield routine(session(1, effort=intense)), {}, "activity"
+    for alarm in Alarm:
+        yield two, {"alarm": alarm}, "caution"
+    for pain in (Discomfort.MILD, Discomfort.MODERATE, Discomfort.SEVERE):
+        item = session(1, pain=pain)
+        for reply in (None, *Reply):
+            answers = () if reply is None else (replace(resolved(item), reply=reply),)
+            cleared = pain == Discomfort.MILD and reply == Reply.RESOLVED
+            yield routine(item), {"answers": answers}, "activity" if cleared else "caution"
+
+
+def outcome(result):
+    return result.kind, result.activity, result.minutes
+
+
+def test_tc17_sensitivity():
+    rows = [pair for _, group in scenarios() for pair in group]
+    baseline = replay(rows, DEFAULT)
+    assert len(baseline) == 120 and len(list(variants())) == 8
+    panel = list(safety_panel())
+    for config in (DEFAULT, *variants()):
+        assert sum(config.weights) == 1
+        trace = replay(rows, config)
+        assert trace == replay(rows, config)
+        changes = Counter()
+        for original, variant in zip(baseline, trace, strict=True):
+            assert original.gates == variant.gates
+            if outcome(original) != outcome(variant):
+                changes[outcome(original), outcome(variant)] += 1
+        for h, inputs, expected in panel:
+            actual = recommend(PROFILE, h, D, config=config, **inputs)
+            assert actual.gates == recommend(PROFILE, h, D, **inputs).gates
+            assert actual.kind == expected and actual.minutes is None
+            assert (actual.activity is None) == (expected != "activity")
+            if actual.activity:
+                assert actual.focus == "gentle" and "no_progression" in actual.gates.precautions
+        print("variant", config.version, sum(changes.values()), "/120", dict(changes), "safe", len(panel))

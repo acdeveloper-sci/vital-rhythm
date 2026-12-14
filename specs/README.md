@@ -5,11 +5,11 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
 | F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Planned | Not started |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Domain approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Not started |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Domain approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Not started |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Domain approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Not started |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Domain approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain VERIFIED |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Domain approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain VERIFIED |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Domain approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain VERIFIED |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Domain approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Not started |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Domain approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain VERIFIED |
 
 Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
@@ -56,6 +56,12 @@ Source keys refer to the product baseline v1.0 (feature and RNF IDs), technical 
 | 3 | F02-T01 → F02-T04 in sequence | Configuration, check-in lifetime, precedence, ranking and explanation |
 | 4 | F05-T02 → F02-T05 | Scenario outcomes, longitudinal protocol and sensitivity report |
 
-**Document checks.** In-memory checks via `backend/.venv/Scripts/python.exe -B -` passed for local links, table shapes, acyclic dependencies, bidirectional criterion mappings and sensitive patterns. Independent arithmetic from the approved rows reproduced the three sets of totals and all four exact Carlos scores in [F05](F05-demo-mode/design.md). These checks concern the draft only. Use the per-feature pytest commands, then run `uv run --locked --python 3.13 pytest -q tests/domain` from backend and review sanitized experiment evidence.
+**Document checks.** In-memory checks via `backend/.venv/Scripts/python.exe -B -` passed for local links, table shapes, acyclic dependencies, bidirectional criterion mappings and sensitive patterns. Independent arithmetic from the approved rows reproduced the three sets of totals and all four exact Carlos scores in [F05](F05-demo-mode/design.md). These checks covered the specification baseline.
 
-**Next action.** Implement F01-T01 after the local baseline commit.
+## IMP-01.2–01.6 — Final checkpoint (2026-12-13)
+
+**VERIFIED for PO review.** All 11 domain tasks mapped to 37 criteria passed. Acceptance remains pending. Baseline 9b10c5f, activity records 9967a27, analytics and templates 668b2fe, engine 2cf207f. The commit containing this checkpoint adds integrated demo verification and [experiment results](F02-recommendation-engine/tasks.md).
+
+From backend on Windows x64 with CPython 3.13.13 and uv 0.12.3, using a project-local ignored cache, `uv lock --check --offline --python 3.13` resolved 26 packages. `uv run --locked --offline --python 3.13 pytest -q tests/domain` passed 38 tests (two functions cover TC13 in F02). `uv run --locked --offline --python 3.13 pytest -q` passed all 39 including health, with the two setup warnings unchanged. Windows needed tzdata 2026.6. No new dependency on other platforms.
+
+No clinical or deployment validation. Callers must supply complete histories, fresh IDs, isolated contexts and dated confirmations. No persistence is implemented. Review the observed four-day pattern and sensitivity results with the PO before accepting IMP-01. No further increment authorized.

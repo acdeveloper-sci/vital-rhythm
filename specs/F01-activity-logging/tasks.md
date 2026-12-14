@@ -40,3 +40,7 @@ Implementation approved. PO acceptance pending.
 - **F01-T01** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q tests/domain/test_f01.py` → 6 passed. TC01–06. ZoneInfo initially found zero zones and failed for America/Bogota. Added tzdata 2026.6 on Windows only using uv add --python 3.13. Midnight and DST passed.
 
 - **F01-T02** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q tests/domain/test_f01.py` → 8 passed. TC07–08 and TC04 as-of regression passed. Next: analytics and demo templates.
+
+### Final review gate
+
+All listed tasks VERIFIED. The [locked regression](../README.md) passed on this revision. No remaining implementation blocker. Await PO review and acceptance of IMP-01.

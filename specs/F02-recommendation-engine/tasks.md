@@ -34,7 +34,7 @@ Implementation approved by the PO on 2026-12-13. Acceptance pending. Dependencie
 
 ## F02-T05 — Run longitudinal and sensitivity experiments and report results
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F02-T04, F05-T02
 - Review — Experiment protocol
 - Completion — all linked criteria pass and evidence is recorded.
@@ -60,8 +60,8 @@ From backend run `uv run --locked --python 3.13 pytest -q tests/domain/test_f02.
 | F02-R07 | F02-R07-AC02 | F02-T03 | F02-TC13 | See F02-T03 below |
 | F02-R08 | F02-R08-AC01 | F02-T04 | F02-TC14 | See F02-T04 below |
 | F02-R08 | F02-R08-AC02 | F02-T04 | F02-TC15 | See F02-T04 below |
-| F02-R09 | F02-R09-AC01 | F02-T05 | F02-TC16 | Not run |
-| F02-R09 | F02-R09-AC02 | F02-T05 | F02-TC17 | Not run |
+| F02-R09 | F02-R09-AC01 | F02-T05 | F02-TC16 | See F02-T05 below |
+| F02-R09 | F02-R09-AC02 | F02-T05 | F02-TC17 | See F02-T05 below |
 
 ## Checkpoint — 2026-12-13 (UTC−05:00)
 
@@ -74,3 +74,37 @@ Implementation approved. PO acceptance pending.
 - **F02-T03** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q tests/domain/test_f02.py` → 13 passed. TC09–13 checked exact scores, missing terms, tie keys and median references including half minutes.
 
 - **F02-T04** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q tests/domain/test_f02.py` → 16 passed. TC13–15 confirmed holds bypass ranking, 100 permutations, preference changes and corrections. All 33 current domain tests passed via .venv/Scripts/python.exe -m pytest -q tests/domain. Next: F05-T02.
+
+- **F02-T05** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q -s tests/domain/test_f02.py` → 18 passed. TC16–17 passed. A sandbox write failure initially left 16 tests, so the incomplete run was discarded. A preview pipe later closed early. Repeated -k tc16 without truncating stdout (1 passed), then ran both locked suites. See results below.
+
+### F02-TC16 — 30 targets per branch
+
+Engine 1 and configuration 1. Run the command above with -k tc16 to print the daily traces. Reference dates 2026-12-31 through 2027-01-29. Use the [seed protocol](design.md) with the first day of the repeating pattern at D−13. For zero-based day i, continuing histories have 14+i observations. Frozen histories retain the same 14. No feedback from recommendations. Every replay matched.
+
+| Branch | Decisions | Adjacent equal activity pairs | Longest run | Repeated block sizes |
+|---|---|---:|---:|---|
+| Balanced, continuing | 23 walk, 7 tai chi | 15 | 3 | 1, 4 |
+| Balanced, frozen | 6 walk, 1 calisthenics, 23 caution | 4 | 5 | 1 |
+| Walk only, continuing | 30 walk | 29 | 30 | 1–7 |
+| Walk only, frozen | 7 walk, 23 caution | 6 | 7 | 1, 2 |
+
+Balanced continuation repeated walk (preference tie), walk (elapsed-days tie), walk (weighted winner), tai chi (weighted winner), ending with two walks. The preference and elapsed-day keys explain the recurring pattern under cyclic inputs. All references were 20 minutes. Walk-only continuation has just one eligible type, so longer repeated blocks are multiples of the same run. These patterns warrant review, without a diversity pass threshold.
+
+Frozen balanced outputs were walk, calisthenics, then five walks. Durations were 20 through i=4, then absent. Frozen repetitive outputs were seven walks at 20. Both frozen branches returned caution without duration from i=7 through 29. The gap led for five days, followed by 18 insufficient-history decisions retaining the gap flag.
+
+### F02-TC17 — Paired sensitivity
+
+Each row compares 120 identical snapshots after a single relative weight change and exact renormalization. A = walk without minutes to tai chi with 20. B = walk with 20 to calisthenics with 20. No other transitions occurred.
+
+| Weight | −10% changes | +10% changes |
+|---|---|---|
+| Alternation | 1/120 (1 A) | 9/120 (9 B) |
+| Diversity | 1/120 (1 A) | 9/120 (9 B) |
+| Preference | 10/120 (1 A, 9 B) | 0/120 |
+| Affinity | 9/120 (9 B) | 1/120 (1 A) |
+
+40 changes across 960 paired comparisons. No gate changed. All nine configurations reproduced their decisions exactly. The separate safety panel crossed three discomfort levels with four response states and added one and two intense efforts and three alarm cases. Zero violations in 17 × 9 = 153 checks. This synthetic evaluation provides no clinical validation. No parameters were changed.
+
+### Final review gate
+
+All listed tasks VERIFIED. The [locked regression](../README.md) passed on this revision. No remaining implementation blocker. Await PO review and acceptance of IMP-01.

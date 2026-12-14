@@ -38,3 +38,7 @@ Implementation approved. PO acceptance pending.
 - **F03-T01** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q tests/domain/test_f03.py` → 4 passed. TC01–04 covered mixed dates, boundaries, distance and edits.
 
 - **F03-T02** — Windows x64, CPython 3.13.13, 2026-12-13, task commit. From backend: `.venv/Scripts/python.exe -m pytest -q tests/domain/test_f03.py` → 6 passed. Initial 5 passed, TC06 failed on duplicate test ID. Assigned the older record a distinct ID and reran successfully. Next: F02-T01.
+
+### Final review gate
+
+All listed tasks VERIFIED. The [locked regression](../README.md) passed on this revision. No remaining implementation blocker. Await PO review and acceptance of IMP-01.
