@@ -143,7 +143,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T09 — Build accessible registration, confirmation and resend forms
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T08
 - Scope — AUTH-B · F00-R10. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC19|F00-TC20|F00-TC21"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -151,7 +151,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T10 — Connect custom sign-in, challenge routing and exit
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T09
 - Scope — AUTH-B · F00-R11. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC22|F00-TC23|F00-TC24"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -159,7 +159,7 @@ Local tests below use the proposed harness and the linked protocol. Run each gre
 
 ## F00-T11 — Implement recovery request, code and new password steps
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F00-T10
 - Scope — AUTH-B · F00-R12. Include mapped tests, review and sanitized evidence.
 - Verification — Use `npm --prefix tests/e2e run test:browser -- --grep "F00-TC25|F00-TC26"` and the corresponding test:contract filter where applicable. Require the linked outcomes.
@@ -256,3 +256,7 @@ PO approved f0be9fd after favorable independent review. Resume verified develop 
 ### IMP-04.2 · 2026-12-14 COT · F00-T08 · IMPLEMENTED
 
 Pinned aws-amplify 6.22.2. Typecheck and build passed. Fixed test ESM import then test:contract -- --grep F00-TC16 passed 2/2 (7.8s). SDK configure resets storage, tested scoped override on empty fetchAuthSession. Integrated browser checks deferred to AUTH-E. Next AUTH-B.
+
+### IMP-04.2 · 2026-12-14 COT · F00-T09, F00-T10, F00-T11 · IMPLEMENTED
+
+Account forms behind the adapter seam. Typecheck, build and test:contract -- --grep F00-TC passed 4/4 (4.3s). Navigation wiring follows ownership and workspace integration. Browser verification remains open. Next AUTH-C.
