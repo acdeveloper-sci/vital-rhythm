@@ -187,3 +187,11 @@ Local gate executed by Claude Code on application content identical to 94a3942. 
 | INFRA-T08 gate and readiness packets | Claude Code | Claude Code. PO review pending |
 
 Next action — PO review of the readiness packet and decisions in its section 4. INFRA-T09 bootstrap and deployment, INFRA-T10 and F00-T17 remain gated. No push, main integration or acceptance.
+
+### F05-TC20 stabilization · 2026-12-14 COT · Claude Code
+
+PO authorized a test-only correction. Root cause confirmed with temporary logging, removed before the fix. In personal.spec.ts the four-view loop registered p.once('dialog') then clicked a nav link. The hash changes on click and hashchange raises the unresolved-change confirm afterwards. The loop's URL, decision and warning assertions could already hold before that confirm, so the historial dialog arrived after the perfil iteration had registered its own handler. Two listeners counted, two handlers accepted one dialog and Playwright raised "Cannot accept dialog which is already handled". Instrumented repeat-each=6 reproduced 1 failure.
+
+Fix — each iteration awaits p.waitForEvent('dialog') armed before the click and accepts that exact dialog before the existing assertions. No assertion, timeout, retry or application code changed. personal.spec.ts is not in the 289b1e6 frozen set.
+
+Results — repeat-each=12 with 2 workers 12/12 (31.0 s). repeat-each=10 with 1 worker 10/10 (47.4 s). Full npm --prefix tests/e2e run test:browser 65/65 (1.1 min). test:contract 22/22 including F00-TC39 (17.2 s).

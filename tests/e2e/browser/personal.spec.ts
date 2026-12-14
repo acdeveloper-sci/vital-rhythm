@@ -382,8 +382,11 @@ test('F05-TC20 F05-TC21 F00-TC29 F02-TC39 real demo mutations between A and B, s
     await button(p,'Comunicar').click()
     await expect(p.locator('[data-warning]')).toContainText('Mantén las precauciones')
     for(const view of ['insights','historial','perfil','inicio']){
-      p.once('dialog',d=>d.accept())
+      // The hash changes on click, before hashchange raises the unresolved-change confirm.
+      // Own this iteration's dialog so a late one can never meet the next iteration's handler.
+      const dialog=p.waitForEvent('dialog')
       await go(p,view)
+      await (await dialog).accept()
       await expect(p).toHaveURL(new RegExp('personal/'+view+'$'))
       await expect(p.locator('[data-decision]')).toHaveCount(0)
       expect(await p.locator('main').ariaSnapshot()).not.toMatch(/Referencia histórica|Una idea para mañana/)
