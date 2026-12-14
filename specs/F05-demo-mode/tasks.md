@@ -53,13 +53,13 @@ Implementation authorized. Acceptance pending. Verify dependencies in order. Eac
 
 ## F05-T03 — Serve and replay bounded fictional scenarios
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F03-T04, F05-T02
 - Scope — IMP-02.5. Complete when each linked local case passes and evidence is recorded.
 
 ## F05-T04 — Exercise isolation, reset and public limits
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F05-T03
 - Scope — IMP-02.5. Complete when each linked local case passes and evidence is recorded.
 
@@ -69,10 +69,14 @@ Planned from backend on Python 3.13 with network denied, `uv run --locked --offl
 
 | Requirement | Criterion | Task | Case | Evidence |
 |---|---|---|---|---|
-| F05-R04 | F05-R04-AC01 | F05-T03 | F05-TC07 | Not run |
-| F05-R05 | F05-R05-AC01 | F05-T04 | F05-TC08 | Not run |
-| F05-R05 | F05-R05-AC02 | F05-T04 | F05-TC09 | Not run |
+| F05-R04 | F05-R04-AC01 | F05-T03 | F05-TC07 | IMP-02.5 local evidence below |
+| F05-R05 | F05-R05-AC01 | F05-T04 | F05-TC08 | IMP-02.5 local evidence below |
+| F05-R05 | F05-R05-AC02 | F05-T04 | F05-TC09 | IMP-02.5 local evidence below |
 
 ### IMP-02.1 checkpoint — 2026-12-13 (UTC−05:00)
 
 Specification only. No application, storage or live verification performed. See index for document checks. B1–B5 approved. Proceed after the baseline commit.
+
+### IMP-02.5 local verification · 2026-12-13
+
+On develop, Windows / Python 3.13, ran `uv run --locked --offline --python 3.13 pytest -q --tb=short tests/application/test_f05.py`. 7 passed. Based on db5c4f4. All three fixtures, anchored replay, edits, explicit answers, alarm closure, reactivation, reset, independent process, zero personal calls and 32/33 action boundary passed. Same two deprecations. Next F00-T03.

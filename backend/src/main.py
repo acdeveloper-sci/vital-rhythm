@@ -1,3 +1,6 @@
+from replay import DemoRequest, DemoResult, replay
+
+
 from fastapi import Request
 
 from guidance import budget, check_in, project, snapshot
@@ -84,6 +87,12 @@ def dashboard(request: Request, owner: Owner, instant: Instant, store: Store) ->
              responses=errors(404, 409, body=True), response_model=Acknowledgement)
 def answer(request: Request, data: CheckIn, command: Command, store: Store, response: Response):
     return success(response, check_in(store, command, data, budget(request)))
+
+
+@router.post("/api/v1/demo/dashboard", operation_id="demoDashboard",
+             responses=errors(409, body=True, public=True), response_model_exclude_none=True)
+def demo(data: DemoRequest, instant: Instant, factory=Depends(identifiers)) -> DemoResult:
+    return replay(data, instant, factory)
 
 
 def create_app():
