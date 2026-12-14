@@ -99,6 +99,53 @@ def test_tc04_resolution_lifecycle():
     assert gates(edited.remove(s.day, "1", 2), answers=(a,)).stop is None
 
 
+def test_tc04_later_resolution_persists():
+    item = session(1, -2, pain=Discomfort.MILD)
+    h = routine(item)
+    earlier = replace(resolved(item, D - timedelta(days=1)), reply=Reply.PRESENT)
+    today = resolved(item)
+    for answers in permutations((earlier, today, today)):
+        assert gates(h, answers=answers).restrictions == ("resolved_today",)
+        assert gates(h, D + timedelta(days=1), answers=answers).restrictions == ()
+
+
+@pytest.mark.parametrize("reply", [Reply.PRESENT, Reply.INCREASED])
+def test_tc04_newer_symptoms_override_resolution(reply):
+    item = session(1, -2, pain=Discomfort.MILD)
+    h = routine(item)
+    earlier = resolved(item, D - timedelta(days=1))
+    current = replace(resolved(item), reply=reply)
+    for answers in permutations((earlier, current)):
+        result = gates(h, answers=answers)
+        assert result.stop == "mild_check"
+        assert ("professional_review" in result.precautions) == (reply == Reply.INCREASED)
+
+
+def test_tc04_only_latest_day_can_conflict():
+    item = session(1, -2, pain=Discomfort.MILD)
+    h = routine(item)
+    yesterday = D - timedelta(days=1)
+    answer = resolved(item, yesterday)
+    other = replace(answer, reply=Reply.PRESENT)
+    for answers in permutations((answer, other, resolved(item))):
+        assert gates(h, yesterday, answers=answers).stop == "conflict"
+        assert gates(h, answers=answers).stop is None
+
+
+def test_tc04_filter_before_choosing_latest_per_record():
+    item = replace(session(1, -3, pain=Discomfort.MILD), revision=2)
+    second = session(2, -2, pain=Discomfort.MILD)
+    h = routine(item, second)
+    valid = resolved(item, D - timedelta(days=1))
+    wrong = replace(resolved(item), reply=Reply.INCREASED)
+    invalid = (replace(wrong, owner="foreign"), replace(wrong, demo=True),
+               replace(wrong, revision=1), replace(wrong, record_id="other"),
+               replace(wrong, confirmed_on=D + timedelta(days=1)))
+    for answers in ((valid, *invalid), (*invalid, valid)):
+        assert gates(h, answers=answers).questions == ("check:2",)
+        assert gates(h, answers=(*answers, resolved(second))).restrictions == ("resolved_today",)
+
+
 def test_tc05_effort():
     intense = Effort.INTENSE
     assert gates(routine()).restrictions == ()

@@ -48,7 +48,7 @@ From backend run `uv run --locked --python 3.13 pytest -q tests/domain/test_f02.
 | F02-R01 | F02-R01-AC01 | F02-T01 | F02-TC01 | See F02-T01 below |
 | F02-R01 | F02-R01-AC02 | F02-T01 | F02-TC02 | See F02-T01 below |
 | F02-R02 | F02-R02-AC01 | F02-T02 | F02-TC03 | See F02-T02 below |
-| F02-R02 | F02-R02-AC02 | F02-T02 | F02-TC04 | See F02-T02 below |
+| F02-R02 | F02-R02-AC02 | F02-T02 | F02-TC04 | [Independent review correction](#independent-review-correction) |
 | F02-R03 | F02-R03-AC01 | F02-T02 | F02-TC05 | See F02-T02 below |
 | F02-R03 | F02-R03-AC02 | F02-T02 | F02-TC06 | See F02-T02 below |
 | F02-R04 | F02-R04-AC01 | F02-T02 | F02-TC07 | See F02-T02 below |
@@ -105,6 +105,16 @@ Each row compares 120 identical snapshots after a single relative weight change 
 
 40 changes across 960 paired comparisons. No gate changed. All nine configurations reproduced their decisions exactly. The separate safety panel crossed three discomfort levels with four response states and added one and two intense efforts and three alarm cases. Zero violations in 17 × 9 = 153 checks. This synthetic evaluation provides no clinical validation. No parameters were changed.
 
-### Final review gate
+### Independent review correction
 
-All listed tasks VERIFIED. The [locked regression](../README.md) passed on this revision. No remaining implementation blocker. Await PO review and acceptance of IMP-01.
+Independent review of `c52767a` was favourable except for E1. On 2026-12-13 the PO reopened F02-T02 because F02-TC04 missed changing replies across dates. Comparing all valid history caused false conflicts. The fix selects the latest valid date per mild report before checking for disagreement.
+
+Windows x64, Python 3.13, from backend, 2026-12-13. Each run used `uv run --locked --offline --python 3.13 pytest -q` with the arguments below.
+
+| Revision | Arguments | Evidence |
+|---|---|---|
+| c52767a with expanded F02-TC04 | `tests/domain/test_f02.py -k tc04 --tb=short` | 4 failed, 2 passed. Earlier answers incorrectly blocked resolution or reopening. |
+| F02-T02 correction in this commit | `tests/domain/test_f02.py -k tc04 --tb=short` | 6 passed, including permutations, conflicting latest replies, rollover and invalid contexts or dates. |
+| Same correction | `-s` | 44 passed with two existing warnings. Moderate, severe and alarm holds passed. TC16 and TC17 reproduced the tables above, with zero violations in 153 safety checks. |
+
+F02-T02 VERIFIED. Await PO acceptance of IMP-01.

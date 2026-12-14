@@ -65,3 +65,7 @@ Source keys refer to the product baseline v1.0 (feature and RNF IDs), technical 
 From backend on Windows x64 with CPython 3.13.13 and uv 0.12.3, using a project-local ignored cache, `uv lock --check --offline --python 3.13` resolved 26 packages. `uv run --locked --offline --python 3.13 pytest -q tests/domain` passed 38 tests (two functions cover TC13 in F02). `uv run --locked --offline --python 3.13 pytest -q` passed all 39 including health, with the two setup warnings unchanged. Windows needed tzdata 2026.6. No new dependency on other platforms.
 
 No clinical or deployment validation. Callers must supply complete histories, fresh IDs, isolated contexts and dated confirmations. No persistence is implemented. Review the observed four-day pattern and sensitivity results with the PO before accepting IMP-01. No further increment authorized.
+
+### Independent review follow-up (2026-12-13)
+
+The reviewer identified one E1 defect at `c52767a`. [F02-T02 correction and evidence](F02-recommendation-engine/tasks.md#independent-review-correction) supersede the original confirmation results. Only the latest valid date per mild report determines its status. The locked backend suite passed all 44 tests. IMP-01 remains VERIFIED pending PO acceptance.

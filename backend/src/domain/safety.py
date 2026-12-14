@@ -46,12 +46,14 @@ def _mild_status(record: Session, history: History, day: date,
              and record.day <= a.confirmed_on <= day]
     if not valid:
         return "unanswered"
-    replies = {a.reply for a in valid}
+    latest = max(a.confirmed_on for a in valid)
+    replies = {a.reply for a in valid if a.confirmed_on == latest}
     if len(replies) > 1:
         return "conflict"
-    if Reply.RESOLVED in replies:
-        return "resolved_today" if any(a.confirmed_on == day for a in valid) else "resolved"
-    return valid[0].reply.value
+    reply, = replies
+    if reply == Reply.RESOLVED:
+        return "resolved_today" if latest == day else "resolved"
+    return reply.value
 
 
 def assess(history: History, f: HistoryFacts, config: Config,

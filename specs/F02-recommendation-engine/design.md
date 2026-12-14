@@ -46,6 +46,8 @@ Evaluate all applicable flags, then use E2 for a single primary result. Keep sec
 
 E1 supersedes daily expiry. Only matching context, ID and revision with record date ≤ confirmation date ≤ D can resolve a mild item. Carry that resolution forward on rollover. Only same-day resolution triggers the E2 gentle and no-duration precaution. New reports are independent. An alarm remains primary even with incomplete answers.
 
+For each mild item, filter first, then find the maximum valid confirmation date. No valid answer means unanswered. Compare distinct replies only on that date. Identical duplicates agree. Different replies conflict even when one says resolved. An explicit validated replacement must remove the superseded reply from the effective input before evaluation. Never infer replacement from tuple order. The future persistence layer must prevent reuse of deleted record identities so old confirmations cannot reactivate against new records.
+
 ## F02-R05–R06 — Exact selection
 
 **HC06.** Take each distinct previously performed physical type through D, subject to restrictions. A never-performed favourite cannot enter ranking or get personal minutes. Count all physical sessions in each denominator, including repeated same-day sessions. No candidates means general guidance.
@@ -90,7 +92,7 @@ Use synthetic inputs and the linked acceptance criteria as pass conditions.
 | F02-TC01 | F02-R01-AC01 | Check each default against the design. Replay with the same immutable version and compare. |
 | F02-TC02 | F02-R01-AC02 | Try missing version, missing value, negative or nonfinite weight, sum 0.99, zero or fractional window, margin above one and a calibration attempt on the effort threshold. |
 | F02-TC03 | F02-R02-AC01 | Cross each level with intense effort and recent mild reports. Check urgent flag for current or severe alarm, appropriate attention for prior alarm, professional review for moderate/severe and no clearance by self-report. |
-| F02-TC04 | F02-R02-AC02 | Test all replies, no answer, conflicts, future or premature date, persistent resolution across rollover, foreign context, edited revision, deletion, new discomfort and multiple unresolved records including older reports. |
+| F02-TC04 | F02-R02-AC02 | Permute present then resolved, resolved then present or increased, same-day conflicts and duplicates. Verify rollover, independent reports, no answer, edits and deletion. Mix valid history with future, premature, foreign owner or demo context, wrong ID and stale revision replies. |
 | F02-TC05 | F02-R03-AC01 | Place intense sessions at −3 and −2, then move −3 to D. Repeat with both on D. Add an alarm and confirm higher precedence. |
 | F02-TC06 | F02-R03-AC02 | Try 2 on two dates, 3 on one date and 3 on two recent dates. Rest does not help. Last case passes absent other gates. |
 | F02-TC07 | F02-R04-AC01 | Repeat with rest on D. For missing logs invite updates, add a valid session on D and recompute. Confirm that the gap clears. |
