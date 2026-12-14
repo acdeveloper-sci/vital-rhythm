@@ -90,8 +90,11 @@ export function useDemoSession(storage=new DemoStorage(),client=demoDashboard){
     invalidate()
     return run({request:{...confirmed.value.request,operations:[]},kind:'reset',safety:false})
   }
+  function discard(){
+    if(!busy.value&&!barrier.value&&candidate.value?.kind==='submit') invalidate()
+  }
   function submit(op:Operation){
-    if(busy.value||!confirmed.value||barrier.value) return
+    if(busy.value||!confirmed.value||barrier.value||problem.value?.code==='conflict') return
     const safety=op.op==='answer'||('entry' in op && op.entry.activity_type!=='rest'&&op.entry.discomfort!=='none')
     const base=confirmed.value.request
     if(atLimit.value){
@@ -102,5 +105,5 @@ export function useDemoSession(storage=new DemoStorage(),client=demoDashboard){
     return run({request:{...base,operations:[...base.operations,op]},kind:'submit',safety})
   }
   return {data,count,atLimit,barrier,notice,problem,busy,resume,candidate,
-    init,select,recover,retry,reset,exit,submit,refresh,dispose:()=>{invalidate();storage.dispose()}}
+    init,select,recover,retry,reset,exit,discard,submit,refresh,dispose:()=>{invalidate();storage.dispose()}}
 }

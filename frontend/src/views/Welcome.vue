@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { ArrowRight } from 'lucide-vue-next'
+function explore(){location.hash='/demo'}
 </script>
 <template>
   <section class="welcome grid">
     <div class="copy">
       <h1 tabindex="-1">Tu compañero para mantenerte en movimiento.</h1>
       <p class="lead">Registra tus caminatas, trotes, calistenia y tai-chi. Descubre el ritmo de tu rutina y encuentra ideas para mañana.</p>
-      <a href="#/demo" class="btn action">Explorar demostración <ArrowRight aria-hidden="true"/></a>
+      <a href="#/demo" @keydown.space.prevent="explore" class="btn action">Explorar demostración <ArrowRight aria-hidden="true"/></a>
       <p class="muted">Con datos ficticios, sin necesidad de cuenta.<br>El acceso personal aún no está disponible.</p>
     </div>
     <div class="example"><slot/></div>

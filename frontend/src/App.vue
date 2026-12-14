@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import SuggestionPanel from './views/SuggestionPanel.vue'
+import SafetyDialog from './components/SafetyDialog.vue'
+import DemoProfile from './views/DemoProfile.vue'
+import type { CheckIn, Question } from './api/types'
 import ActivityForm from './views/ActivityForm.vue'
 import { locator, type ActivityRecord, type Entry, type Operation } from './api/types'
 import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
@@ -17,6 +21,17 @@ import type { DemoResult, Scenario } from './api/types'
 const session=useDemoSession()
 const {data,busy,problem,notice,resume,count,atLimit,barrier}=session
 const dashboard=computed(()=>data.value?.dashboard)
+const action=shallowRef<Question|'alarm'|'alarm_closure'>()
+const alarm=computed(()=>dashboard.value?.alarm_state==='active')
+const warning=computed(()=>alarm.value ? dashboard.value!.recommendation.precautions.map(p=>p.text).join(' ') : '')
+const urgent='Si la señal es actual o grave, busca atención urgente.'
+function answer(value:CheckIn){
+  action.value=undefined
+  write({op:'answer',answer:value})
+}
+function correct(row:ActivityRecord){
+  action.value={kind:'discomfort',...locator(row),text:'¿Cómo están las molestias de este registro?',confirmation:row.confirmation}
+}
 const preview=shallowRef<DemoResult>()
 const message=ref('')
 const selected=ref('')
@@ -33,6 +48,7 @@ const {route,editing,dirty,navigate}=useNavigation(target=>{
     return target
   }
   if(!data.value) return 'demo'
+  if((target==='registrar'||target==='editar') && (atLimit.value||barrier.value||busy.value)) return 'inicio'
   if(target==='editar' && !item.value) return 'historial'
   if(target==='registrar' && !initialDate.value) initialDate.value=data.value.dashboard.reference_date
   return target
@@ -53,7 +69,10 @@ onMounted(()=>{
   window.addEventListener('pageshow',event=>{if(event.persisted) leave()})
 })
 watch(route,(_,old)=>{
+  action.value=undefined
+  confirmMode.value=undefined
   if(old==='registrar'||old==='editar'){
+    session.discard()
     item.value=undefined
     initialDate.value=''
   }
@@ -69,6 +88,15 @@ function openForm(date:string,row?:ActivityRecord){
   item.value=row
   initialDate.value=date
   navigate(row?'editar':'registrar')
+}
+async function refresh(){
+  if(await session.refresh()){
+    if(barrier.value) message.value='El cambio sigue sin confirmar. Restablece la demostración o sal de ella.'
+    else if(item.value){
+      item.value=dashboard.value?.timeline.days.flatMap(day=>day.entries).find(row=>row.activity_id===item.value?.activity_id)
+      if(!item.value) cancel()
+    }
+  }
 }
 function cancel(){
   dirty.value=false
@@ -89,7 +117,12 @@ function save(entry:Entry){
   write(item.value?{op:'edit',...locator(item.value),entry}:{op:'add',entry})
 }
 function committed(op:Operation){
-  if(op.op==='answer') return
+  if(op.op==='answer'){
+    saved.value=false
+    message.value=op.answer.kind==='alarm_closure'?'Cierre registrado.':op.answer.kind==='alarm'?'Señal comunicada.':'Respuesta guardada.'
+    nextTick(()=>document.querySelector<HTMLElement>('[data-alarm], [data-message]')?.focus())
+    return
+  }
   dirty.value=false
   saved.value=true
   selected.value=op.op==='delete'?op.original_date:op.entry.activity_date
@@ -140,14 +173,21 @@ async function retry(){
     </div>
   </header>
   <main class="frame" id="contenido" tabindex="-1">
+    <div v-if="dashboard && (alarm || barrier || dashboard.alarm_state==='closed_today')" data-alarm tabindex="-1"
+      :role="alarm || barrier?'alert':'status'" :class="alarm||barrier?'error':'notice'">
+      <strong v-if="warning">{{warning}}</strong>
+      <p v-if="barrier">{{busy?'Confirmación pendiente. Mantén las precauciones.':'No pudimos confirmar el cambio. Mantén las precauciones.'}} {{urgent}}</p>
+      <p v-if="alarm||!barrier">{{dashboard.alarm_notice}}</p>
+      <button v-if="alarm && !barrier" class="btn" :disabled="busy||atLimit" @click="action='alarm_closure'">Cerrar señal de alarma</button>
+    </div>
     <div v-if="notice" role="status" class="notice">{{ notice }}</div>
     <div v-if="problem" class="error" role="alert" tabindex="-1" ref="error">
       {{ problem.message }}
-      <button v-if="problem.code==='conflict' && data" class="link" @click="session.refresh">Actualizar registros</button>
-      <button v-else-if="!atLimit" class="link" :disabled="busy" @click="retry">Reintentar</button>
+      <button v-if="problem.code==='conflict' && data" class="link" @click="refresh">Actualizar registros</button>
+      <button v-else-if="!atLimit && session.candidate.value" class="link" :disabled="busy" @click="retry">Reintentar</button>
     </div>
     <p v-if="busy" role="status">{{data?'Guardando cambios…':'Cargando demostración…'}}</p>
-    <div v-else-if="message" class="notice" role="status">{{ message }}
+    <div v-else-if="message" data-message tabindex="-1" class="notice" role="status">{{ message }}
       <div v-if="saved" class="actions">
         <a href="#/historial" class="link" @click="saved=false">Ver historial</a>
         <a href="#/inicio" class="link" @click="saved=false">Volver al inicio</a>
@@ -175,14 +215,25 @@ async function retry(){
     </template>
     <template v-else-if="data && dashboard">
       <p v-if="atLimit" class="notice" role="status">{{ limitMessage }}</p>
-      <p v-if="barrier" class="error" role="alert">No pudimos confirmar el cambio. Mantén las precauciones.</p>
+      <DemoProfile v-if="route==='perfil'" :profile="data.profile"/>
+      <template v-if="route==='insights'">
+        <h1 tabindex="-1">Insights</h1>
+        <p class="lead">Cómo influyen tus registros en la recomendación</p>
+        <SuggestionPanel v-if="!barrier" :dashboard="dashboard" insights :disabled="busy||atLimit"/>
+      </template>
       <ActivityOverview v-if="route==='inicio'||route==='historial'" :result="data" :history="route==='historial'"
-        :disabled="busy||atLimit||barrier" :selected="selected" @select="selected=$event"
+        :disabled="busy||atLimit||barrier||problem?.code==='conflict'" :selected="selected" @select="selected=$event"
         @add="openForm" @edit="openForm($event.entry.activity_date,$event)"
-        @remove="write({op:'delete',...locator($event)})"/>
+        @correct="correct" @remove="write({op:'delete',...locator($event)})">
+        <SuggestionPanel v-if="!barrier" :dashboard="dashboard" :insights="false" :disabled="busy||atLimit" @answer="action=$event"/>
+        <p v-else class="error">Recomendación en pausa. Mantén las precauciones. {{urgent}}</p>
+      </ActivityOverview>
       <ActivityForm v-if="editing" :day="dashboard.reference_date" :date="initialDate" :zone="dashboard.timezone"
-        :row="item" :disabled="busy||atLimit||barrier" :problem="problem"
+        :row="item" :disabled="busy||atLimit||barrier||problem?.code==='conflict'" :problem="problem"
         @save="save" @dirty="dirty=true" @cancel="cancel"/>
+      <button class="link report" :disabled="busy||barrier||atLimit" @click="action='alarm'">Comunicar señal de alarma</button>
+      <SafetyDialog v-if="action" :action="action" :dashboard="dashboard" :warning="warning || (action==='alarm'?urgent:'')"
+        @cancel="action=undefined" @submit="answer"/>
       <footer class="rule row">
         <span class="muted">{{ count }} de 32 cambios</span>
         <div class="actions">
@@ -193,6 +244,7 @@ async function retry(){
     </template>
   </main>
   <ConfirmDialog v-if="confirmMode" :title="confirmMode==='reset'?'¿Restablecer la demostración?':'¿Salir de la demostración?'" @cancel="confirmMode=undefined">
+    <p v-if="warning||barrier" class="error">{{warning}} {{barrier?urgent:''}}</p>
     <p>Se perderán los cambios de este ejemplo.</p>
     <div class="actions">
       <button class="btn" @click="confirmMode=undefined">Cancelar</button>

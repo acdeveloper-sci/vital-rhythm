@@ -80,7 +80,7 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F00-T06 — Present the fictional profile and bind reset and exit
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F05-T08, F03-T06
 - Scope — UI-D. DemoProfile and session actions, without authentication UI. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC13"` with the mapped scenarios and visual checks.
@@ -112,3 +112,7 @@ Drafted F00-R05, F00-R06, F00-R07, F00-R08 and mapped 8 criteria to cases and pe
 ### UI-A · 2026-12-14 COT · IMPLEMENTED
 
 Based on f5430af. npm rejected TypeScript 6 with openapi-typescript 7.13.0. Installed compatible 5.9.3 without overriding peers. npm warns lucide-vue-next 1.0.0 is deprecated. Fontsource Variable Manrope 5.3.2 and DM Sans 5.3.1 Latin WOFF2 packages checked against npm SHA-512, OFL notices included. From root, npm --prefix frontend run typecheck and npm --prefix frontend run build passed. The managed preview hung on shutdown after two successful tests and was interrupted. Separate preview with npm --prefix tests/e2e run test:browser -- --grep F00-TC11 passed 2 tests at 320 and 1024 with mouse, Enter and touch. Keep integrated checks open through UI-E. Next F05-T06.
+
+### UI-D · 2026-12-14 COT · IMPLEMENTED
+
+Base 0c9b836. npm --prefix frontend run typecheck and run build passed. npm --prefix tests/e2e run test:browser -- --grep F02-TC initially 5/6, ambiguous gap label also matched the dialog. Scoped to radio. Unfiltered rerun 20/20 in 21.1 s, then --grep F02-TC25 4/4 across the four required widths for all profiles, stats, Insights and reset/exit. npm --prefix tests/e2e run test:contract 4/4 including isolated 27.5/28 and rejected pairs. No skips. Real local alarm priority, separate declarations, independent holds, mild revisions, gap and loss after upstream success passed. Reviewed initial active and closed notices, urgency ahead of controls, persistent demo identity. Finish capacity, fault, accessibility and visual matrix at UI-E.

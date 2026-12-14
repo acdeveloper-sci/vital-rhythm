@@ -179,21 +179,21 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F02-T08 — Render the exact decision in Inicio and Insights
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F01-T06, F02-T07
 - Scope — UI-D. SuggestionPanel, InsightsView, supported reason labels and safety guard shared by both views. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC25|F02-TC26"` with the mapped scenarios and visual checks.
 
 ## F02-T09 — Bind discomfort replies, explicit replacement and gap clarification
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F02-T08
 - Scope — UI-D. question components, row correction control and answer intents. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC27|F02-TC28|F02-TC29"` with the mapped scenarios and visual checks.
 
 ## F02-T10 — Integrate alarm reporting, closure, urgent notices and uncertain outcomes
 
-- State — PENDING
+- State — IMPLEMENTED
 - Depends on — F02-T09
 - Scope — UI-D. SafetyDialog, shared alert, guarded session recovery and cross-view regression. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC30|F02-TC31|F02-TC32|F02-TC33"` with the mapped scenarios and visual checks.
@@ -215,3 +215,7 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
 Drafted F02-R12, F02-R13, F02-R14 and mapped 9 criteria to cases and pending tasks. [Index](../README.md) records document checks and approved decisions. No implementation, browser, accessibility or visual results yet. PO approved the group subject to U1–U5. First feature task after prerequisites is F02-T08.
+
+### UI-D · 2026-12-14 COT · IMPLEMENTED
+
+Base 0c9b836. npm --prefix frontend run typecheck and run build passed. npm --prefix tests/e2e run test:browser -- --grep F02-TC initially 5/6, ambiguous gap label also matched the dialog. Scoped to radio. Unfiltered rerun 20/20 in 21.1 s, then --grep F02-TC25 4/4 across the four required widths for all profiles, stats, Insights and reset/exit. npm --prefix tests/e2e run test:contract 4/4 including isolated 27.5/28 and rejected pairs. No skips. Real local alarm priority, separate declarations, independent holds, mild revisions, gap and loss after upstream success passed. Reviewed initial active and closed notices, urgency ahead of controls, persistent demo identity. Finish capacity, fault, accessibility and visual matrix at UI-E.

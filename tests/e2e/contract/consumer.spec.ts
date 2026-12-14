@@ -26,3 +26,24 @@ test('F05-TC13 safe errors',()=>{
     expect(failure(status,'sensitive').message).not.toContain('sensitive')
   expect(failure(422,{...schemas.Error.example,code:'demo_operation_limit'}).code).toBe('limit')
 })
+
+test('F02-TC26 F02-TC27 F02-TC28 F05-TC12 paired duration and invalid locators',()=>{
+  const d=example.dashboard
+  const choice={...d.recommendation,kind:'activity',activity:'walk',reason:'weighted_selection',focus:'habitual',
+    restrictions:[],minutes:28,historical_minutes:'27.5',explanation:'Referencia histórica: 28 min.',
+    factors:{sessions:3,active_days:3,recent_intense:0,days_since_activity:0,preferred:true,days_since_type:0,
+      weekly_type_sessions:3,weekly_sessions:3,history_type_sessions:3,duration_samples:3}}
+  const parse=(change:object)=>decode(q,{...example,dashboard:{...d,recommendation:{...choice,...change}}})
+  expect(parse({}).dashboard.recommendation).toEqual(choice)
+  for(const change of [{minutes:27},{minutes:undefined},{historical_minutes:undefined},
+    {restrictions:['resolved_today'],focus:'gentle'},{target_date:'2026-02-30'}])
+    expect(()=>parse(change)).toThrow()
+  const older={kind:'discomfort',activity_id:'DEMO-01-01',revision:1,original_date:'2026-11-29',
+    reply:'present',reference_date:'2026-12-13',replace_today:false}
+  const check=(patch:object)=>validRequest({...q,reference_date:older.reference_date,operations:[
+    {op:'answer',answer:{...older,...patch}}]})
+  expect(check({})).toBe(false)
+  expect(check({original_date:'2026-12-01'})).toBe(true)
+  expect(check({original_date:'2026-12-01',activity_id:'personal'})).toBe(false)
+  expect(check({original_date:'2026-12-01',activity_id:'DEMO-02-01'})).toBe(false)
+})

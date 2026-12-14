@@ -84,6 +84,7 @@ export function decode(q:DemoRequest,raw:unknown):DemoResult {
       throw invalid()
   }
   const active=d.alarm_state==='active'
+  if(d.alarm_state!=='inactive' && !d.alarm_notice) throw invalid()
   if(active!==(choice.reason==='alarm') || active && !choice.precautions.some(p=>['urgent_attention','attention'].includes(p.code)))
     throw invalid()
   const last=q.operations.at(-1)

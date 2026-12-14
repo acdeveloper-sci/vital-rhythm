@@ -38,6 +38,9 @@ button:active,.btn:active{transform:translateY(1px)}
 svg{flex-shrink:0;vertical-align:middle;pointer-events:none}
 .frame{max-width:1240px;margin:auto;padding-inline:40px}
 main.frame{padding-block:56px 120px}
+.facts>div{display:grid;grid-template-columns:1fr 2fr;gap:16px;border-top:1px solid var(--line2);padding-block:24px}
+@media(max-width:860px){.facts>div{grid-template-columns:1fr}}
+.report{margin-top:32px}
 .narrow{max-width:740px;margin:auto}
 .row,.actions,.mast-in{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .row{justify-content:space-between}

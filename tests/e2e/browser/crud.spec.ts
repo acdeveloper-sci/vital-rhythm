@@ -9,11 +9,12 @@ async function form(page:Page,minutes='10'){
   await page.getByLabel('Ninguna',{exact:true}).check()
 }
 for(const width of [320,390,1024,1440]){
-  test('F01-TC14 F01-TC17 F03-TC13 Carlos CRUD '+width,async({page})=>{
+  test('F01-TC14 F01-TC17 F03-TC13 F02-TC26 Carlos CRUD '+width,async({page})=>{
     await page.setViewportSize({width,height:width>800?900:780})
     await start(page)
     const total=page.locator('.stats dd').first()
     await expect(total).toHaveText('425')
+    await expect(page.locator('[data-decision]')).toContainText('Referencia histórica: 20 min')
     await add(page)
     await form(page)
     await page.locator('#distance').fill('1,25')
@@ -29,6 +30,9 @@ for(const width of [320,390,1024,1440]){
     await page.locator('#minutes').fill('30')
     await page.getByText('Guardar cambios').click()
     await expect(total).toHaveText('445')
+    await page.getByRole('link',{name:'Insights',exact:true}).click()
+    await expect(page.locator('[data-decision]')).toContainText('Referencia histórica: 20 min')
+    await page.getByRole('link',{name:'Historial',exact:true}).click()
     await page.getByRole('button',{name:'Eliminar'}).click()
     await page.getByText('Cancelar').click()
     await page.getByRole('button',{name:'Eliminar'}).click()
@@ -37,6 +41,10 @@ for(const width of [320,390,1024,1440]){
     await expect(total).toHaveText('415')
     await page.getByRole('link',{name:'Inicio',exact:true}).click()
     await expect(total).toHaveText('415')
+    await expect(page.locator('[data-decision]')).not.toContainText('Referencia histórica')
+    await page.getByText('Restablecer demostración',{exact:true}).click()
+    await page.getByText('Restablecer',{exact:true}).click()
+    await expect(total).toHaveText('425')
   })
 }
 test('F03-TC11 F01-TC15 F01-TC16 long minutes and mixed day',async({page})=>{
@@ -91,7 +99,7 @@ test('F03-TC14 empty Luis and recovery',async({page})=>{
   await capture(page,'empty')
 })
 
-test('F01-TC17 F01-TC18 F05-TC12 lost add, single retry, stale move fault, corrected move',async({page})=>{
+test('F01-TC17 F01-TC18 F05-TC13 F05-TC15 lost add, single retry, stale move fault, corrected move',async({page})=>{
   await start(page)
   await add(page)
   await form(page)
