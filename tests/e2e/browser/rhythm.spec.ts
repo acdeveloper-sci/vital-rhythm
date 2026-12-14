@@ -1,7 +1,7 @@
 import {test,expect,start,capture,fits} from './fixture'
 for(const width of [320,390,1024,1440]){
   test('F03-TC10 F03-TC11 F03-TC12 ritmo '+width,async({page})=>{
-    await page.setViewportSize({width,height:width>800?900:780})
+    await page.setViewportSize({width,height:({320:720,390:844,1024:768,1440:900})[width]!})
     await start(page)
     for(const route of ['inicio','historial']){
       if(route==='historial') await page.getByRole('link',{name:'Historial'}).click()

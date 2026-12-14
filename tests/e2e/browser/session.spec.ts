@@ -1,4 +1,4 @@
-import { test,expect } from '@playwright/test'
+import { test,expect } from './fixture'
 test('F05-TC10 F05-TC11 F05-TC17 real anchored reload and exit',async({page})=>{
   await page.goto('/#/demo')
   const wait=page.waitForResponse(r=>r.url().endsWith('/demo/dashboard'))

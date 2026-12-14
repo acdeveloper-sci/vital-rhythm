@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { labels, type Dashboard, type Question } from '../api/types'
-import { formatDay, localToday } from '../app/dates'
+import { formatDay } from '../app/dates'
 import ActivityMark from '../components/rhythm/ActivityMark.vue'
 
-const props=defineProps<{dashboard:Dashboard; insights:boolean; disabled:boolean}>()
+const props=defineProps<{dashboard:Dashboard; today:string; insights:boolean; disabled:boolean}>()
 defineEmits<{answer:[question:Question]}>()
 const idea=computed(()=>props.dashboard.recommendation)
 const focus={gentle:'Suave',habitual:'Habitual',recovery:'Recuperación',variety:'Variedad'}
@@ -28,7 +28,7 @@ function context(q:Question){
     <div>
       <h2>{{ idea.kind==='activity'?'Una idea para mañana':'Para mañana' }}</h2>
       <div>{{ formatDay(idea.target_date) }}</div>
-      <div v-if="dashboard.reference_date!==localToday(dashboard.timezone)">Ejemplo con fecha fija · {{ formatDay(dashboard.reference_date) }}</div>
+      <div v-if="dashboard.reference_date!==today">Ejemplo con fecha fija · {{ formatDay(dashboard.reference_date) }}</div>
     </div>
     <div>
       <h3 class="actions">
@@ -66,6 +66,7 @@ function context(q:Question){
 .idea{background:var(--primary);color:white;border-radius:6px;padding:clamp(20px,3.8vw,40px);display:grid;gap:20px}
 .idea .link{color:white}
 .idea .btn{background:var(--surface);margin-inline-end:12px}
+.idea .btn:disabled{background:var(--tint);color:var(--text2)}
 .idea :focus-visible{outline-color:white}
 .idea h2{margin-bottom:6px;font-size:1.25rem}
 .idea h3{font-size:clamp(1.625rem,3vw,2.375rem);margin-bottom:12px}

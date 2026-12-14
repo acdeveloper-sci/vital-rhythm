@@ -5,6 +5,7 @@ const prefix='ritmo:v1:'
 const warning='Los cambios se perderán al recargar.'
 export class DemoStorage {
   notice=''
+  private memoryOnly=false
   private key=''
   private release?:()=>void
 
@@ -35,7 +36,7 @@ export class DemoStorage {
     this.notice=''
     this.exit()
     try{
-      if(!this.notice && !await this.acquire(prefix+crypto.randomUUID())) this.notice=warning
+      if(this.memoryOnly || !this.notice && !await this.acquire(prefix+crypto.randomUUID())) this.notice=warning
     } catch { this.notice=warning }
   }
   async candidate():Promise<DemoRequest|undefined>{
@@ -47,12 +48,13 @@ export class DemoStorage {
       if(keys.length===1 && nav?.type==='reload' && !window.opener &&
         /^ritmo:v1:[a-f0-9-]{36}$/.test(key)){
         const value=JSON.parse(sessionStorage.getItem(key)??'null')
-        if(validRequest(value) && value.reference_date && await this.acquire(key)) return value
+        if(!validRequest(value) || !value.reference_date) throw new Error('Invalid session')
+        if(await this.acquire(key)) return value
       }
       this.notice=key.endsWith(':pending')?'No pudimos confirmar el cambio. Mantén las precauciones.':
         'No pudimos recuperar esta demostración de forma segura. Puedes iniciar una nueva.'
       this.exit()
-    } catch { this.exit();this.notice=warning }
+    } catch { this.memoryOnly=true;this.exit();this.notice=warning }
   }
   save(log:DemoRequest,quarantine=false) {
     if(!this.release) return true

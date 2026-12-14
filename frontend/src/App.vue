@@ -2,10 +2,10 @@
 import SuggestionPanel from './views/SuggestionPanel.vue'
 import SafetyDialog from './components/SafetyDialog.vue'
 import DemoProfile from './views/DemoProfile.vue'
-import type { CheckIn, Question } from './api/types'
+import { localToday } from './app/dates'
 import ActivityForm from './views/ActivityForm.vue'
-import { locator, type ActivityRecord, type Entry, type Operation } from './api/types'
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
+import { locator, type ActivityRecord, type Entry, type Operation, type CheckIn, type Question } from './api/types'
+import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import BrandLockup from './components/BrandLockup.vue'
 import AppNavigation from './components/AppNavigation.vue'
 import ConfirmDialog from './components/ConfirmDialog.vue'
@@ -44,7 +44,7 @@ const zone=ref(Intl.DateTimeFormat().resolvedOptions().timeZone || '')
 const {route,editing,dirty,navigate}=useNavigation(target=>{
   if(!target || target==='demo'){
     if(data.value) return 'inicio'
-    if(!target && busy.value && session.candidate.value) session.exit()
+    if(!target && session.candidate.value) session.exit()
     return target
   }
   if(!data.value) return 'demo'
@@ -53,6 +53,8 @@ const {route,editing,dirty,navigate}=useNavigation(target=>{
   if(target==='registrar' && !initialDate.value) initialDate.value=data.value.dashboard.reference_date
   return target
 })
+const now=ref(new Date())
+const civilDay=computed(()=>dashboard.value?localToday(dashboard.value.timezone,now.value):'')
 const active=computed(()=>!!data.value && route.value!=='' && route.value!=='demo')
 
 watch([route,zone,resume],([view,tz,restoring],_,cleanup)=>{
@@ -63,7 +65,10 @@ watch([route,zone,resume],([view,tz,restoring],_,cleanup)=>{
   demoDashboard({scenario:'DEMO-01',version:1,timezone:tz,operations:[]},ctrl.signal)
     .then(r=>{if(!ctrl.signal.aborted) preview.value=r}).catch(()=>{})
 },{immediate:true})
+let timer:number
+onUnmounted(()=>clearInterval(timer))
 onMounted(()=>{
+  timer=window.setInterval(()=>now.value=new Date(),30000)
   session.init()
   window.addEventListener('pagehide',()=>session.dispose())
   window.addEventListener('pageshow',event=>{if(event.persisted) leave()})
@@ -78,10 +83,14 @@ watch(route,(_,old)=>{
   }
   if(old==='inicio'||old==='historial') returnTo.value=old
   if(!editing.value && !saved.value) message.value=''
-  if(old==='inicio' || old==='historial'){ saved.value=false; message.value='' }
+  if(old==='inicio' || old==='historial'){saved.value=false;message.value=''}
 })
 const error=ref<HTMLElement>()
-watch(problem,p=>{if(p) nextTick(()=>error.value?.focus())})
+watch(problem,p=>{
+  if(p) nextTick(()=>{
+    if(!document.querySelector('form [aria-invalid="true"]:enabled'))error.value?.focus()
+  })
+})
 function openForm(date:string,row?:ActivityRecord){
   saved.value=false
   message.value=''
@@ -100,7 +109,13 @@ async function refresh(){
 }
 function cancel(){
   dirty.value=false
+  const locatorId=item.value?.activity_id
   navigate(returnTo.value,true)
+  nextTick(()=>{
+    const target=locatorId?document.querySelector<HTMLElement>('[data-record="'+locatorId+'"] button'):
+      document.querySelector<HTMLElement>('nav a[href="#/registrar"]')
+    target?.focus()
+  })
 }
 async function write(op:Operation){
   const current=dashboard.value?.timeline.days.flatMap(day=>day.entries)
@@ -112,6 +127,10 @@ async function write(op:Operation){
   }
   message.value=''
   if(await session.submit(op)) committed(op)
+}
+function changed(){
+  dirty.value=true
+  if(problem.value && problem.value.code!=='conflict') session.discard()
 }
 function save(entry:Entry){
   write(item.value?{op:'edit',...locator(item.value),entry}:{op:'add',entry})
@@ -159,7 +178,13 @@ async function retry(){
   if(await session.retry()){
     message.value='Cambio confirmado.'
     if(intent?.kind==='submit') committed(intent.request.operations.at(-1)!)
-    else navigate('inicio',true)
+    else if(intent?.kind==='reset'){
+      dirty.value=false
+      selected.value=''
+      saved.value=false
+      message.value='Demostración restablecida.'
+      navigate('inicio',true)
+    }else if(intent?.kind==='start') navigate('inicio',true)
   }
 }
 </script>
@@ -178,13 +203,13 @@ async function retry(){
       <strong v-if="warning">{{warning}}</strong>
       <p v-if="barrier">{{busy?'Confirmación pendiente. Mantén las precauciones.':'No pudimos confirmar el cambio. Mantén las precauciones.'}} {{urgent}}</p>
       <p v-if="alarm||!barrier">{{dashboard.alarm_notice}}</p>
-      <button v-if="alarm && !barrier" class="btn" :disabled="busy||atLimit" @click="action='alarm_closure'">Cerrar señal de alarma</button>
+      <button v-if="alarm && !barrier" class="btn" :disabled="busy||atLimit||problem?.code==='conflict'" @click="action='alarm_closure'">Cerrar señal de alarma</button>
     </div>
     <div v-if="notice" role="status" class="notice">{{ notice }}</div>
     <div v-if="problem" class="error" role="alert" tabindex="-1" ref="error">
       {{ problem.message }}
       <button v-if="problem.code==='conflict' && data" class="link" @click="refresh">Actualizar registros</button>
-      <button v-else-if="!atLimit && session.candidate.value" class="link" :disabled="busy" @click="retry">Reintentar</button>
+      <button v-else-if="!atLimit && problem.code!=='conflict' && session.candidate.value" class="link" :disabled="busy" @click="retry">Reintentar</button>
     </div>
     <p v-if="busy" role="status">{{data?'Guardando cambios…':'Cargando demostración…'}}</p>
     <div v-else-if="message" data-message tabindex="-1" class="notice" role="status">{{ message }}
@@ -219,23 +244,23 @@ async function retry(){
       <template v-if="route==='insights'">
         <h1 tabindex="-1">Insights</h1>
         <p class="lead">Cómo influyen tus registros en la recomendación</p>
-        <SuggestionPanel v-if="!barrier" :dashboard="dashboard" insights :disabled="busy||atLimit"/>
+        <SuggestionPanel v-if="!barrier" :dashboard="dashboard" :today="civilDay" insights :disabled="busy||atLimit"/>
       </template>
       <ActivityOverview v-if="route==='inicio'||route==='historial'" :result="data" :history="route==='historial'"
         :disabled="busy||atLimit||barrier||problem?.code==='conflict'" :selected="selected" @select="selected=$event"
         @add="openForm" @edit="openForm($event.entry.activity_date,$event)"
         @correct="correct" @remove="write({op:'delete',...locator($event)})">
-        <SuggestionPanel v-if="!barrier" :dashboard="dashboard" :insights="false" :disabled="busy||atLimit" @answer="action=$event"/>
+        <SuggestionPanel v-if="!barrier" :dashboard="dashboard" :today="civilDay" :insights="false" :disabled="busy||atLimit||problem?.code==='conflict'" @answer="action=$event"/>
         <p v-else class="error">Recomendación en pausa. Mantén las precauciones. {{urgent}}</p>
       </ActivityOverview>
-      <ActivityForm v-if="editing" :day="dashboard.reference_date" :date="initialDate" :zone="dashboard.timezone"
-        :row="item" :disabled="busy||atLimit||barrier||problem?.code==='conflict'" :problem="problem"
-        @save="save" @dirty="dirty=true" @cancel="cancel"/>
-      <button class="link report" :disabled="busy||barrier||atLimit" @click="action='alarm'">Comunicar señal de alarma</button>
+      <ActivityForm v-if="editing" :today="civilDay" :day="dashboard.reference_date" :date="initialDate"
+        :row="item" :operation-index="count" :disabled="busy||atLimit||barrier||problem?.code==='conflict'" :problem="problem"
+        @save="save" @dirty="changed" @cancel="cancel"/>
+      <button class="link report" :disabled="busy||barrier||problem?.code==='conflict'" @click="action='alarm'">Comunicar señal de alarma</button>
       <SafetyDialog v-if="action" :action="action" :dashboard="dashboard" :warning="warning || (action==='alarm'?urgent:'')"
         @cancel="action=undefined" @submit="answer"/>
       <footer class="rule row">
-        <span class="muted">{{ count }} de 32 cambios</span>
+        <span class="muted">{{ count }} de 32 cambios</span><strong v-if="count===31">Queda un cambio disponible.</strong>
         <div class="actions">
           <button class="link" @click="confirmMode='reset'">Restablecer demostración</button>
           <button class="link" @click="confirmMode='exit'">Salir de la demostración</button>

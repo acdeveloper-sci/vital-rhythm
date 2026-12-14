@@ -73,6 +73,7 @@ export function decode(q:DemoRequest,raw:unknown):DemoResult {
     if(item.date!==offset(day,i-13)) throw invalid()
     for(const row of item.entries){
       if(!matches(schemas.DemoId,row.activity_id)||seen.has(row.activity_id)||
+        !(row.activity_id.startsWith(q.scenario+'-')||row.activity_id.startsWith('new-'))||
         row.entry.activity_date!==item.date || row.confirmation && row.confirmation.confirmed_on!==day)
         throw invalid()
       seen.set(row.activity_id,row.revision)
@@ -87,9 +88,12 @@ export function decode(q:DemoRequest,raw:unknown):DemoResult {
   if(d.alarm_state!=='inactive' && !d.alarm_notice) throw invalid()
   if(active!==(choice.reason==='alarm') || active && !choice.precautions.some(p=>['urgent_attention','attention'].includes(p.code)))
     throw invalid()
-  const last=q.operations.at(-1)
+  const last=[...q.operations].reverse().find(op=>op.op==='answer' &&
+    (op.answer.kind==='alarm'||op.answer.kind==='alarm_closure'))
   if(last?.op==='answer' && (last.answer.kind==='alarm_closure' && d.alarm_state!=='closed_today' ||
     last.answer.kind==='alarm'&&!active)) throw invalid()
+  if((choice.kind!=='activity'||choice.minutes===undefined) &&
+    /referencia histórica|\d+\s*min/i.test(choice.explanation)) throw invalid()
   if(choice.kind==='activity'){
     if(choice.restrictions.some(k=>!['recent_intense','resolved_today','post_closure_today'].includes(k)) ||
       choice.questions.length || (choice.restrictions.length && choice.focus!=='gentle') ||

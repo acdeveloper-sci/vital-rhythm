@@ -10,7 +10,7 @@ async function form(page:Page,minutes='10'){
 }
 for(const width of [320,390,1024,1440]){
   test('F01-TC14 F01-TC17 F03-TC13 F02-TC26 Carlos CRUD '+width,async({page})=>{
-    await page.setViewportSize({width,height:width>800?900:780})
+    await page.setViewportSize({width,height:({320:720,390:844,1024:768,1440:900})[width]!})
     await start(page)
     const total=page.locator('.stats dd').first()
     await expect(total).toHaveText('425')

@@ -2,11 +2,11 @@
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { Check, Minus, Plus } from 'lucide-vue-next'
 import { discomforts, efforts, labels, type ActivityRecord, type Entry } from '../api/types'
-import { formatDay, localToday, offset, validDate } from '../app/dates'
+import { formatDay, offset, validDate } from '../app/dates'
 import ActivityMark from '../components/rhythm/ActivityMark.vue'
 import type { Problem } from '../api/demo'
 
-const props=defineProps<{day:string; zone:string; date:string; row?:ActivityRecord; disabled:boolean; problem?:Problem}>()
+const props=defineProps<{day:string; today:string; date:string; row?:ActivityRecord; operationIndex:number; disabled:boolean; problem?:Problem}>()
 const emit=defineEmits<{save:[entry:Entry];cancel:[];dirty:[]}>()
 const original=props.row?.entry
 const physical=original?.activity_type==='rest'?undefined:original
@@ -16,7 +16,7 @@ const draft=reactive({
   effort:physical?.effort, discomfort:physical?.discomfort
 })
 const start=offset(props.day,-13)
-const today=computed(()=>props.day===localToday(props.zone))
+const today=computed(()=>props.day===props.today)
 const travel=computed(()=>draft.type==='walk'||draft.type==='light_jog')
 const errors=ref<Record<string,string>>({})
 const form=ref<HTMLFormElement>()
@@ -33,11 +33,15 @@ function focusInvalid(){
 }
 watch(()=>props.problem,p=>{
   for(const issue of p?.fields??[]){
-    const key=issue.path.split('/').pop()
+    const parts=issue.path.split('/')
+    if(parts.includes('operations') && parts[parts.indexOf('operations')+1]!==String(props.operationIndex)) continue
+    const key=parts.at(-1)
+    // Union validation also returns issues for alternative entry shapes.
+    if(issue.code==='not_applicable' || (key==='activity_type' && draft.type && issue.code==='invalid')) continue
     if(key && ['activity_date','activity_type','duration_minutes','distance_km','effort','discomfort'].includes(key))
       errors.value[key]='Revisa este valor.'
   }
-  focusInvalid()
+  if(p) focusInvalid()
 })
 function save(){
   const {date,type,minutes,effort,discomfort}=draft

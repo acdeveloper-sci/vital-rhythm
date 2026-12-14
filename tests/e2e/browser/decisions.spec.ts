@@ -41,6 +41,8 @@ for(const width of [320,390,1024,1440]){
       await link('Perfil')
       const values=page.locator('.facts dd')
       await expect(values).toContainText([name,String(profile.age),profile.timezone])
+      const names:Record<string,string>={walk:'Caminata',light_jog:'Trote suave',tai_chi:'Tai-chi',calisthenics:'Calistenia'}
+      await expect(values.nth(2)).toHaveText(profile.preferred_activities.map((t:string)=>names[t]).join(', '))
       if(name==='Carlos')await capture(page,'profile')
       await page.getByText('Restablecer demostración',{exact:true}).click()
       await page.getByText('Restablecer',{exact:true}).click()

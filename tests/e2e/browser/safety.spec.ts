@@ -56,6 +56,7 @@ test('F02-TC27 F02-TC28 F02-TC32 mild independent locators, replacement and inva
   expect(q).toHaveLength(2)
   const respond=page.getByRole('button',{name:'Responder'}).first()
   await respond.click()
+  await capture(page,'mild')
   await page.keyboard.press('Escape')
   await respond.click()
   await page.getByLabel('Todavía las siento').check()
@@ -155,6 +156,7 @@ for(const width of [390,1440]){
     await button(page,'Cerrar señal de alarma').click()
     const confirm=button(page,'Confirmar cierre')
     await expect(confirm).toBeDisabled()
+    await expect(page.getByRole('dialog')).toContainText('no constituye una autorización médica')
     for(const box of await page.getByRole('checkbox').all()){
       await box.focus()
       await page.keyboard.press('Space')
@@ -202,3 +204,37 @@ test('F02-TC33 report and closure lost after real upstream, retry only',async({p
     await nav(page,'Inicio')
   }
 })
+
+for(const width of [390,1440]){
+  test('F02-TC33 F05-TC13 offline before report and closure '+width,async({page,context})=>{
+    await page.setViewportSize({width,height:width===390?844:900})
+    await start(page)
+    await mild(page)
+    await button(page,'Responder').click()
+    await capture(page,'confirmation')
+    await page.getByLabel('Ya no las siento').check()
+    const {dashboard}=await commit(page,'Enviar respuesta')
+    expect(dashboard.recommendation.minutes).toBeUndefined()
+    await expect(decision(page)).not.toContainText('Referencia histórica')
+    await reset(page)
+    for(const closing of [false,true]){
+      await context.setOffline(true)
+      if(closing){
+        await button(page,'Cerrar señal de alarma').click()
+        for(const box of await page.getByRole('checkbox').all()) await box.check()
+        await button(page,'Confirmar cierre').click()
+      }else{
+        await button(page,'Comunicar señal de alarma').click()
+        await page.getByLabel('Grave',{exact:true}).check()
+        await button(page,'Comunicar').click()
+      }
+      await expect(button(page,'Reintentar')).toBeVisible()
+      await expect(page.locator('[data-alarm]')).toContainText('urgente')
+      await expect(decision(page)).toHaveCount(0)
+      await expect(page.locator('main')).not.toContainText('Cierre registrado.')
+      await context.setOffline(false)
+      const {dashboard:d}=await commit(page,'Reintentar')
+      expect(d.alarm_state).toBe(closing?'closed_today':'active')
+    }
+  })
+}

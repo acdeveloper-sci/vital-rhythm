@@ -99,28 +99,28 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F05-T05 — Connect the fictional selector and persistent demo labels to selection intents
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T05, F05-T04
 - Scope — UI-A. ScenarioSelector, DemoTag and route handoff. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC10"` with the mapped scenarios and visual checks.
 
 ## F05-T06 — Derive wire types and validate demo requests, responses and civil dates
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T04, F05-T04
 - Scope — UI-B. api/, date helpers, contract scripts, typed component props, local proxy and isolated tests. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC11|F05-TC12|F05-TC13"` with the mapped scenarios and visual checks.
 
 ## F05-T07 — Serialize replay intents and guard against late responses and duplicate submissions
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F05-T06
 - Scope — UI-B. useDemoSession, pending candidate, cancellation, retry, safe error and limit paths. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC14|F05-TC15|F05-TC16"` with the mapped scenarios and visual checks.
 
 ## F05-T08 — Wire instance isolation, explicit resume, reset and exit
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F05-T05, F05-T07
 - Scope — UI-B. app session ownership, storage and lock adapters, welcome preview and scenario selection integration. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F05-TC17|F05-TC18|F05-TC19"` with the mapped scenarios and visual checks.
@@ -129,16 +129,16 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 | Requirement | Criterion | Task | Test | Evidence |
 |---|---|---|---|---|
-| F05-R06 | F05-R06-AC01 | F05-T05 | F05-TC10 | Not run |
-| F05-R07 | F05-R07-AC01 | F05-T06 | F05-TC11 | Not run |
-| F05-R07 | F05-R07-AC02 | F05-T06 | F05-TC12 | Not run |
-| F05-R07 | F05-R07-AC03 | F05-T06 | F05-TC13 | Not run |
-| F05-R08 | F05-R08-AC01 | F05-T07 | F05-TC14 | Not run |
-| F05-R08 | F05-R08-AC02 | F05-T07 | F05-TC15 | Not run |
-| F05-R08 | F05-R08-AC03 | F05-T07 | F05-TC16 | Not run |
-| F05-R09 | F05-R09-AC01 | F05-T08 | F05-TC17 | Not run |
-| F05-R09 | F05-R09-AC02 | F05-T08 | F05-TC18 | Not run |
-| F05-R09 | F05-R09-AC03 | F05-T08 | F05-TC19 | Not run |
+| F05-R06 | F05-R06-AC01 | F05-T05 | F05-TC10 | UI-E evidence below |
+| F05-R07 | F05-R07-AC01 | F05-T06 | F05-TC11 | UI-E evidence below |
+| F05-R07 | F05-R07-AC02 | F05-T06 | F05-TC12 | UI-E evidence below |
+| F05-R07 | F05-R07-AC03 | F05-T06 | F05-TC13 | UI-E evidence below |
+| F05-R08 | F05-R08-AC01 | F05-T07 | F05-TC14 | UI-E evidence below |
+| F05-R08 | F05-R08-AC02 | F05-T07 | F05-TC15 | UI-E evidence below |
+| F05-R08 | F05-R08-AC03 | F05-T07 | F05-TC16 | UI-E evidence below |
+| F05-R09 | F05-R09-AC01 | F05-T08 | F05-TC17 | UI-E evidence below |
+| F05-R09 | F05-R09-AC02 | F05-T08 | F05-TC18 | UI-E evidence below |
+| F05-R09 | F05-R09-AC03 | F05-T08 | F05-TC19 | UI-E evidence below |
 
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
@@ -151,3 +151,7 @@ Based on f5430af. npm rejected TypeScript 6 with openapi-typescript 7.13.0. Inst
 ### UI-B · 2026-12-14 COT · IMPLEMENTED
 
 Based on bd926e1. npm --prefix frontend run api:types, api:check, typecheck and build passed. npm --prefix tests/e2e run test:contract initially needed a Node JSON import attribute, then failed one personal example version in the demo fixture. Fixed fixture to use zero for the empty log. Rerun 3 passed. npm --prefix tests/e2e run test:browser -- --grep F05-TC10 passed with live loopback API, anchored reload and exit. F05-T07–08 overlapped the F03-T05 assignment. Continue integration in UI-C.
+
+### UI-ABCDE · 2026-12-14 COT · VERIFIED
+
+UI-E evidence for this ledger is in the [case review, exact commands, reruns, visual log and limitations](../ui-evidence.md). On develop based on db95cce, Windows and Chromium 160, locked installs, type regeneration, typecheck and build passed. Contract 5/5, integrated browser 50/50 and unchanged locked backend 97/97, all exit 0 with no skips. Reviewed 148 integrated images under .scratch/ui-lead/db95cce-ui-e/. No critical UI blocker remains. Native duplication, actual zoom, readers, devices and guaranteed cache restoration remain unverified. Next action is PO review. Acceptance pending.

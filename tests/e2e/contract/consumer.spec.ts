@@ -1,6 +1,6 @@
 import { test,expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { decode, failure, validRequest } from '../../../frontend/src/api/demo'
+import { decode, failure, validRequest, demoDashboard } from '../../../frontend/src/api/demo'
 import { offset, validDate } from '../../../frontend/src/app/dates'
 const schemas=JSON.parse(readFileSync('../../docs/openapi.json','utf8')).components.schemas
 const q=schemas.DemoRequest.example
@@ -46,4 +46,16 @@ test('F02-TC26 F02-TC27 F02-TC28 F05-TC12 paired duration and invalid locators',
   expect(check({original_date:'2026-12-01'})).toBe(true)
   expect(check({original_date:'2026-12-01',activity_id:'personal'})).toBe(false)
   expect(check({original_date:'2026-12-01',activity_id:'DEMO-02-01'})).toBe(false)
+})
+
+test('F05-TC13 transport deadline releases an unresponsive request',async()=>{
+  let calls=0
+  const stalled:typeof fetch=async(_,init)=>{
+    calls++
+    return new Promise((_,reject)=>init!.signal!.addEventListener('abort',()=>reject(new Error('Deadline'))))
+  }
+  const before=Date.now()
+  await expect(demoDashboard(q,new AbortController().signal,stalled)).rejects.toThrow('Deadline')
+  expect(Date.now()-before).toBeGreaterThanOrEqual(14900)
+  expect(calls).toBe(1)
 })

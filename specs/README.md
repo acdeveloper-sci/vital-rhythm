@@ -4,12 +4,12 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
-| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Frontend approved · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, UI pending |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Frontend approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Frontend approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Frontend approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
+| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Frontend approved · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, demo UI VERIFIED locally |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Frontend approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI VERIFIED locally |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Frontend approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI VERIFIED locally |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Frontend approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI VERIFIED locally |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Frontend approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Frontend approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, demo UI VERIFIED locally |
 
 Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
@@ -198,7 +198,7 @@ Default to sequential work. F05-T06 may start once F00-T04 is stable. Under U5, 
 
 ### Verification and next action
 
-Document checks ran from the repository root through `backend/.venv/Scripts/python.exe -X utf8 -B -` using in-memory assertions. The OpenAPI 0.2.0 reference at `16ecb2a` has seven paths, ten operations, 48 schemas and 13 validated examples. Checks passed for local links, Markdown tables, sensitive patterns, sequential IDs, bidirectional traces and acyclic task dependencies. A second pass matched every UX source to the index, checked RNF01–13, retained all existing trace rows and verified the contract blob and specification-only file set. The baseline adds 15 requirements, 37 criteria, 15 tasks and 37 cases, bringing totals to 47 requirements, 99 criteria, 37 tasks and 99 cases. All 22 earlier tasks are accepted within their original scopes. All 15 frontend tasks are PENDING.
+Document checks ran from the repository root through `backend/.venv/Scripts/python.exe -X utf8 -B -` using in-memory assertions. The OpenAPI 0.2.0 reference at `16ecb2a` has seven paths, ten operations, 48 schemas and 13 validated examples. Checks passed for local links, Markdown tables, sensitive patterns, sequential IDs, bidirectional traces and acyclic task dependencies. A second pass matched every UX source to the index, checked RNF01–13, retained all existing trace rows and verified the contract blob and specification-only file set. The baseline adds 15 requirements, 37 criteria, 15 tasks and 37 cases, bringing totals to 47 requirements, 99 criteria, 37 tasks and 99 cases. All 22 earlier tasks are accepted within their original scopes. All 15 frontend tasks were PENDING at that baseline.
 
 ### Implementation gate · 2026-12-14 COT
 
@@ -207,3 +207,9 @@ U1–U5 supersede draft status. Before code, in-memory checks passed for the 99 
 ### Usage-limit recovery · 2026-12-14 05:53 COT
 
 Resumed on develop at a4b87ca above bd926e1 and f5430af, origin/develop at a018de3. Index empty of staged changes. Only F01 and F03 ledgers changed to IN_PROGRESS and three untracked rhythm components were present. Verified F00-T04–05 and F05-T05–08 IMPLEMENTED, most recent checks 3 isolated contract tests and 1 real selection/reload/exit test passing. UI-C had four open tasks and no parent wiring yet. UI-D and UI-E still pending. Preserved the existing installation and files. First unfinished action is to integrate F03-T05 with both parent views, then verify selection and detail against the real endpoint. No repeat delegation.
+
+## IMP-03.2–03.6 · 2026-12-14 COT · VERIFIED locally
+
+U1–U5 and the approved baseline f5430af led to UI-A bd926e1, UI-B a4b87ca, the recovered UI-C 0c9b836 and UI-D db95cce. UI-E completes all 15 tasks against the accepted public contract. Usage-limit recovery preserved the returned component work without further delegation. [Verification record](ui-evidence.md) links the recovery, commands, screen review, failures, fixes and residual limitations to the [browser protocol](browser-verification.md). Locked regeneration, typecheck and production build passed. Contract 5/5, integrated Chromium 50/50, backend 97/97. All 37 UI criteria have evidence in the task ledgers. No acceptance decision yet.
+
+Next action is PO visual and functional review on develop. No push, main integration, release, deployment or personal implementation is authorized here. IMP-04 retains personal authentication, profile and complete history. Native zoom, native duplicate tabs, assistive readers, devices and guaranteed browser cache restoration remain open.

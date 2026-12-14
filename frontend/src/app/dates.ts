@@ -19,7 +19,7 @@ export function formatDay(day:string, style:'full'|'short'|'weekday'='full') {
     : style==='short' ? {day:'numeric',month:'short'} : {weekday:'short'}
   return calendar(day).toLocaleDateString('es-CO',{...options,timeZone:'UTC'})
 }
-export function localToday(zone:string) {
-  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts()
+export function localToday(zone:string,now:Date) {
+  const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now)
   return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-')
 }

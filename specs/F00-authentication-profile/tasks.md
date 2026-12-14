@@ -66,28 +66,28 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F00-T04 — Establish the SFC build, locked tools, tokens, fonts, BrandLockup, ActivityGlyph and shared controls
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T03
 - Scope — UI-A. frontend package, Vite, TypeScript, styles, assets and tests/e2e harness. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC08|F00-TC09|F00-TC10"` with the mapped scenarios and visual checks.
 
 ## F00-T05 — Build welcome and accessible navigation with a guarded route map
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T04
 - Scope — UI-A. AppShell, Welcome, AppNavigation, status and focus management. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC11|F00-TC12"` with the mapped scenarios and visual checks.
 
 ## F00-T06 — Present the fictional profile and bind reset and exit
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F05-T08, F03-T06
 - Scope — UI-D. DemoProfile and session actions, without authentication UI. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC13"` with the mapped scenarios and visual checks.
 
 ## F00-T07 — Run the complete local integration and accessibility gate
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F00-T06, F02-T10
 - Scope — UI-E. all affected views, tests/e2e, visual inspection, regression results and shared ledgers. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser` plus review of all required images and logs.
@@ -96,14 +96,14 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 | Requirement | Criterion | Task | Test | Evidence |
 |---|---|---|---|---|
-| F00-R05 | F00-R05-AC01 | F00-T04 | F00-TC08 | Not run |
-| F00-R05 | F00-R05-AC02 | F00-T04 | F00-TC09 | Not run |
-| F00-R05 | F00-R05-AC03 | F00-T04 | F00-TC10 | Not run |
-| F00-R06 | F00-R06-AC01 | F00-T05 | F00-TC11 | Not run |
-| F00-R06 | F00-R06-AC02 | F00-T05 | F00-TC12 | Not run |
-| F00-R07 | F00-R07-AC01 | F00-T06 | F00-TC13 | Not run |
-| F00-R08 | F00-R08-AC01 | F00-T07 | F00-TC14 | Not run |
-| F00-R08 | F00-R08-AC02 | F00-T07 | F00-TC15 | Not run |
+| F00-R05 | F00-R05-AC01 | F00-T04 | F00-TC08 | UI-E evidence below |
+| F00-R05 | F00-R05-AC02 | F00-T04 | F00-TC09 | UI-E evidence below |
+| F00-R05 | F00-R05-AC03 | F00-T04 | F00-TC10 | UI-E evidence below |
+| F00-R06 | F00-R06-AC01 | F00-T05 | F00-TC11 | UI-E evidence below |
+| F00-R06 | F00-R06-AC02 | F00-T05 | F00-TC12 | UI-E evidence below |
+| F00-R07 | F00-R07-AC01 | F00-T06 | F00-TC13 | UI-E evidence below |
+| F00-R08 | F00-R08-AC01 | F00-T07 | F00-TC14 | UI-E evidence below |
+| F00-R08 | F00-R08-AC02 | F00-T07 | F00-TC15 | UI-E evidence below |
 
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
@@ -116,3 +116,7 @@ Based on f5430af. npm rejected TypeScript 6 with openapi-typescript 7.13.0. Inst
 ### UI-D · 2026-12-14 COT · IMPLEMENTED
 
 Base 0c9b836. npm --prefix frontend run typecheck and run build passed. npm --prefix tests/e2e run test:browser -- --grep F02-TC initially 5/6, ambiguous gap label also matched the dialog. Scoped to radio. Unfiltered rerun 20/20 in 21.1 s, then --grep F02-TC25 4/4 across the four required widths for all profiles, stats, Insights and reset/exit. npm --prefix tests/e2e run test:contract 4/4 including isolated 27.5/28 and rejected pairs. No skips. Real local alarm priority, separate declarations, independent holds, mild revisions, gap and loss after upstream success passed. Reviewed initial active and closed notices, urgency ahead of controls, persistent demo identity. Finish capacity, fault, accessibility and visual matrix at UI-E.
+
+### UI-ABCDE · 2026-12-14 COT · VERIFIED
+
+UI-E evidence for this ledger is in the [case review, exact commands, reruns, visual log and limitations](../ui-evidence.md). On develop based on db95cce, Windows and Chromium 160, locked installs, type regeneration, typecheck and build passed. Contract 5/5, integrated browser 50/50 and unchanged locked backend 97/97, all exit 0 with no skips. Reviewed 148 integrated images under .scratch/ui-lead/db95cce-ui-e/. No critical UI blocker remains. Native duplication, actual zoom, readers, devices and guaranteed cache restoration remain unverified. Next action is PO review. Acceptance pending.

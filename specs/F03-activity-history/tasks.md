@@ -99,14 +99,14 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F03-T05 — Build the controlled two-week staff and selectable day marks
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F00-T04, F05-T06, F03-T04
 - Scope — UI-C. components/rhythm/ only for the optional UI implementer. Lead owns integrated tests and evidence. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F03-TC10|F03-TC11"` with the mapped scenarios and visual checks.
 
 ## F03-T06 — Compose home, history, indicator rows and day details from one snapshot
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F03-T05, F05-T08
 - Scope — UI-C. Inicio and Historial views, DayDetail, HistoryDay, RecordRow and guidance slot. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F03-TC12|F03-TC13|F03-TC14"` with the mapped scenarios and visual checks.
@@ -115,11 +115,11 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 | Requirement | Criterion | Task | Test | Evidence |
 |---|---|---|---|---|
-| F03-R06 | F03-R06-AC01 | F03-T05 | F03-TC10 | Not run |
-| F03-R06 | F03-R06-AC02 | F03-T05 | F03-TC11 | Not run |
-| F03-R07 | F03-R07-AC01 | F03-T06 | F03-TC12 | Not run |
-| F03-R07 | F03-R07-AC02 | F03-T06 | F03-TC13 | Not run |
-| F03-R07 | F03-R07-AC03 | F03-T06 | F03-TC14 | Not run |
+| F03-R06 | F03-R06-AC01 | F03-T05 | F03-TC10 | UI-E evidence below |
+| F03-R06 | F03-R06-AC02 | F03-T05 | F03-TC11 | UI-E evidence below |
+| F03-R07 | F03-R07-AC01 | F03-T06 | F03-TC12 | UI-E evidence below |
+| F03-R07 | F03-R07-AC02 | F03-T06 | F03-TC13 | UI-E evidence below |
+| F03-R07 | F03-R07-AC03 | F03-T06 | F03-TC14 | UI-E evidence below |
 
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
@@ -138,3 +138,7 @@ Reported Windows 10.0.26300 / Node 24.18.0 / Chromium 160.0.8195.19. Isolated `n
 ### UI-C · 2026-12-14 COT · IMPLEMENTED
 
 Base a4b87ca. Lead review, integration and tests after the recovery checkpoint spanned 05:53:50–06:00:11 COT including CRUD and waits, not a dedicated time measurement. Retained all three controlled components unchanged. Verified shared typed inputs, formatting and glyphs, no independent IO or analytics. Inicio and Historial now share selection, announcements, exact details including 999999 behind Ver and confirmed updates. npm --prefix frontend run typecheck and run build passed. npm --prefix tests/e2e run test:browser passed 14/14 with no skips in 10.7 s on local Chromium and real API, including 320/390/1024/1440 keyboard selection, Carlos 425→435→445→415, empty Luis, mixed day, moved record, cancelled deletion, lost upstream success and injected obsolete revision with real 409 then refresh. Added Escape handling and alert focus. Only NO_COLOR warning on rerun. Full matrix and visual gate in UI-E.
+
+### UI-ABCDE · 2026-12-14 COT · VERIFIED
+
+UI-E evidence for this ledger is in the [case review, exact commands, reruns, visual log and limitations](../ui-evidence.md). On develop based on db95cce, Windows and Chromium 160, locked installs, type regeneration, typecheck and build passed. Contract 5/5, integrated browser 50/50 and unchanged locked backend 97/97, all exit 0 with no skips. Reviewed 148 integrated images under .scratch/ui-lead/db95cce-ui-e/. No critical UI blocker remains. Native duplication, actual zoom, readers, devices and guaranteed cache restoration remain unverified. Next action is PO review. Acceptance pending.

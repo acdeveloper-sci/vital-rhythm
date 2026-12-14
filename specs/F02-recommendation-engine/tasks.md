@@ -179,21 +179,21 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 ## F02-T08 — Render the exact decision in Inicio and Insights
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F01-T06, F02-T07
 - Scope — UI-D. SuggestionPanel, InsightsView, supported reason labels and safety guard shared by both views. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC25|F02-TC26"` with the mapped scenarios and visual checks.
 
 ## F02-T09 — Bind discomfort replies, explicit replacement and gap clarification
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F02-T08
 - Scope — UI-D. question components, row correction control and answer intents. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC27|F02-TC28|F02-TC29"` with the mapped scenarios and visual checks.
 
 ## F02-T10 — Integrate alarm reporting, closure, urgent notices and uncertain outcomes
 
-- State — IMPLEMENTED
+- State — VERIFIED
 - Depends on — F02-T09
 - Scope — UI-D. SafetyDialog, shared alert, guarded session recovery and cross-view regression. Complete when the mapped criteria below pass.
 - Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC30|F02-TC31|F02-TC32|F02-TC33"` with the mapped scenarios and visual checks.
@@ -202,15 +202,15 @@ Use the locked build, live preview and real backend in the linked protocol. Targ
 
 | Requirement | Criterion | Task | Test | Evidence |
 |---|---|---|---|---|
-| F02-R12 | F02-R12-AC01 | F02-T08 | F02-TC25 | Not run |
-| F02-R12 | F02-R12-AC02 | F02-T08 | F02-TC26 | Not run |
-| F02-R13 | F02-R13-AC01 | F02-T09 | F02-TC27 | Not run |
-| F02-R13 | F02-R13-AC02 | F02-T09 | F02-TC28 | Not run |
-| F02-R13 | F02-R13-AC03 | F02-T09 | F02-TC29 | Not run |
-| F02-R14 | F02-R14-AC01 | F02-T10 | F02-TC30 | Not run |
-| F02-R14 | F02-R14-AC02 | F02-T10 | F02-TC31 | Not run |
-| F02-R14 | F02-R14-AC03 | F02-T10 | F02-TC32 | Not run |
-| F02-R14 | F02-R14-AC04 | F02-T10 | F02-TC33 | Not run |
+| F02-R12 | F02-R12-AC01 | F02-T08 | F02-TC25 | UI-E evidence below |
+| F02-R12 | F02-R12-AC02 | F02-T08 | F02-TC26 | UI-E evidence below |
+| F02-R13 | F02-R13-AC01 | F02-T09 | F02-TC27 | UI-E evidence below |
+| F02-R13 | F02-R13-AC02 | F02-T09 | F02-TC28 | UI-E evidence below |
+| F02-R13 | F02-R13-AC03 | F02-T09 | F02-TC29 | UI-E evidence below |
+| F02-R14 | F02-R14-AC01 | F02-T10 | F02-TC30 | UI-E evidence below |
+| F02-R14 | F02-R14-AC02 | F02-T10 | F02-TC31 | UI-E evidence below |
+| F02-R14 | F02-R14-AC03 | F02-T10 | F02-TC32 | UI-E evidence below |
+| F02-R14 | F02-R14-AC04 | F02-T10 | F02-TC33 | UI-E evidence below |
 
 ### IMP-03.1 checkpoint · 2026-12-14 COT
 
@@ -219,3 +219,7 @@ Drafted F02-R12, F02-R13, F02-R14 and mapped 9 criteria to cases and pending tas
 ### UI-D · 2026-12-14 COT · IMPLEMENTED
 
 Base 0c9b836. npm --prefix frontend run typecheck and run build passed. npm --prefix tests/e2e run test:browser -- --grep F02-TC initially 5/6, ambiguous gap label also matched the dialog. Scoped to radio. Unfiltered rerun 20/20 in 21.1 s, then --grep F02-TC25 4/4 across the four required widths for all profiles, stats, Insights and reset/exit. npm --prefix tests/e2e run test:contract 4/4 including isolated 27.5/28 and rejected pairs. No skips. Real local alarm priority, separate declarations, independent holds, mild revisions, gap and loss after upstream success passed. Reviewed initial active and closed notices, urgency ahead of controls, persistent demo identity. Finish capacity, fault, accessibility and visual matrix at UI-E.
+
+### UI-ABCDE · 2026-12-14 COT · VERIFIED
+
+UI-E evidence for this ledger is in the [case review, exact commands, reruns, visual log and limitations](../ui-evidence.md). On develop based on db95cce, Windows and Chromium 160, locked installs, type regeneration, typecheck and build passed. Contract 5/5, integrated browser 50/50 and unchanged locked backend 97/97, all exit 0 with no skips. Reviewed 148 integrated images under .scratch/ui-lead/db95cce-ui-e/. No critical UI blocker remains. Native duplication, actual zoom, readers, devices and guaranteed cache restoration remain unverified. Next action is PO review. Acceptance pending.

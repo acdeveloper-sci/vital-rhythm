@@ -91,7 +91,7 @@ export function useDemoSession(storage=new DemoStorage(),client=demoDashboard){
     return run({request:{...confirmed.value.request,operations:[]},kind:'reset',safety:false})
   }
   function discard(){
-    if(!busy.value&&!barrier.value&&candidate.value?.kind==='submit') invalidate()
+    if(!busy.value&&!barrier.value&&problem.value?.code!=='conflict'&&candidate.value?.kind==='submit') invalidate()
   }
   function submit(op:Operation){
     if(busy.value||!confirmed.value||barrier.value||problem.value?.code==='conflict') return
