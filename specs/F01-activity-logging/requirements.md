@@ -1,6 +1,6 @@
 # F01 — Activity records and local dates
 
-IMP-01.1 · P0 domain slice · Draft for PO review. [Design](design.md) · [Tasks](tasks.md)
+IMP-01.1 · P0 domain slice · PO approved. [Design](design.md) · [Tasks](tasks.md)
 
 As a person keeping a log, I want to correct individual sessions without losing other entries or turning gaps into rest.
 
@@ -8,11 +8,11 @@ Own the in-memory record model and the minimum F00 projection needed by F02. Exc
 
 ## Decision boundary
 
-Source IDs identify baseline constraints. All operational refinements below and criteria that use them are conditional on PO approval.
+PO approved these constraints and decisions on 2026-12-13 after review of 28861a8.
 
-- **L1 — Proposed validation.** Use positive whole years and minutes, positive finite decimal kilometres, no implicit conversion from strings or booleans, no invented clinical cutoffs. Require both perceptions on physical sessions to avoid guessing safety facts. Allow an explicitly empty preference set (no favourites), reject missing preferences, duplicates and rest. Reject present but inapplicable fields, including nulls. Confirm these policies and whether product maxima are needed.
-- **L2 — Proposed date policy.** Use an injected aware instant and a validated IANA zone. Preserve recorded civil dates on zone changes. A record now beyond the reference stays in history but is excluded from as-of calculations. Reject writes beyond local today. This avoids rewriting history during travel.
-- **L3 — Proposed identity.** Allow several explicit rest entries with distinct IDs, preserving corrections and mixed days. Count rest-only dates separately from rest records. Require original date plus ID and matching revision for edits and removals to prevent stale changes.
+- **L1 — Approved validation.** Use positive whole years and minutes, positive finite decimal kilometres, no implicit conversion from strings or booleans, no invented clinical cutoffs. Require both perceptions on physical sessions to avoid guessing safety facts. Allow an explicitly empty preference set (no favourites), reject missing preferences, duplicates and rest. Reject present but inapplicable fields, including nulls. Explicit conversion and technical limits belong at the future HTTP boundary.
+- **L2 — Approved date policy.** Use an injected aware instant and a validated IANA zone. Preserve recorded civil dates on zone changes. A record now beyond the reference stays in history but is excluded from as-of calculations. Reject writes beyond local today. This avoids rewriting history during travel.
+- **L3 — Approved identity.** Allow several explicit rest entries with distinct IDs, preserving corrections and mixed days. Count rest-only dates separately from rest records. Require original date plus ID and matching revision for edits and removals to prevent stale changes.
 
 ## F01-R01 — Minimal context
 
@@ -45,7 +45,7 @@ When a record is supplied, the domain shall enforce the activity-specific field 
 | Criterion | Given | When | Then |
 |---|---|---|---|
 | F01-R03-AC01 | Each physical type | Validate with complete perceptions and minutes | Accept all four physical types. Only walking and light jogging allow optional kilometres |
-| F01-R03-AC02 | A rest entry or invalid fields | Validate the proposed change | Accept bare rest only. Reject invalid values with field errors and unchanged history |
+| F01-R03-AC02 | A rest entry or invalid fields | Validate the approved change | Accept bare rest only. Reject invalid values with field errors and unchanged history |
 
 ## F01-R04 — Independent changes
 

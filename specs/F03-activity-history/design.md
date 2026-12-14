@@ -2,7 +2,7 @@
 
 [Requirements](requirements.md) · [Task and evidence ledger](tasks.md) · [Shared boundary](../README.md#domain-boundary)
 
-Draft only. Proposed choices inherit the decision gate in requirements.md.
+PO approved this design on 2026-12-13 with the decisions in requirements.md.
 
 ## One projection, two consumers
 

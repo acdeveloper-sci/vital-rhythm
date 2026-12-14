@@ -2,7 +2,7 @@
 
 IMP-01.1 · [Requirements](requirements.md) · [Design](design.md) · [Execution order](../README.md#domain-boundary)
 
-Implementation gate and acceptance pending PO decision for every task. Resolve listed proposals first. Dependencies refer to verified tasks. Include the mapped tests with each change.
+Implementation approved by the PO on 2026-12-13. Acceptance pending. Dependencies require verification. Include mapped tests with each change.
 
 ## F05-T01 — Create versioned fictional input data, validation and independent copies
 
@@ -20,7 +20,7 @@ Implementation gate and acceptance pending PO decision for every task. Resolve l
 
 ## Trace and execution history
 
-From backend run `uv run --locked --python 3.13 pytest -q tests/domain/test_f05.py` (planned). Use case IDs in test names or parametrization. Append a row per run with command, environment, date, revision, outcome and sanitized evidence. Keep failures.
+From backend run `uv run --locked --python 3.13 pytest -q tests/domain/test_f05.py`. Use case IDs in test names or parametrization. Append a row per run with command, environment, date, revision, outcome and sanitized evidence. Keep failures.
 
 | Requirement | Criterion | Task | Case | Evidence |
 |---|---|---|---|---|
@@ -33,4 +33,4 @@ From backend run `uv run --locked --python 3.13 pytest -q tests/domain/test_f05.
 
 ## Checkpoint — 2026-12-13 (UTC−05:00)
 
-Draft prepared for review. All tasks PENDING. No domain code or test runs. See the [index](../README.md) for document checks. Obtain PO decisions and implementation approval before starting F05-T01 once its dependencies pass.
+PO approved all listed decisions and tasks on 2026-12-13 following review of `28861a8`, including revised E1. Start in dependency order after baseline commit. No tests run yet.

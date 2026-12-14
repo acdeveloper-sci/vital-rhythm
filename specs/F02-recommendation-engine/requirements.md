@@ -1,6 +1,6 @@
 # F02 — Deterministic next-day guidance
 
-IMP-01.1 · P0 domain slice · Draft for PO review. [Design](design.md) · [Tasks](tasks.md)
+IMP-01.1 · P0 domain slice · PO approved. [Design](design.md) · [Tasks](tasks.md)
 
 As a person considering tomorrow’s activity, I want a consistent suggestion grounded in my history, with caution or a question when the available information is insufficient.
 
@@ -8,12 +8,12 @@ Use F01 records and F03 facts. Cover the agreed model in AI-DEC-001–006 and HC
 
 ## Decision boundary
 
-Source IDs identify baseline constraints. All operational refinements below and criteria that use them are conditional on PO approval.
+PO approved these constraints and decisions on 2026-12-13 after review of 28861a8.
 
-- **E1 — Proposed check-in validity.** Bind each reply to a single context, record ID, revision and local D. Reuse only for that unchanged record on D. Invalidate on change, deletion or day rollover. Evaluate all unresolved signals. Ask about mild discomfort in the immediate window and retain older unresolved reports as uncertainty pending clarification. A favourable moderate or severe reply still yields caution pending an explicitly reviewed release policy. No time-based clearance. Confirm this conservative carry-forward and when a hold can end.
-- **E2 — Proposed precedence.** Preserve all flags but return one primary outcome. Alarm first, then unresolved moderate/severe, conflicting or missing safety facts, mild check-in, short history, gap, accumulated effort, ranking. For overlapping short history and gap include the gap question as secondary context. Choose rest for at least two recent intense sessions when otherwise eligible. Suppress duration even on a same-day favourable mild reply and use a gentle focus. These choices avoid interpreting uncertainty as clearance.
-- **E3 — Proposed gap policy.** No previous physical date means general guidance without a fictitious elapsed interval. For a gap, scope answers to D and the current snapshot. Missing logs invite correction, then re-evaluation. Do not rank on a verbal claim alone.
-- **E4 — Proposed numeric conventions.** Use exact decimal inputs and rational comparisons, half-up for visible half minutes, ascending stable English type IDs for final ties, skip unavailable tie keys. If preference information is missing reject the incomplete profile at F01. An explicit empty set gives every known type the nonpreferred score. Confirm validation and focus mapping in the design.
+- **E1 — Persistent mild resolution.** Bind a dated answer to owner or demo instance, record ID and revision. A favourable mild confirmation persists across days. New or revised reports require independent answers. Deletion removes that item. Missing records, elapsed time and later sessions never establish recovery. Persistent, increased or conflicting signals require caution. Moderate and severe reports remain on hold even after self-reported resolution. Future release rules require separate review. Explicit alarms take precedence.
+- **E2 — Approved precedence.** Preserve all flags but return one primary outcome. Alarm first, then unresolved moderate/severe, conflicting or missing safety facts, mild check-in, short history, gap, accumulated effort, ranking. For overlapping short history and gap include the gap question as secondary context. Choose rest for at least two recent intense sessions when otherwise eligible. Suppress duration even on a same-day favourable mild reply and use a gentle focus. These choices avoid interpreting uncertainty as clearance.
+- **E3 — Approved gap policy.** No previous physical date means general guidance without a fictitious elapsed interval. For a gap, scope answers to D and the current snapshot. Missing logs invite correction, then re-evaluation. Do not rank on a verbal claim alone.
+- **E4 — Approved numeric conventions.** Use exact decimal inputs and rational comparisons, half-up for visible half minutes, ascending stable English type IDs for final ties, skip unavailable tie keys. If preference information is missing reject the incomplete profile at F01. An explicit empty set gives every known type the nonpreferred score. Use the approved focus mapping.
 
 ## F02-R01 — Versioned parameters
 
@@ -35,7 +35,7 @@ If an alarm, unresolved discomfort or contradictory safety signal is communicate
 | Criterion | Given | When | Then |
 |---|---|---|---|
 | F02-R02-AC01 | Reported alarm or unresolved moderate or severe discomfort | Evaluate against an otherwise strong favourite | No exercise, duration or scoring. Preserve applicable attention flags |
-| F02-R02-AC02 | Mild discomfort and a linked check-in | Evaluate each response and invalidation | Ask before activity. Missing, persistent, increased or conflicting reports never unlock exercise. Only a valid resolved mild signal can clear that item |
+| F02-R02-AC02 | Mild discomfort and a linked check-in | Evaluate each response and invalidation | Ask before activity. Missing, persistent, increased or conflicting reports never unlock exercise. Only a valid dated mild resolution clears that item across rollover. New or edited items remain independent and deletion removes the signal |
 
 ## F02-R03 — Recent effort and sufficiency
 
@@ -45,7 +45,7 @@ When evaluating recent effort and history, the engine shall apply the 3-day effo
 
 | Criterion | Given | When | Then |
 |---|---|---|---|
-| F02-R03-AC01 | Otherwise eligible history with 0, 1 or 2 intense sessions | Vary effort inside the recent window | Zero permits normal evaluation. One blocks progression and duration. Two trigger the conservative branch, proposed rest. |
+| F02-R03-AC01 | Otherwise eligible history with 0, 1 or 2 intense sessions | Vary effort inside the recent window | Zero permits normal evaluation. One blocks progression and duration. Two trigger the conservative branch, approved rest. |
 | F02-R03-AC02 | History near both minimums | Evaluate sufficiency | Fewer than 3 sessions or fewer than 2 active days gives general guidance without ranking or duration |
 
 ## F02-R04 — Interrupted records

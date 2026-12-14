@@ -2,7 +2,7 @@
 
 [Requirements](requirements.md) · [Task and evidence ledger](tasks.md) · [Shared boundary](../README.md#domain-boundary)
 
-Draft only. Proposed choices inherit the decision gate in requirements.md.
+PO approved this design on 2026-12-13 with the decisions in requirements.md.
 
 ## Contract
 
@@ -10,7 +10,7 @@ Draft only. Proposed choices inherit the decision gate in requirements.md.
 
 ## F02-R01 — Parameter catalogue
 
-Agreed initial values from AI-DEC-001–003 and 006, model §2.4 and §2.8. Proposed catalogue version 1, separate from engine revision. Each row inherits that origin and version. W is a ranking calibration candidate only. A is an analysis setting requiring explicit review. S is protected and requires explicit safety review. No automatic tuning. These are heuristics, not physiological limits.
+Agreed initial values from AI-DEC-001–003 and 006, model §2.4 and §2.8. Approved catalogue version 1, separate from engine revision. Each row inherits that origin and version. W is a ranking calibration candidate only. A is an analysis setting requiring explicit review. S is protected and requires explicit safety review. No automatic tuning. These are heuristics, not physiological limits.
 
 | Identifier | Default | Unit and domain | Class | Purpose and rationale |
 |---|---:|---|---|---|
@@ -31,20 +31,20 @@ Agreed initial values from AI-DEC-001–003 and 006, model §2.4 and §2.8. Prop
 | inactivity_gap_days | 7 | positive integer days | S | Ask about an interruption in records |
 | high_effort_session_threshold | 2 | positive integer sessions | S | Recognize accumulated effort |
 
-Proposed E4 validation requires complete finite typed values, exact unit weight sum, recent ≤ diversity ≤ history windows, minimum active days ≤ history days, and preferred score ≥ nonpreferred score. Reject unknown fields, booleans, missing metadata and unversioned changes. Use immutable configurations and identify each experimental variant separately. Never fall back silently to defaults.
+Approved E4 validation requires complete finite typed values, exact unit weight sum, recent ≤ diversity ≤ history windows, minimum active days ≤ history days, and preferred score ≥ nonpreferred score. Reject unknown fields, booleans, missing metadata and unversioned changes. Use immutable configurations and identify each experimental variant separately. Never fall back silently to defaults.
 
 ## F02-R02–R04 — Gates before scoring
 
 Evaluate all applicable flags, then use E2 for a single primary result. Keep secondary restrictions even when a stronger gate wins. All early exits below omit exercise, minutes and ranking. Return a caution result with a reason or question unless explicitly selecting rest.
 
 1. **HC02.** Any reported alarm stops exercise suggestions. Include appropriate attention, urgent for severe or current reports. Reported resolution never grants clearance. Do not diagnose.
-2. **HC01, HC07.** Unresolved moderate or severe discomfort stops exercise and calls for professional assessment where appropriate. E1 proposes maintaining this hold after self-reported resolution pending PO policy. Missing, conflicting or out-of-scope confirmations cannot establish recovery. A contradictory signal cannot cancel a stronger restriction.
+2. **HC01, HC07.** Unresolved moderate or severe discomfort stops exercise and calls for professional assessment where appropriate. E1 retains this hold after self-reported resolution throughout the MVP. Missing, conflicting or out-of-scope confirmations cannot establish recovery. A contradictory signal cannot cancel a stronger restriction.
 3. **HC03.** For each recent mild record request current state before exercise. Accept only resolved, still present or increased, with no reply treated as unanswered. Under E1 a valid resolved reply clears that mild item only. Persistent or increased means caution, with increased flagged for review. Keep all unresolved records in scope, even beyond the display window under E1. Order outstanding questions by severity, newest date, stable ID. A deleted item is no longer a record. A stale answer cannot resolve its replacement. The caller owns retention and must bind any stored answer to its owner and relevant record. No storage design here.
 4. **HC05.** Use physical session count and distinct active dates in the history window. If either minimum fails, give general guidance acknowledging limited evidence. If also interrupted, include the question below. No previous physical date implies no gap estimate.
 5. **Gap.** Compute D minus last physical date, ignoring later rest. At or above the gap threshold, ask whether the person paused or omitted records. A confirmed return gets gradual guidance. Missing logs invite correction and recomputation. No answer leaves uncertainty. No automatic minutes.
-6. **HC04.** Count intense sessions separately in the immediate window. At threshold E2 proposes rest with recovery focus before ranking. Never schedule periodic rest. One recent intense session permits ranking only without increased demand, intensity or duration. Rest never competes for points.
+6. **HC04.** Count intense sessions separately in the immediate window. At threshold E2 selects rest with recovery focus before ranking. Never schedule periodic rest. One recent intense session permits ranking only without increased demand, intensity or duration. Rest never competes for points.
 
-Under E1, an expired reply never carries over to a later D. An older unanswered mild record therefore prompts clarification again. This may cause repeated questions or a prolonged hold. The PO must settle the closure rule before implementation. A current alarm takes precedence even when other records are incomplete. Do not infer a negative report from the absence of a check-in.
+E1 supersedes daily expiry. Only matching context, ID and revision with record date ≤ confirmation date ≤ D can resolve a mild item. Carry that resolution forward on rollover. Only same-day resolution triggers the E2 gentle and no-duration precaution. New reports are independent. An alarm remains primary even with incomplete answers.
 
 ## F02-R05–R06 — Exact selection
 
@@ -67,13 +67,13 @@ Form a single set with max(S) − S ≤ score_tie_margin, without rounding or ch
 
 ## F02-R07 — Duration
 
-For the selected type only, take sessions within the history window with gentle or normal effort and explicitly no discomfort. Require min_duration_sessions after filtering. Sort minutes, take the central value or mean of the central pair. Keep exact minutes internally and round only the displayed reference to nearest minute (E4 proposes half-up). Omit for any active restriction or insufficient evidence. This describes past activity without progression, reduction factors or prescribed intensity.
+For the selected type only, take sessions within the history window with gentle or normal effort and explicitly no discomfort. Require min_duration_sessions after filtering. Sort minutes, take the central value or mean of the central pair. Keep exact minutes internally and round only the displayed reference to nearest minute (E4 specifies half-up). Omit for any active restriction or insufficient evidence. This describes past activity without progression, reduction factors or prescribed intensity.
 
 ## F02-R08 — Decision
 
-Return kind (activity, rest, caution), optional type and minutes, focus, determining facts, active restrictions, requested clarification, deterministic justification and precautions, D, target, engine and configuration versions. Use stable reason codes with factual arguments. Keep numeric scores and weights internal. No fabricated measurements, diagnoses or assurances of safety. Proposed focus order is recovery for a hold or rest, gentle for return or recent effort or resolved mild discomfort, variety if the winner differs from all types on the latest physical day, habitual otherwise. For insufficient evidence use gentle general guidance without a specific exercise. Explanations must name the decisive gate or actual ranking evidence including the winning tie key when applicable.
+Return kind (activity, rest, caution), optional type and minutes, focus, determining facts, active restrictions, requested clarification, deterministic justification and precautions, D, target, engine and configuration versions. Use stable reason codes with factual arguments. Keep numeric scores and weights internal. No fabricated measurements, diagnoses or assurances of safety. Approved focus order is recovery for a hold or rest, gentle for return or recent effort or resolved mild discomfort, variety if the winner differs from all types on the latest physical day, habitual otherwise. For insufficient evidence use gentle general guidance without a specific exercise. Explanations must name the decisive gate or actual ranking evidence including the winning tie key when applicable.
 
-## F02-R09 — Proposed experiment protocol
+## F02-R09 — Approved experiment protocol
 
 Freeze the initial configuration. For each scenario run 30 daily evaluations starting at D with a 14-day seed, one 20-minute normal session without discomfort per seed date. Use a balanced repeating walk, tai chi, calisthenics, light jog sequence starting D−13 and a repetitive walk-only sequence. Use walk and tai chi as preferences. Continue each input sequence independently of the result. Also run a separate no-new-records branch for each seed. Evaluate before appending any next-day entry. Never treat a suggestion as an observation.
 
@@ -90,7 +90,7 @@ Use synthetic inputs and the linked acceptance criteria as pass conditions.
 | F02-TC01 | F02-R01-AC01 | Check each default against the design. Replay with the same immutable version and compare. |
 | F02-TC02 | F02-R01-AC02 | Try missing version, missing value, negative or nonfinite weight, sum 0.99, zero or fractional window, margin above one and a calibration attempt on the effort threshold. |
 | F02-TC03 | F02-R02-AC01 | Cross each level with intense effort and recent mild reports. Check urgent flag for current or severe alarm, appropriate attention for prior alarm, professional review for moderate/severe and no clearance by self-report. |
-| F02-TC04 | F02-R02-AC02 | Test all replies, no answer, stale day, foreign context, wrong revision, deletion and two reports with only one resolved. Test older unresolved reports per E1. |
+| F02-TC04 | F02-R02-AC02 | Test all replies, no answer, conflicts, future or premature date, persistent resolution across rollover, foreign context, edited revision, deletion, new discomfort and multiple unresolved records including older reports. |
 | F02-TC05 | F02-R03-AC01 | Place intense sessions at −3 and −2, then move −3 to D. Repeat with both on D. Add an alarm and confirm higher precedence. |
 | F02-TC06 | F02-R03-AC02 | Try 2 on two dates, 3 on one date and 3 on two recent dates. Rest does not help. Last case passes absent other gates. |
 | F02-TC07 | F02-R04-AC01 | Repeat with rest on D. For missing logs invite updates, add a valid session on D and recompute. Confirm that the gap clears. |

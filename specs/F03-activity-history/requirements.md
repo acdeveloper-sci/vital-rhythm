@@ -1,6 +1,6 @@
 # F03 — History and rhythm indicators
 
-IMP-01.1 · P0 domain slice · Draft for PO review. [Design](design.md) · [Tasks](tasks.md)
+IMP-01.1 · P0 domain slice · PO approved. [Design](design.md) · [Tasks](tasks.md)
 
 As a reader of my log, I want to distinguish activity, recorded rest and missing days and see what contributed to my totals.
 
@@ -8,10 +8,10 @@ Provide pure daily detail, distribution, indicators and facts for F02. Chart lay
 
 ## Decision boundary
 
-Source IDs identify baseline constraints. All operational refinements below and criteria that use them are conditional on PO approval.
+PO approved these constraints and decisions on 2026-12-13 after review of 28861a8.
 
-- **H1 — Proposed indicator conventions.** Report both rest entry count and rest-only day count. Expose partial distance as a known subtotal plus recorded and applicable counts. Show no distance value if none was supplied. This keeps omitted distances distinct from zero.
-- **H2 — Proposed regularity.** Return the active day count, the trailing active run through D and the longest active run inside the display window. An unknown date interrupts observed continuity without implying actual inactivity. Use session counts for distribution and distinct physical types for variety. No health index.
+- **H1 — Approved indicator conventions.** Report both rest entry count and rest-only day count. Expose partial distance as a known subtotal plus recorded and applicable counts. Show no distance value if none was supplied. This keeps omitted distances distinct from zero.
+- **H2 — Approved regularity.** Return the active day count, the trailing active run through D and the longest active run inside the display window. An unknown date interrupts observed continuity without implying actual inactivity. Use session counts for distribution and distinct physical types for variety. Descriptive only. No health index, rewards or incentive to avoid rest.
 
 ## F03-R01 — Daily timeline
 

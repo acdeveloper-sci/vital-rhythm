@@ -5,11 +5,11 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
 | F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Planned | Not started |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Domain draft · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Not started |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Domain draft · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Not started |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Domain draft · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Not started |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Domain approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Not started |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Domain approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Not started |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Domain approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Not started |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Domain draft · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Not started |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Domain approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Not started |
 
 Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
@@ -41,13 +41,13 @@ Coverage above is partial. Individual task states and PO acceptance belong in th
 
 ## IMP-01.1 — Domain specification checkpoint (2026-12-13)
 
-**Draft pending PO review.** The PO authorized drafting and a local documentation commit on `develop`. No implementation has been approved. The four task ledgers contain 19 requirements, 37 criteria, 11 pending tasks and 37 planned cases. No domain tests or simulations have run.
+**PO approved 2026-12-13.** Following review of `28861a8`, the PO authorized IMP-01.2–01.6, all eleven domain tasks and both experiment protocols. E1 below supersedes daily expiry. Baseline trace check passed for 19 requirements, 37 criteria and 37 cases with acyclic dependencies. Acceptance pending.
 
 ### Domain boundary
 
-Proposed Python 3.13 modules under `backend/src/domain/` exchange immutable values through pure functions. Inputs are validated snapshots for one context, local dates, explicit answers and versioned settings. The caller supplies IDs, revisions and time-zone rules. No ambient clock, cross-request state, I/O, framework, AWS or generative dependency. Recalculate on demand. Keep personal data out of test evidence. This scope excludes authentication, transport, persistence, UI, deployment and F04. F01 borrows only the F00 domain projection.
+Approved Python 3.13 modules under `backend/src/domain/` exchange immutable values through pure functions. Inputs are validated snapshots for one context, local dates, explicit answers and versioned settings. The caller supplies IDs, revisions and time-zone rules. No ambient clock, cross-request state, I/O, framework, AWS or generative dependency. Recalculate on demand. Keep personal data out of test evidence. This scope excludes authentication, transport, persistence, UI, deployment and F04. F01 borrows only the F00 domain projection.
 
-Source keys refer to the product baseline v1.0 (feature and RNF IDs), technical design v1.0 (TDD sections), deterministic model v1.0 (AI-DEC and HC IDs) and IMP-01. Proposed DEMO vectors are conditional examples. Decisions L1–L3, H1–H2, E1–E4 and M1–M2 in the requirements are open. All dependent designs and tests are conditional until PO review.
+Source keys refer to the product baseline v1.0 (feature and RNF IDs), technical design v1.0 (TDD sections), deterministic model v1.0 (AI-DEC and HC IDs) and IMP-01. L1–L3, H1–H2, revised E1, E2–E4 and M1–M2 approved. A dated mild resolution persists for its owner, ID and revision. Moderate and severe holds remain conservative. Rest is distinct from the four physical types.
 
 | Order | Task group | Review focus |
 |---|---|---|
@@ -56,6 +56,6 @@ Source keys refer to the product baseline v1.0 (feature and RNF IDs), technical 
 | 3 | F02-T01 → F02-T04 in sequence | Configuration, check-in lifetime, precedence, ranking and explanation |
 | 4 | F05-T02 → F02-T05 | Scenario outcomes, longitudinal protocol and sensitivity report |
 
-**Document checks.** In-memory checks via `backend/.venv/Scripts/python.exe -B -` passed for local links, table shapes, acyclic dependencies, bidirectional criterion mappings and sensitive patterns. Independent arithmetic from the proposed rows reproduced the three sets of totals and all four exact Carlos scores in [F05](F05-demo-mode/design.md). These checks concern the draft only. After approval use the per-feature pytest commands, then run `uv run --locked --python 3.13 pytest -q tests/domain` from backend and review sanitized experiment evidence.
+**Document checks.** In-memory checks via `backend/.venv/Scripts/python.exe -B -` passed for local links, table shapes, acyclic dependencies, bidirectional criterion mappings and sensitive patterns. Independent arithmetic from the approved rows reproduced the three sets of totals and all four exact Carlos scores in [F05](F05-demo-mode/design.md). These checks concern the draft only. Use the per-feature pytest commands, then run `uv run --locked --python 3.13 pytest -q tests/domain` from backend and review sanitized experiment evidence.
 
-**Next action.** Obtain PO decisions on the proposals and approval of a bounded task group before coding. Preserve earlier decisions and rerun impacted checks after changes.
+**Next action.** Implement F01-T01 after the local baseline commit.

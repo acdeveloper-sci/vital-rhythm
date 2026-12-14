@@ -1,6 +1,6 @@
 # F05 — Fictional domain scenarios
 
-IMP-01.1 · P0 domain slice · Draft for PO review. [Design](design.md) · [Tasks](tasks.md)
+IMP-01.1 · P0 domain slice · PO approved. [Design](design.md) · [Tasks](tasks.md)
 
 As a visitor, I want to compare three routines, try changes and restore the original example without affecting anybody else.
 
@@ -8,10 +8,10 @@ Specify validated synthetic inputs and outcomes for the shared domain. Transport
 
 ## Decision boundary
 
-Source IDs identify baseline constraints. All operational refinements below and criteria that use them are conditional on PO approval.
+PO approved these constraints and decisions on 2026-12-13 after review of 28861a8.
 
-- **M1 — Proposed fixture version 1.** The three scenario identities and purposes are the product baseline. Ages, preferences, offsets, measurements and resulting test expectations below are draft examples from DEMO-01–03 v0.1. Confirm them together before creating JSON. Pin the test date to avoid calendar drift. A visitor supplies a local D through the boundary.
-- **M2 — Proposed reset.** Anchor D for one scenario instance, retain it for reset and discard changes and answers for that instance. Start a new instance to rebase dates. This makes reset reproducible across midnight.
+- **M1 — Approved fixture version 1.** The three scenario identities and purposes are the product baseline. Ages, preferences, offsets, measurements and resulting test expectations below are approved examples based on DEMO-01–03 v0.1. Pin the test date to avoid calendar drift. A visitor supplies a local D through the boundary.
+- **M2 — Approved reset.** Anchor D for one scenario instance, retain it for reset and discard changes and answers for that instance. Start a new instance to rebase dates. This makes reset reproducible across midnight.
 
 ## F05-R01 — Reproducible examples
 
@@ -36,7 +36,7 @@ When a visitor changes or resets one example, only that instance shall change.
 
 ## F05-R03 — Shared computation
 
-Source — F05.03–05, DEMO-01–03 (proposed data)
+Source — F05.03–05, DEMO-01–03 (approved data)
 
 When a valid example changes, the same F01, F03 and F02 contracts shall determine its new result.
 

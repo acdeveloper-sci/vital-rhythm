@@ -2,7 +2,7 @@
 
 [Requirements](requirements.md) · [Task and evidence ledger](tasks.md) · [Shared boundary](../README.md#domain-boundary)
 
-Draft only. Proposed choices inherit the decision gate in requirements.md.
+PO approved this design on 2026-12-13 with the decisions in requirements.md.
 
 ## Values and validation
 
@@ -10,7 +10,7 @@ F01-R01 — project a validated F00 profile into `ProfileFacts(age_years, prefer
 
 F01-R02 — `local_day(aware_instant, zone) → date` resolves D once at the boundary using supplied time-zone rules. Reject an unknown zone or unavailable rules explicitly. Domain calculations receive dates only. Use Gregorian ISO YYYY-MM-DD at input and date arithmetic internally. Validate writes against local today, independently of an earlier as-of evaluation. The zone database on Windows must be verified before choosing a provider. No dependency is assumed.
 
-F01-R03 — `validate(record, today) → Entry or errors`. Entry has an opaque nonempty stable ID, revision token, local date and one of the following exact type IDs. Proposed strict field rules follow L1.
+F01-R03 — `validate(record, today) → Entry or errors`. Entry has an opaque nonempty stable ID, revision token, local date and one of the following exact type IDs. Approved strict field rules follow L1.
 
 | Type | duration_minutes | distance_km | effort and discomfort |
 |---|---|---|---|
