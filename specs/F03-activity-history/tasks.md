@@ -53,13 +53,13 @@ Implementation authorized. Acceptance pending. Verify dependencies in order. Eac
 
 ## F03-T03 — Build a consistent complete history reader
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F01-T04, F03-T02
 - Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
 
 ## F03-T04 — Expose dashboard aggregates and recommendation
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F03-T03, F02-T07
 - Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
 
@@ -69,10 +69,14 @@ Planned from backend on Python 3.13 with network denied, `uv run --locked --offl
 
 | Requirement | Criterion | Task | Case | Evidence |
 |---|---|---|---|---|
-| F03-R04 | F03-R04-AC01 | F03-T03 | F03-TC07 | Not run |
-| F03-R04 | F03-R04-AC02 | F03-T03 | F03-TC08 | Not run |
-| F03-R05 | F03-R05-AC01 | F03-T04 | F03-TC09 | Not run |
+| F03-R04 | F03-R04-AC01 | F03-T03 | F03-TC07 | IMP-02.4 local evidence below |
+| F03-R04 | F03-R04-AC02 | F03-T03 | F03-TC08 | IMP-02.4 local evidence below |
+| F03-R05 | F03-R05-AC01 | F03-T04 | F03-TC09 | IMP-02.4 local evidence below |
 
 ### IMP-02.1 checkpoint — 2026-12-13 (UTC−05:00)
 
 Specification only. No application, storage or live verification performed. See index for document checks. B1–B5 approved. Proceed after the baseline commit.
+
+### IMP-02.4 local verification · 2026-12-13
+
+On develop, Windows / Python 3.13, ran `uv run --locked --offline --python 3.13 pytest -q --tb=short tests/application/test_f03.py tests/application/test_f02.py`. 24 passed. Based on 11402bb. Initial 21 passed, 1 failed. Corrected the assertion to require the independent gap question after mild resolution. Added sparse two-future-date and independent gate cases. Verified snapshot drift and budgets, exact stub conditions, E1 retention, B3.3 races, rejection, uncertain outcome and retry, Spanish copy and paired suppression. Same two deprecations. Next F05-T03.

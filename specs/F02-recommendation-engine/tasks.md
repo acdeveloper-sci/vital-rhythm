@@ -129,13 +129,13 @@ Implementation authorized. Acceptance pending. Verify dependencies in order. Eac
 
 ## F02-T06 — Deliver recommendations and bounded check-in writes
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F01-T04, F03-T03, F02-T04
 - Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
 
 ## F02-T07 — Render Spanish explanations and precautions from domain decisions
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — F02-T06
 - Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
 
@@ -145,14 +145,18 @@ Planned from backend on Python 3.13 with network denied, `uv run --locked --offl
 
 | Requirement | Criterion | Task | Case | Evidence |
 |---|---|---|---|---|
-| F02-R10 | F02-R10-AC01 | F02-T06 | F02-TC18 | Not run |
-| F02-R10 | F02-R10-AC02 | F02-T06 | F02-TC19 | Not run |
-| F02-R10 | F02-R10-AC03 | F02-T06 | F02-TC20 | Not run |
-| F02-R11 | F02-R11-AC01 | F02-T07 | F02-TC21 | Not run |
-| F02-R10 | F02-R10-AC04 | F02-T06 | F02-TC22 | Not run |
-| F02-R10 | F02-R10-AC05 | F02-T06 | F02-TC23 | Not run |
-| F02-R10 | F02-R10-AC06 | F02-T06 | F02-TC24 | Not run |
+| F02-R10 | F02-R10-AC01 | F02-T06 | F02-TC18 | IMP-02.4 local evidence below |
+| F02-R10 | F02-R10-AC02 | F02-T06 | F02-TC19 | IMP-02.4 local evidence below |
+| F02-R10 | F02-R10-AC03 | F02-T06 | F02-TC20 | IMP-02.4 local evidence below |
+| F02-R11 | F02-R11-AC01 | F02-T07 | F02-TC21 | IMP-02.4 local evidence below |
+| F02-R10 | F02-R10-AC04 | F02-T06 | F02-TC22 | IMP-02.4 local evidence below |
+| F02-R10 | F02-R10-AC05 | F02-T06 | F02-TC23 | IMP-02.4 local evidence below |
+| F02-R10 | F02-R10-AC06 | F02-T06 | F02-TC24 | IMP-02.4 local evidence below |
 
 ### IMP-02.1 checkpoint — 2026-12-13 (UTC−05:00)
 
 Specification only. No application, storage or live verification performed. See index for document checks. B1–B5 approved. Proceed after the baseline commit.
+
+### IMP-02.4 local verification · 2026-12-13
+
+On develop, Windows / Python 3.13, ran `uv run --locked --offline --python 3.13 pytest -q --tb=short tests/application/test_f03.py tests/application/test_f02.py`. 24 passed. Based on 11402bb. Initial 21 passed, 1 failed. Corrected the assertion to require the independent gap question after mild resolution. Added sparse two-future-date and independent gate cases. Verified snapshot drift and budgets, exact stub conditions, E1 retention, B3.3 races, rejection, uncertain outcome and retry, Spanish copy and paired suppression. Same two deprecations. Next F05-T03.

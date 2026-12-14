@@ -94,6 +94,17 @@ class Dynamo:
         return actions
 
 
+    def confirmation_change(self, old, new):
+        actions = self.changes(old, new)
+        put = actions[0]["Put"]
+        if "confirmations" in old:
+            put["ConditionExpression"] += " AND confirmations = :prior"
+            put["ExpressionAttributeValues"].update(encode({":prior": old["confirmations"]}))
+        else:
+            put["ConditionExpression"] += " AND attribute_not_exists(confirmations)"
+        return actions
+
+
     def commit(self, user, changes=()):
         previous = user["state_version"] - 1
         put = dict(TableName=self.users, Item=encode(user),

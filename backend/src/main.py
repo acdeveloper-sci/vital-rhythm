@@ -1,3 +1,9 @@
+from fastapi import Request
+
+from guidance import budget, check_in, project, snapshot
+from guidance_models import Acknowledgement, CheckIn, Dashboard
+
+
 from typing import Annotated
 
 from fastapi import Depends, Query
@@ -63,6 +69,21 @@ def delete_activity(activity_id: PersonalId, original_date: DayString, revision:
                     command: Command, store: Store, response: Response):
     return success(response, activities.modify(store, command, None, activity_id,
                                                 original_date, revision))
+
+
+@router.get("/api/v1/dashboard", operation_id="getDashboard", responses=errors(404, 409),
+            response_model_exclude_none=True)
+def dashboard(request: Request, owner: Owner, instant: Instant, store: Store) -> Dashboard:
+    reserve = budget(request)
+    result = project(*snapshot(store, owner, instant, reserve))
+    reserve()
+    return result
+
+
+@router.post("/api/v1/recommendations/check-in", operation_id="checkIn",
+             responses=errors(404, 409, body=True), response_model=Acknowledgement)
+def answer(request: Request, data: CheckIn, command: Command, store: Store, response: Response):
+    return success(response, check_in(store, command, data, budget(request)))
 
 
 def create_app():
