@@ -60,7 +60,9 @@
         "iam:GetRolePolicy",
         "iam:ListRolePolicies",
         "iam:ListAttachedRolePolicies",
-        "iam:ListRoleTags"
+        "iam:ListRoleTags",
+        "iam:TagRole",
+        "iam:UntagRole"
       ],
       "Resource": "arn:aws:iam::<ACCOUNT>:role/VitalRhythm-*"
     },
@@ -74,9 +76,7 @@
         "iam:UpdateAssumeRolePolicy",
         "iam:UpdateRole",
         "iam:UpdateRoleDescription",
-        "iam:DeleteRole",
-        "iam:TagRole",
-        "iam:UntagRole"
+        "iam:DeleteRole"
       ],
       "Resource": "arn:aws:iam::<ACCOUNT>:role/VitalRhythm-*",
       "Condition": {

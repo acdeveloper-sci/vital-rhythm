@@ -79,8 +79,10 @@ The template names no table, function, role or log group. CloudFormation therefo
 ### Privilege escalation and the permissions boundary
 
 - **Option 1 alone is not a security boundary.** CreateRole, PutRolePolicy (one of the eight direct escalation actions) and PassRole to Lambda on VitalRhythm-* let any principal who can deploy through the bootstrap deploy role do three things. It can create a VitalRhythm-prefixed role with an arbitrary inline policy, attach it to a VitalRhythm-prefixed function, and run code with it. Option 1 still blocks managed-policy attachment, deletion of persistent state, other service roles and out-of-region writes. It protects against template mistakes, not against a hostile deployer.
-- **Option 2 makes the restriction meaningful.** Every role write (create, inline policy, trust, update, delete and tags) requires `iam:PermissionsBoundary` to equal VitalRhythmWorkloadBoundary. The explicit Deny prevents removing or replacing a boundary. The boundary caps any VitalRhythm role at GetItem, Query, PutItem and DeleteItem on VitalRhythm tables, plus log stream writes. PassRole has no boundary condition key, so it cannot be conditioned directly. It is safe because any passable VitalRhythm-* role can only have been created with the boundary.
-- **Cost of option 2.** It needs two IAM managed policies, which are separately approved writes. It also needs a small CDK change outside the current authorization: set `permissionsBoundary` on RuntimeRole to the boundary ARN derived from the stack account, then update INFRA-TC06. Without that change, CreateRole is denied and the first deploy fails safely. The runtime's effective permissions do not change, because its inline grants already lie inside the boundary (INFRA-TC16).
+- **Option 2 makes the restriction meaningful.** Every role write (create, inline policy put and delete, trust, update, description and delete) requires `iam:PermissionsBoundary` to equal VitalRhythmWorkloadBoundary. The Service Authorization Reference confirms these seven actions carry that condition key. TagRole and UntagRole do not, so a guard would always deny them. They stay unconditioned on VitalRhythm-* because tags grant no permissions. The explicit Deny prevents removing or replacing a boundary. The boundary caps any VitalRhythm role at GetItem, Query, PutItem and DeleteItem on VitalRhythm tables, plus log stream writes. PassRole has no boundary condition key, so it cannot be conditioned directly. It is safe because any passable VitalRhythm-* role can only have been created with the boundary.
+- **Option 2 selected by the PO and implemented locally.** [runtime.ts](../../infrastructure/src/runtime.ts) sets RuntimeRole `permissionsBoundary` to arn:PARTITION:iam::ACCOUNT:policy/VitalRhythmWorkloadBoundary through stack.formatArn. INFRA-TC06 now requires it and rejects an unbounded role. INFRA-TC16 checks the guard action list and boundary ARN, and checks that the synthesized boundary matches the guard. Template diff against the previous synthesis: only RuntimeRole changed, by adding PermissionsBoundary. Inline policy, trust, Lambda, outputs and rules are identical. Runtime permissions are unchanged, because the effective permissions are the intersection of the inline grants and the boundary. Every inline action (GetItem, PutItem, Query, DeleteItem, CreateLogStream, PutLogEvents) is in the boundary. The inline resources (the two stack tables and the stack log group's streams) fall within the boundary's VitalRhythm-* patterns. The EnclosingOperation conditions remain in the inline policy. Live IAM evaluation is still proved only in INFRA-T10.
+- **Creation order.** VitalRhythmWorkloadBoundary must exist before VitalRhythmCfnExecution is used. CloudFormation passes the boundary ARN in CreateRole, and IAM rejects a boundary policy that does not exist.
+- **PassRole exposure check · 2026-12-14 COT.** After the identity check (account ending 5531, us-east-2, profile vital-rhythm), read-only `aws iam list-roles` found 14 roles. None starts with VitalRhythm- and none contains the name in another case. `aws iam list-policies --scope Local` found no VitalRhythm* customer policies. No pre-existing unbounded role is reachable through the PassRole pattern. Recheck in step A before the IAM writes, because a role created later would change this.
 - **Context.** The deploying principal observed is AccountFullAccessRole. A boundary on CloudFormation does not reduce what that principal can do directly. It limits what templates, the pipeline and anyone limited to the CDK deploy role can do.
 
 ### Rollback and updates
@@ -136,14 +138,13 @@ New-Item -ItemType Directory -Force .scratch/deploy | Out-Null
 ```
 
 ```powershell
-# B. Execution policy (IAM write, PO approval of option 1 or 2).
-# Option 2 also requires the separately approved RuntimeRole permissionsBoundary change and its boundary policy.
-$Policy = 'specs/infrastructure/iam/VitalRhythmCfnExecution.json'   # or VitalRhythmCfnExecution.bounded.json
-(Get-Content $Policy -Raw).Replace('<ACCOUNT>', $Account) | Set-Content -NoNewline .scratch/deploy/cfn-exec.json
+# B. Option 2 policies (IAM writes, PO approval). Boundary first, then the bounded execution policy.
+$Unbounded = aws iam list-roles --profile vital-rhythm --region us-east-2 --query "Roles[?starts_with(RoleName,'VitalRhythm-')].RoleName" --output text
+if ($Unbounded) { throw 'Existing VitalRhythm-* roles: review their boundaries before continuing' }
+(Get-Content specs/infrastructure/iam/VitalRhythmWorkloadBoundary.json -Raw).Replace('<ACCOUNT>', $Account) | Set-Content -NoNewline .scratch/deploy/boundary.json
+aws iam create-policy --policy-name VitalRhythmWorkloadBoundary --policy-document file://.scratch/deploy/boundary.json --profile vital-rhythm --region us-east-2
+(Get-Content specs/infrastructure/iam/VitalRhythmCfnExecution.bounded.json -Raw).Replace('<ACCOUNT>', $Account) | Set-Content -NoNewline .scratch/deploy/cfn-exec.json
 aws iam create-policy --policy-name VitalRhythmCfnExecution --policy-document file://.scratch/deploy/cfn-exec.json --profile vital-rhythm --region us-east-2
-# Option 2 only:
-# (Get-Content specs/infrastructure/iam/VitalRhythmWorkloadBoundary.json -Raw).Replace('<ACCOUNT>', $Account) | Set-Content -NoNewline .scratch/deploy/boundary.json
-# aws iam create-policy --policy-name VitalRhythmWorkloadBoundary --policy-document file://.scratch/deploy/boundary.json --profile vital-rhythm --region us-east-2
 ```
 
 ```powershell
@@ -176,7 +177,7 @@ $Assembly = (Resolve-Path .scratch).Path + '\deploy-assembly'
 Push-Location infrastructure
 npm ci --no-audit --no-fund; npm run build; npm run synth:local; npm test
 npx --no-install cdk synth VitalRhythm --profile vital-rhythm -c "reviewedOrigin=$Origin" --output $Assembly
-node -e "const t=require(process.argv[1]+'/VitalRhythm.template.json');const ok=Object.keys(t.Resources).length===31&&!t.Rules.NeverDeployFixture&&t.Resources.Api.Properties.CorsConfiguration.AllowOrigins[0]===process.argv[2];if(!ok)throw Error('Unexpected assembly');console.log('assembly ok')" $Assembly $Origin
+node -e "const t=require(process.argv[1]+'/VitalRhythm.template.json');const r=t.Resources;const pb=r.RuntimeRole.Properties.PermissionsBoundary?.['Fn::Join']?.[1]?.at(-1)??'';const ok=Object.keys(r).length===31&&!t.Rules.NeverDeployFixture&&r.Api.Properties.CorsConfiguration.AllowOrigins[0]===process.argv[2]&&pb.endsWith(':policy/VitalRhythmWorkloadBoundary');if(!ok)throw Error('Unexpected assembly');console.log('assembly ok')" $Assembly $Origin
 npx --no-install cdk diff VitalRhythm --profile vital-rhythm --app $Assembly
 Pop-Location
 ```
@@ -224,8 +225,8 @@ Notes. The CDK CLI has no --region flag, so AWS_REGION supplies CDK_DEFAULT_REGI
 
 | # | Decision or check | Why it cannot be closed here |
 | --- | --- | --- |
-| 1 | Choose option 1 (accident protection) or option 2 (boundary-enforced) for VitalRhythmCfnExecution. AdministratorAccess is not proposed | Security decision and IAM write |
-| 2 | If option 2, authorize the small CDK change setting RuntimeRole permissionsBoundary, its test update and creation of VitalRhythmWorkloadBoundary | Infrastructure code change outside the current authorization |
+| 1 | Resolved · option 2 selected by the PO. Approve creation of VitalRhythmWorkloadBoundary, then VitalRhythmCfnExecution from the bounded JSON (step B) | IAM writes |
+| 2 | Resolved · RuntimeRole permissionsBoundary implemented and verified locally | Live IAM evaluation remains for INFRA-T10 |
 | 3 | Accept the explicit uncertainties in section 3, or request a different validation path before the first deploy | Only a real deploy or account-level simulation resolves them |
 | 4 | Confirm Free plan eligibility of CloudFormation, S3, ECR, IAM, SSM, Lambda, API Gateway HTTP API, DynamoDB, Cognito Lite and Amplify Hosting | Not exposed through the read-only APIs used |
 | 5 | Create a budget or usage alert | Write operation. None exists |

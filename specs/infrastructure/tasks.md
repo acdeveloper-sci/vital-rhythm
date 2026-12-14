@@ -207,3 +207,16 @@ PO published f423d08 and requested final readiness corrections. No AWS writes, b
 - INFRA-TC16 now has static evidence as well as the readiness review. The decisions table in readiness section 6 lists ten PO items.
 
 Next action — PO decisions in readiness section 6. INFRA-T09, INFRA-T10 and F00-T17 remain gated.
+
+### Permissions boundary finalization · 2026-12-14 COT · Claude Code
+
+PO selected execution policy option 2. Local infrastructure change only. No IAM policy creation, bootstrap, deployment or AWS write.
+
+- Condition keys — the Service Authorization Reference shows iam:PermissionsBoundary on CreateRole, PutRolePolicy, DeleteRolePolicy, UpdateAssumeRolePolicy, UpdateRole, UpdateRoleDescription and DeleteRole. It is absent from TagRole and UntagRole, so the earlier draft would have always denied role tagging. These two moved to the unconditioned VitalRhythm-* statement. PassRole has no such key and stays limited to lambda.amazonaws.com. Regenerated [bounded policy](iam/VitalRhythmCfnExecution.bounded.json): 98 actions, all present, 4,708 characters.
+- CDK — [runtime.ts](../../infrastructure/src/runtime.ts) sets RuntimeRole permissionsBoundary to the account's VitalRhythmWorkloadBoundary. INFRA-TC06 requires it and rejects its removal. INFRA-TC16 pins the seven guarded actions, the guard ARN, the synthesized boundary and the inline-within-boundary actions and resources. Build, synth:local and test passed 7/7 (11.6 s including build).
+- Runtime unchanged — a diff with the previous synthesis changed only RuntimeRole, by adding PermissionsBoundary. Inline policy, trust, Lambda, outputs and rules are identical.
+- Read-only AWS — identity verified (suffix 5531, us-east-2, profile vital-rhythm). 14 roles, none matching VitalRhythm- in any case. No VitalRhythm* customer policies.
+- Production synthesis — with a placeholder account and origin: 31 resources and the boundary ARN on RuntimeRole. The updated step E assembly check passed the production assembly. It rejected a copy without the boundary, the local fixture and a different origin.
+- [Readiness](readiness.md) — sections 3, 5 B and E and 6 updated. The boundary policy is created before the execution policy, and step B refuses to continue if VitalRhythm-* roles already exist.
+
+Next action — PO approval of the IAM writes and the remaining section 6 checks. INFRA-T09, INFRA-T10 and F00-T17 remain gated.

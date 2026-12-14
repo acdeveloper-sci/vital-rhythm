@@ -75,12 +75,16 @@ test('INFRA-TC06 runtime policy is closed and transaction-only for writes',()=>{
   ]
   function audit(role){
     assert.deepEqual(role,{
+      PermissionsBoundary:join('arn:',ref('AWS::Partition'),':iam::',ref('AWS::AccountId'),':policy/VitalRhythmWorkloadBoundary'),
       AssumeRolePolicyDocument:{Version:'2012-10-17',Statement:[{Effect:'Allow',
         Principal:{Service:'lambda.amazonaws.com'},Action:'sts:AssumeRole'}]},
       Policies:[{PolicyName:'RuntimeAccess',PolicyDocument:{Version:'2012-10-17',Statement:statements}}],
     })
   }
   audit(props('RuntimeRole'))
+  const unbounded=structuredClone(props('RuntimeRole'))
+  delete unbounded.PermissionsBoundary
+  assert.throws(()=>audit(unbounded))
   for(const patch of [{Resource:'*'},{Action:['dynamodb:Scan']},{Condition:{}}]){
     const changed=structuredClone(props('RuntimeRole'))
     Object.assign(changed.Policies[0].PolicyDocument.Statement[1],patch)
@@ -156,12 +160,23 @@ test('INFRA-TC16 proposed execution policy matches the assembly and protects sta
   const pass=allows.find(s=>[].concat(s.Action).includes('iam:PassRole'))
   assert.deepEqual(pass.Condition,{StringEquals:{'iam:PassedToService':'lambda.amazonaws.com'}})
   const guard=bounded.Statement.find(s=>s.Sid==='RuntimeRoleWritesRequireWorkloadBoundary')
-  assert.ok(guard.Action.includes('iam:CreateRole')&&guard.Action.includes('iam:PutRolePolicy'))
-  assert.match(guard.Condition.StringEquals['iam:PermissionsBoundary'],/policy\/VitalRhythmWorkloadBoundary$/)
-  // The runtime role's inline grants must stay inside the boundary so option 2 changes no behaviour.
+  // Only actions whose request context carries iam:PermissionsBoundary (Service Authorization Reference).
+  // TagRole and UntagRole lack the key, so a StringEquals guard would always deny them.
+  assert.deepEqual(guard.Action,['iam:CreateRole','iam:PutRolePolicy','iam:DeleteRolePolicy',
+    'iam:UpdateAssumeRolePolicy','iam:UpdateRole','iam:UpdateRoleDescription','iam:DeleteRole'])
+  assert.equal(guard.Condition.StringEquals['iam:PermissionsBoundary'],'arn:aws:iam::<ACCOUNT>:policy/VitalRhythmWorkloadBoundary')
+  const open=bounded.Statement.find(s=>s.Sid==='RuntimeRoleLifecycleInlineOnly').Action
+  assert.ok(open.every(a=>!guard.Action.includes(a))&&open.includes('iam:TagRole'))
+  // Option 2 is implemented: the synthesized role names the same boundary the guard requires.
+  assert.equal(props('RuntimeRole').PermissionsBoundary['Fn::Join'][1].at(-1),':policy/VitalRhythmWorkloadBoundary')
+  // Runtime permissions stay unchanged: every inline grant lies inside the boundary's actions and resources.
   const inside=new Set(boundary.Statement.flatMap(s=>s.Action))
-  for(const s of props('RuntimeRole').Policies[0].PolicyDocument.Statement)
-    for(const a of [].concat(s.Action)) assert.ok(inside.has(a),a)
+  const runtime=props('RuntimeRole').Policies[0].PolicyDocument.Statement
+  for(const s of runtime) for(const a of [].concat(s.Action)) assert.ok(inside.has(a),a)
+  assert.deepEqual(runtime.filter(s=>s.Action.some(a=>a.startsWith('dynamodb:'))).map(s=>s.Resource['Fn::GetAtt'][0]),
+    ['Users','Users','Activities','Activities'])
+  assert.deepEqual(boundary.Statement.map(s=>s.Resource),['arn:aws:dynamodb:us-east-2:<ACCOUNT>:table/VitalRhythm-*',
+    'arn:aws:logs:us-east-2:<ACCOUNT>:log-group:VitalRhythm-*:log-stream:*'])
 })
 
 test('INFRA-TC11 INFRA-TC12 explicit CORS and demo throttle only',()=>{

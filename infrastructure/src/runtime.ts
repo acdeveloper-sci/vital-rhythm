@@ -21,6 +21,9 @@ export function runtime(stack: Stack, data: ReturnType<typeof tables>, auth: Ret
     Condition: { StringEquals: { 'dynamodb:EnclosingOperation': 'TransactWriteItems' } },
   })
   const role = new iam.CfnRole(stack, 'RuntimeRole', {
+    // Option 2 (PO, IMP-05.1): the execution policy only writes roles carrying this boundary.
+    permissionsBoundary: stack.formatArn({ service: 'iam', region: '', resource: 'policy',
+      resourceName: 'VitalRhythmWorkloadBoundary' }),
     assumeRolePolicyDocument: { Version: '2012-10-17', Statement: [{
       Effect: 'Allow', Principal: { Service: 'lambda.amazonaws.com' }, Action: 'sts:AssumeRole',
     }] },
