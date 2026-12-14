@@ -4,12 +4,12 @@ Read [repository instructions](../AGENTS.md) and the [SDD skill](../.agents/skil
 
 | ID | Feature | Priority | Planned directory | Specification | Implementation |
 | --- | --- | --- | --- | --- | --- |
-| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Backend approved · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend VERIFIED locally |
-| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Backend approved · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend VERIFIED locally |
-| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Backend approved · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend VERIFIED locally |
-| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Backend approved · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend VERIFIED locally |
+| F00 | Identity, authentication and personal profile | P0 | `F00-authentication-profile/` | Frontend draft · [Requirements](F00-authentication-profile/requirements.md) · [Design](F00-authentication-profile/design.md) · [Tasks](F00-authentication-profile/tasks.md) | Backend ACCEPTED locally, UI pending |
+| F01 | Physical activity logging | P0 | `F01-activity-logging/` | Frontend draft · [Requirements](F01-activity-logging/requirements.md) · [Design](F01-activity-logging/design.md) · [Tasks](F01-activity-logging/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
+| F02 | Personalized recommendation engine | P0 | `F02-recommendation-engine/` | Frontend draft · [Requirements](F02-recommendation-engine/requirements.md) · [Design](F02-recommendation-engine/design.md) · [Tasks](F02-recommendation-engine/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
+| F03 | Activity history and rhythm visualization | P0 | `F03-activity-history/` | Frontend draft · [Requirements](F03-activity-history/requirements.md) · [Design](F03-activity-history/design.md) · [Tasks](F03-activity-history/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
 | F04 | Contextual AI assistance | P1 | `F04-ai-insights/` | Planned | Not started |
-| F05 | Demo mode | P0 | `F05-demo-mode/` | Backend approved · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend VERIFIED locally |
+| F05 | Demo mode | P0 | `F05-demo-mode/` | Frontend draft · [Requirements](F05-demo-mode/requirements.md) · [Design](F05-demo-mode/design.md) · [Tasks](F05-demo-mode/tasks.md) | Domain ACCEPTED, backend ACCEPTED locally, UI pending |
 
 Coverage above is partial. Individual task states and PO acceptance belong in the corresponding task record.
 
@@ -129,10 +129,75 @@ Revised baseline: 13 backend requirements, 25 criteria, 11 tasks and 25 cases. F
 
 ### IMP-02.6 checkpoint · 2026-12-13
 
-**VERIFIED locally. Pending PO acceptance.** Backend additions cover 13 requirements, 25 criteria, 11 tasks and 25 linked cases. The complete trace covers 32 requirements, 62 criteria, 22 tasks and 62 cases. The accepted domain source and tests remain unchanged. Local revisions on develop follow the gate, with A at `eaabed4`, B at `11402bb`, C at `db5c4f4`, D at `ff64a25` and E in the commit containing this checkpoint.
+**VERIFIED locally on 2026-12-13. See acceptance below.** Backend additions cover 13 requirements, 25 criteria, 11 tasks and 25 linked cases. The complete trace covers 32 requirements, 62 criteria, 22 tasks and 62 cases. The accepted domain source and tests remain unchanged. Local revisions on develop follow the gate, with A at `eaabed4`, B at `11402bb`, C at `db5c4f4`, D at `ff64a25` and E in the commit containing this checkpoint.
 
 - **Reproduction.** From backend with CPython 3.13.13 on Windows, `uv lock --check --offline --python 3.13` resolved 33 packages. The full locked command above exited 0 with 44 existing tests (including F02-TC16 longitudinal and F02-TC17 sensitivity) plus 53 application tests. The network guard denies external socket connections and DNS in the tests, allowing Windows asyncio loopback. The authorized `uv add --python 3.13 boto3` used public package sources and fell back from hard links to copies. No new warning in the final suite.
 - **HTTP and OpenAPI.** [Contract checks](../backend/tests/application/test_contract.py) resolved local references in both schemas, normalized documentation and ordering, and checked disjoint union alternatives before treating anyOf as oneOf. All ten operations, seven paths, request limits, required parameters, security, media types, response codes and error schemas matched. All 13 published example payloads validated. The empty dashboard and stale-state error were also compared to HTTP results. Synthetic v2 events covered all eight protected operations. No additional scope is required in this version. The 403 response remains reserved for future policy or edge rejection. Disable infrastructure and local server access logs that expose concrete URLs. The application disables Mangum path logging.
 - **State and safety.** Boto3 Stubber validated scoped strong reads, continuation, exact transaction members, revision and confirmation conditions, retries and receipt reread. In-memory barriers exercised competing writes and injected failures including lost closure responses. Older receipts do not override new alarms. E1 assumes nondecreasing UTC, at most two dates of local reversal and no historical evaluation endpoint. Idempotency is limited to the latest successful write. No live transaction or authorizer claims.
 - **Consumer handoff.** The [contract](../docs/openapi.json) and [HTTP tests](../backend/tests/application/test_f00.py) are ready for a separately authorized frontend increment. Configure explicit method and route template keys at Gateway during future provisioning. Clients must never supply authorizer context. Future verified configuration must bind JWT_ISSUER, JWT_CLIENT_ID, JWT_AUDIENCE when aud is present, USERS_TABLE and ACTIVITIES_TABLE. Anonymous demo replay has no personal dependency. Refresh on successful writes and reconcile unknown outcomes before treating an alarm as closed.
-- **Remaining gate.** No local blocker. PO review and acceptance are next. Live JWT signature, invocation restriction, IAM, real DynamoDB isolation, capacity and concurrency, CORS, throttling, actual sessionStorage isolation and Linux ARM64 packaging remain unverified. No deployment or frontend implementation is included.
+- **Deferred checks.** Live JWT signature, invocation restriction, IAM, real DynamoDB isolation, capacity and concurrency, CORS, throttling, actual sessionStorage isolation and Linux ARM64 packaging remain unverified. No deployment or frontend implementation is included.
+
+### IMP-02 acceptance · 2026-12-14 COT
+
+**ACCEPTED by the PO for the locally verified scope at `16ecb2a`.** Independent review covered the published services, storage adapters, wire models, OpenAPI and regression tests. The recorded 97 passes, two existing deprecations, installation warning and local simulation limits stand. No new backend execution. Real JWT and Gateway enforcement, IAM, DynamoDB integration and concurrency, CORS, throttling, ARM64 packaging and deployment remain unverified. This decision excludes production and frontend acceptance.
+
+## IMP-03.1 · Frontend specification checkpoint · 2026-12-14 COT
+
+**DRAFT. PO review required before coding or delegation.** Scope is the Spanish public shell and functional fictional demo. The approved visual direction, accepted backend and its safety behaviour are inputs. Proposed implementation groups, test procedures and recovery choices are pending review. Personal authentication, real profile and complete personal history stay in IMP-04. P1, cloud operations and deployment are excluded.
+
+### Reading order
+
+1. [Visual specification](DESIGN.md) for the principal and any approved UI implementer.
+2. [Architecture, contracts and delegation](ui-integration.md) for component boundaries, typed client, session ownership and the proposed isolated assignment.
+3. Feature requirements, designs and task ledgers linked at the top. The source lines connect each requirement to the approved product and UX criteria. The per-feature tables continue both directions through criterion, task, test and evidence.
+4. [Browser protocol](browser-verification.md) for planned commands, real API scenarios, visual inspection and release criteria.
+
+### Coverage added
+
+| Feature | Requirements | Criteria / tests | Tasks | Scope |
+|---|---|---|---|---|
+| F00 | R05–08 | 8 / TC08–15 | T04–07 | Brand, welcome, navigation, fictional profile and acceptance checks |
+| F01 | R08–09 | 5 / TC14–18 | T05–06 | Conditional entries, correction, deletion and refresh |
+| F02 | R12–14 | 9 / TC25–33 | T08–10 | Recommendations, Insights, E1, gap and B3.3 |
+| F03 | R06–07 | 5 / TC10–14 | T05–06 | Rhythm, day detail and historical indicators |
+| F05 | R06–09 | 10 / TC10–19 | T05–08 | Selection, typed replay, session recovery and reset |
+
+| UX source | Local scope | Requirement links |
+|---|---|---|
+| UX-01 | Approved identity and hierarchy | F00-R05, F00-R06, F00-R08, F03-R06, F05-R06 |
+| UX-02 | Signature rhythm and detail | F00-R08, F03-R06, F03-R07 |
+| UX-03 | Reflow, navigation transition and overflow | F00-R06, F00-R08, F03-R06 |
+| UX-04 | Keyboard, contrast, targets and motion | F00-R05, F00-R06, F00-R08, F01-R08, F02-R13, F02-R14, F03-R06, F05-R06, F05-R09 |
+| UX-05 | Lucide and distinguishable custom glyphs | F00-R05, F00-R08, F03-R06 |
+| UX-06 | Local typography and fallback | F00-R05, F00-R08 |
+| UX-07 | Spanish and civil dates | F00-R07, F00-R08, F01-R08, F01-R09, F02-R12, F03-R06, F03-R07, F05-R07 |
+| UX-08 | Server-owned analytics, recommendations and safety | F00-R08, F01-R09, F02-R12, F02-R13, F02-R14, F03-R07, F05-R07, F05-R08 |
+| UX-09 | Demo journeys, profile and reset | F00-R06, F00-R07, F00-R08, F01-R08, F01-R09, F02-R12, F02-R13, F02-R14, F03-R07, F05-R06, F05-R08, F05-R09 |
+| UX-10 | Real Playwright actions and reviewed images | F00-R08 |
+
+UX-07 applies the two-week entry restriction only to anchored fictional replay. Personal recording remains unrestricted by the analysis window. UX-09 is explicitly partial until IMP-04. RNF01–04 cover visual usability, RNF05–08 cover isolation, privacy, feedback and deterministic availability, RNF09–11 address separation, reproducibility and bounded requests, RNF12–13 cover testing and image review. No cloud or account controls are accepted through this draft.
+
+### Proposed order after approval
+
+| Group | Order and dependency | Exit evidence |
+|---|---|---|
+| UI-A | F00-T04 → F00-T05 → F05-T05 | SFC typecheck, build, tokens and navigation smoke. Keep real-flow checks open. |
+| UI-B | F05-T06 → F05-T07 → F05-T08, integrating the selector | Regeneration, contract tests, isolated recovery and real initial replay |
+| UI-C | F03-T05 → F03-T06 → F01-T05 → F01-T06 | Integrated staff, history and activity interactions. F03-T06 needs F05-T08. |
+| UI-D | F02-T08 → F02-T09 → F02-T10, plus F00-T06 after profile data and home exist | Real scenario, safety, Insights and profile checks |
+| UI-E | F00-T07 joins F02-T10 and F00-T06 | Full build, linked browser regressions and actual review of responsive images |
+
+Default to sequential work. F05-T06 may start once F00-T04 is stable. With explicit approval, only F03-T05 may overlap F05-T07–08 after the component interface, shared controls, tokens and generated types are frozen. The lead integrates and verifies everything. No new branch or worktree is proposed.
+
+### Decisions for PO review
+
+- **Presentation.** Keep the reference composition with one live demo entry and informational personal-access text. Use an independent pristine Carlos preview for welcome, with an immediate CTA even if offline. This adds one bounded public replay on entry. For multiple sessions display the returned individual minute values, since Day has no daily minute total. This avoids a second analytics implementation. Retain the 860 px starting transition with content-driven reflow and the compact 320 px staff treatment.
+- **Architecture and tooling.** Approve hash navigation, app-owned composables, local type generation, checked decoding, the proposed development dependencies, licensed local font delivery and a separate locked Playwright package. No new production UI or state framework. Review the proposed 15-second request timeout with measured results.
+- **Isolation and recovery.** Approve explicit opt-in reload recovery with exclusive instance ownership, clean starts on ambiguous copies, in-memory fallback and stricter handling during uncertain safety changes. Preserve the backend log and original anchor rules. Never send personal data.
+- **Execution.** Approve the task groups and verification matrix separately from any authorization for one optional UI implementer. Nothing has been delegated.
+
+### Verification and next action
+
+Document checks ran from the repository root through `backend/.venv/Scripts/python.exe -X utf8 -B -` using in-memory assertions. The OpenAPI 0.2.0 reference at `16ecb2a` has seven paths, ten operations, 48 schemas and 13 validated examples. Checks passed for local links, Markdown tables, sensitive patterns, sequential IDs, bidirectional traces and acyclic task dependencies. A second pass matched every UX source to the index, checked RNF01–13, retained all existing trace rows and verified the contract blob and specification-only file set. The draft adds 15 requirements, 37 criteria, 15 tasks and 37 cases, bringing totals to 47 requirements, 99 criteria, 37 tasks and 99 cases. All 22 earlier tasks are accepted within their original scopes. All 15 frontend tasks are PENDING.
+
+This increment changes specifications only. No dependency installation, implementation, backend test rerun, browser execution, visual inspection of a Vue implementation, deployment or live verification. No current documentation blocker. Next action is PO review of this draft. F00-T04 is the first implementation task only after authorization.

@@ -176,3 +176,59 @@ Each row uses the setup and expected result in [requirements](requirements.md). 
 | F02-TC22 | F02-R10-AC04 | Report prior, current, severe then prior. Reload after midnight, profile, exercise, rest, edits, deletion, mild and gap answers. Verify severity, urgent copy and isolation. |
 | F02-TC23 | F02-R10-AC05 | Reject missing, false, extra, wrong-date, absent episode and stale commands. Race two closures and report vs closure. Inject failed and uncertain commits, retry with original receipt. Inspect retained state. |
 | F02-TC24 | F02-R10-AC06 | Close with each independent restriction and with eligible activity. Check today, tomorrow, reactivation and demo reset. |
+
+## IMP-03.1 — Frontend design
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+[Requirements](requirements.md) · [Task ledger](tasks.md) · [OpenAPI 0.2.0](../../docs/openapi.json)
+
+### F02-R12 · Decision presentation
+
+Use the same confirmed Decision object in SuggestionPanel and InsightsView. Render the target_date as “Para mañana” with its full date relative to D. Label an anchored past example explicitly. Show reason via the backend explanation, never raw codes. Use focus labels Suave, Habitual, Recuperación and Variedad. Preserve the order of questions, restrictions and precautions. Display server strings as text, never HTML. Identify the main action by the discriminated kind.
+
+| Decision | Content and invariant |
+|---|---|
+| activity | Localized activity, supplied focus, explanation and precautions. If both duration fields exist and restrictions are empty, show visible minutes once as “Referencia histórica” with “Es una idea, no una indicación.” Retain exact historical_minutes unchanged. Do not duplicate a reference already in the explanation. |
+| rest | Render the rest explanation and reason. Never convert a suggestion to a logged rest or show a suggested duration. |
+| caution | Present explanation, questions and required precautions. Offer clarification or correction only when applicable. Never infer a replacement activity. |
+
+Insights uses the same explanation and selected supplied factors such as sessions, active_days and recent_intense. Keep days_since_activity qualified as time since a registered session. Show only present facts. No invented inference from silence, prediction, diagnosis, model internals, chat or generative button. Link back to the one live question owner. Reject inconsistent pairs, unsafe activity during an alarm, malformed question locators or incompatible closure guidance before publication. Never patch a response by inventing a value.
+
+### F02-R13 · Clarifications
+
+Use DemoAnswer with op answer and exactly one CheckIn, always reference_date=D. Keep a visible question and explicit submit. Cancelling preserves the gate. No answer selected by default.
+
+- For kind discomfort render the server question verbatim. Send its activity_id, original_date, revision, reply resolved / present / increased from “Ya no las siento”, “Todavía las siento”, “Han aumentado”. First answer uses replace_today=false. Offer correction from both the question and the matching mild Record, even if a resolved answer removed the question. An existing confirmation on D requires “¿Reemplazar la respuesta de hoy?” and deliberate confirmation before replace_today=true. A previous-day answer is never replaced by a same-day command. A conflict without an identifiable existing answer requires a refresh, never guess a target. No calendar-based expiry or client-side resolution.
+- For kind gap display the provided question and send return for “Hice una pausa” or missing_logs for “Faltan registros”. Offer “Completar registros” where appropriate. After history changes render only current questions. Never infer a break from missing dates.
+- Independent moderate, severe, effort, gap and insufficient-history restrictions survive as returned. No clearance for moderate/severe self-report. The demo has one anchored D. Multi-day retention and off-window locators remain covered by backend tests and contract fixtures, outside real anchored browser replay.
+
+### F02-R14 · Persistent alarm safety
+
+Keep “Comunicar señal de alarma” reachable independently of a suggestion. Support prior (“Anterior”), current (“Actual”) and severe (“Grave”) as explicit choices with no preselection. Send kind alarm and signal only in addition to D. No questionnaire, clinical text or identifiers. Display the returned alarm_notice and precaution text, giving urgent attention priority. Allow reporting a stronger signal during an episode. No timer, rest, later exercise, edit, deletion or other answer implies closure.
+
+| State | Required interaction |
+|---|---|
+| inactive | No closure button. Preserve unrelated restrictions and the report action. |
+| active | Announce the alarm before normal content on every active screen. Keep the precaution visible before “Cerrar señal de alarma”. Suppress all exercise suggestions and historical guidance, including cached Insights. Logging past facts remains distinct. |
+| closed_today | Show the returned notice. Retain independent restrictions. If activity is supplied, require gentle, post_closure_today, no_progression and both minute fields absent. A new report supersedes closure immediately upon confirmation. |
+
+Closure uses a separate dialog with two independent unchecked boxes, “Recibí orientación favorable de un profesional de salud para retomar la actividad física.” and “Ahora no presento la señal de alarma que comuniqué.” Explain “Este cierre se basa en tus declaraciones y no constituye una autorización médica.” Retain urgent guidance before the action. Do not imply professional verification. Submit kind alarm_closure with professional_guidance=true and signal_absent=true only on explicit confirmation. Clear both controls on cancellation, completion or reopening.
+
+Freeze actionable advice immediately on a pending safety change. On rejected or uncertain report or closure, display “No pudimos confirmar el cambio. Mantén las precauciones.” For a pending report preserve appropriate urgency even if the previous snapshot was inactive. No pending dialog can dismiss urgent attention. Retry only the same candidate deliberately. Reconcile against [the replay owner](../F05-demo-mode/design.md). A demo closure requires a matching success with closed_today. An invalid response, conflict or reload of the prior active log cannot count as closure. Never show a stale exercise idea while a new adverse report remains unresolved. A confirmed reset starts a pristine fictional scenario, never a medical clearance.
+
+### Frontend verification cases
+
+Use [the browser protocol](../browser-verification.md) and the linked criterion as the observable pass condition. Isolated fault cases supplement actual integrated flows.
+
+| Case | Criterion | Setup and action |
+|---|---|---|
+| F02-TC25 | F02-R12-AC01 | Compare Carlos, Elena and Luis decision fields in Inicio and Insights to each real response. Verify absence of chat requests and advice generated by the client. |
+| F02-TC26 | F02-R12-AC02 | Check Carlos after deleting T30, Elena at baseline and a 27.5/28 duration contract fixture. Feed unpaired or restricted minutes in isolated tests. Reject invalid advice. |
+| F02-TC27 | F02-R13-AC01 | Create two mild rows, skip then answer one, edit and delete it. Verify other question and original locator. Exercise an older locator in an isolated contract test. |
+| F02-TC28 | F02-R13-AC02 | Send present, cancel replacement, then explicitly resolve on D and reopen from the record with increased. Check replace_today and suppression. Reject obsolete locator after an edit. |
+| F02-TC29 | F02-R13-AC03 | Branch Luis from reset for both answers. Delete oldest walk. Edit Elena’s latest discomfort to moderate and severe separately. Inspect restrictions and no clearance option. |
+| F02-TC30 | F02-R14-AC01 | Report prior, current, severe then prior. Reload, change history and inspect precautions everywhere. Assert no restored duration or suggestion. |
+| F02-TC31 | F02-R14-AC02 | Cancel closure and reopen. Try each checkbox alone and keyboard activation. Both checked plus submit must produce one matching answer. Inspect request and notice. |
+| F02-TC32 | F02-R14-AC03 | Close on Carlos, check gentle without minutes, report again. Repeat with unresolved mild and moderate reports, Elena’s effort and Luis’s gap. Verify independent gates survive. |
+| F02-TC33 | F02-R14-AC04 | Interrupt both report and closure, including after upstream success. Try conflict, delayed response after exit and deliberate retry. Assert the safety barrier and no false confirmation. |

@@ -64,3 +64,33 @@ Each row uses the setup and expected result in [requirements](requirements.md). 
 | F03-TC07 | F03-R04-AC01 | Stub: place the only old tai chi and a mild report on the final Query page. Resolve the report and verify eligibility. Assert no scan, range truncation or cross-user key. |
 | F03-TC08 | F03-R04-AC02 | Stub: change Users version between reads twice, simulate a failed page, malformed record and exhausted budget. Check 409 or 503 with no dashboard. |
 | F03-TC09 | F03-R05-AC01 | HTTP: reuse F03-TC01–06, compare all fields including measured versus applicable counts, absent distance, last-day details and day order. Recheck after edit, move and delete. |
+
+## IMP-03.1 — Frontend design
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+[Requirements](requirements.md) · [Task ledger](tasks.md) · [OpenAPI 0.2.0](../../docs/openapi.json)
+
+### F03-R06 · RhythmStrip and DayDetail
+
+Implement the [signature component](../DESIGN.md) with the [shared props and event](../ui-integration.md). Each Day is keyed by date. Preserve server order, state, sessions, rests and all entries including mixed days. Controlled selectedDate belongs to the parent. Selecting a day updates the in-page region without a fetch or navigation. Show “Descanso registrado” for each rest, “Sin información” only for an unknown day, session minutes per entry and all supplied perceptions. “Añadir un registro” opens [F01](../F01-activity-logging/design.md) at the selected date. A preview is explicitly illustrative and has no inert button semantics.
+
+### F03-R07 · Consistent projections
+
+Inicio shows the server range, greeting with fictional alias, latest recorded date with all its entries, total.minutes, total.sessions, active_days and types as supplied. The number of observed types may be rendered as the length of the returned distinct list. No order within a date implies a time of day. Put [the safety panel](../F02-recommendation-engine/design.md) in the reserved column or accessible mobile position.
+
+Historial uses exactly the same version. Expose total time, sessions, active_days, rest_days and unknown_days. Label rest_entries separately from days. List all four by_type totals, including zeros, observed types and descriptive trailing_run and longest_run without targets or rewards. Use server minutes as labelled values, not a new score. Where measured is positive show km and “Distancia registrada en … de … sesiones” with measured and applicable. Missing means “Sin distancia registrada” for applicable sessions, otherwise omit. Render km with Spanish decimal separator without losing digits.
+
+Show groups newest day first with stable actions per Record. Keep selection on refresh only if the same instance and day remain. Do not merge entries from earlier versions. Empty means no entries in the returned fortnight, including rests. Explain “No hay registros en estas dos semanas.” Offer registration. Keep the fourteen unknown dates and the actual guidance. Failed loading has its own retry state. No personal history pagination until IMP-04.
+
+### Frontend verification cases
+
+Use [the browser protocol](../browser-verification.md) and the linked criterion as the observable pass condition. Isolated fault cases supplement actual integrated flows.
+
+| Case | Criterion | Setup and action |
+|---|---|---|
+| F03-TC10 | F03-R06-AC01 | Inspect Carlos’s two sessions on Dec 2, rests on Dec 3 and 9 and missing Dec 6. Add rest to an active day and verify all entries, active state and legend. |
+| F03-TC11 | F03-R06-AC02 | Click or tab through all 14 buttons and select via Space/Enter. Test dense stacks and six-digit minutes at 320. Inspect labels, highlighted date, selection and full detail. |
+| F03-TC12 | F03-R07-AC01 | Assert all fixture numbers against the oracle and API, including the four rows and continuity fields. Compare home and history after every mutation. |
+| F03-TC13 | F03-R07-AC02 | Add a 1.25 km walk to an unmeasured walking day and one rest. Check km and measured/applicable against response, mixed state and separate edit/delete targets. |
+| F03-TC14 | F03-R07-AC03 | Remove all four Luis rows, inspect 14 unknown days, use add from one day, move it and change profile by new selection. Compare with a failed initial load. |

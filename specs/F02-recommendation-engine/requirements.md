@@ -143,3 +143,47 @@ When guidance is delivered, the adapter shall expose facts, stable reason codes 
 | Criterion | Given | When | Then |
 |---|---|---|---|
 | F02-R11-AC01 | Each gate, tie and duration case | Serialize twice with the same inputs | Identical recommendation, factual Spanish explanation and precautions. Historical and visible minutes paired or both omitted. No internal weights or diagnostic claims |
+
+## IMP-03.1 — Frontend increment
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+As a visitor, I want tomorrow’s suggestion explained and any reported restriction respected across all demo views.
+
+[Shared visual specification](../DESIGN.md) · [Integration](../ui-integration.md) · [Browser gate](../browser-verification.md)
+
+## F02-R12 — Guidance and deterministic Insights
+
+Source — F02, HC01–HC07, F05.03, UX-07, UX-08, UX-09, RNF04, RNF08
+
+When a dashboard is available, Inicio and Insights shall present the same server decision without creating advice.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F02-R12-AC01 | Activity, rest and caution | Inspect both views before and after replay | Target date, focus, explanation, precautions, factors and questions agree with the response. No generated copy, scoring or chat controls. |
+| F02-R12-AC02 | Paired, absent or malformed duration | Refresh and change scenarios | Use only returned visible minutes as a historical reference when eligible. Both fields absent means no duration. Invalid pairs or unsafe decisions fail closed. |
+
+## F02-R13 — E1 and gap answers
+
+Source — F02, F02-R10, HC01, HC03, HC05, HC07, UX-04, UX-08, UX-09, RNF02, RNF04, RNF08
+
+When clarification is required, the UI shall submit the explicit reply for the correct question and current anchor.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F02-R13-AC01 | Mild questions including multiple records | Reply, edit and remove a report | Original date, ID, revision and D match the addressed question. Silence never resolves it. A changed revision never reuses the answer. |
+| F02-R13-AC02 | An existing answer on D | Attempt a different answer, cancel then confirm | No implicit replacement. Only explicit confirmation sends replace_today true. A conflict or stale identity cannot unblock advice. |
+| F02-R13-AC03 | Gap or independent moderate/severe restriction | Choose each gap branch or revisit a restricted record | Return and missing logs stay distinct. No invented recovery, automatic duration or release action for moderate/severe reports. |
+
+## F02-R14 — Explicit alarm lifecycle
+
+Source — F02, F02-R10, HC01, HC02, HC07, B3.3, UX-04, UX-08, UX-09, RNF02, RNF04, RNF06, RNF08
+
+When a fictional alarm is reported or closed, the UI shall preserve server precedence and conservative guidance until confirmation.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F02-R14-AC01 | Inactive or active episode | Report prior, current, severe, lower severity and unrelated changes | The active state and precautions remain visible across routes and reload. No exercise or duration. Urgent guidance precedes closure controls. |
+| F02-R14-AC02 | Active alarm | Open, cancel, try zero or one declaration, then affirm both | Two initially unchecked declarations and separate submit. Only both true can send closure. Explain the absence of medical authorization. |
+| F02-R14-AC03 | Closure accepted | Inspect activity and independent holds, then report again | Only a matching closed_today response confirms closure. Gentle activity has no duration. Other restrictions persist. A new alarm restores priority. |
+| F02-R14-AC04 | Report or closure pending, rejected, interrupted or stale | Navigate, retry or receive late data | Do not claim success or display stale exercise. Keep precautions and explicit recovery until the matching outcome is established. |

@@ -51,17 +51,17 @@ The [locked regression](../README.md) passed for the domain scope.
 
 **PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
-Implementation authorized. Acceptance pending. Verify dependencies in order. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
+Backend tasks accepted locally on 2026-12-14. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
 
 ## F01-T03 — Implement versioned creation and owner-scoped pages
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F00-T02, F01-T02
 - Scope — IMP-02.3. Complete when each linked local case passes and evidence is recorded.
 
 ## F01-T04 — Implement conditional edits, atomic moves and deletes
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F01-T03
 - Scope — IMP-02.3. Complete when each linked local case passes and evidence is recorded.
 
@@ -87,4 +87,44 @@ On develop, Windows / Python 3.13, ran `uv run --locked --offline --python 3.13 
 
 ### Final backend checkpoint · 2026-12-13
 
-VERIFIED locally in IMP-02.6 on develop. The final `uv run --locked --offline --python 3.13 pytest -q` from backend passed all 97 tests, including every linked local case above. See the [index](../README.md) for group revisions, combined command results, parity and limitations. Live validation remains deferred. No local blockers. Await PO acceptance.
+VERIFIED locally in IMP-02.6 on develop. The final `uv run --locked --offline --python 3.13 pytest -q` from backend passed all 97 tests, including every linked local case above. See the [index](../README.md) for group revisions, combined command results, parity and limitations. Live validation remains deferred. No local blockers. See acceptance below.
+
+### IMP-02 acceptance · 2026-12-14 COT
+
+**ACCEPTED by the PO for the locally verified scope at `16ecb2a`.** Independent review covered the published services, storage adapters, wire models, OpenAPI and regression tests. The recorded 97 passes, two existing deprecations, installation warning and local simulation limits stand. No new backend execution. Real JWT and Gateway enforcement, IAM, DynamoDB integration and concurrency, CORS, throttling, ARM64 packaging and deployment remain unverified. This decision excludes production and frontend acceptance.
+
+## IMP-03.1 — Frontend tasks
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+[Requirements](requirements.md) · [Cases](design.md) · [Commands and evidence protocol](../browser-verification.md) · [Integration and ownership](../ui-integration.md)
+
+Use the locked build, live preview and real backend in the linked protocol. Targeted selector commands below run from repository root after tooling exists. Include the isolated contract suite from UI-B. Early checks can use isolated components. Dependencies refer to available implemented interfaces with passing checks for that stage. Keep incomplete cases open and repeat all integrated assertions at UI-E before marking a task VERIFIED. PO acceptance pending for each task.
+
+## F01-T05 — Build the conditional entry form, date shortcuts and accessible validation
+
+- State — PENDING
+- Depends on — F03-T06, F01-T04
+- Scope — UI-C. ActivityForm, ActivityTypePicker, DurationField, SegmentedControl and draft preview. Complete when the mapped criteria below pass.
+- Verification — `npm --prefix tests/e2e run test:browser -- --grep "F01-TC14|F01-TC15|F01-TC16"` with the mapped scenarios and visual checks.
+
+## F01-T06 — Integrate CRUD, locator checks, success and conflict recovery
+
+- State — PENDING
+- Depends on — F01-T05
+- Scope — UI-C. form route, confirmation, history actions and refresh through the replay owner. Complete when the mapped criteria below pass.
+- Verification — `npm --prefix tests/e2e run test:browser -- --grep "F01-TC17|F01-TC18"` with the mapped scenarios and visual checks.
+
+### Frontend trace and evidence
+
+| Requirement | Criterion | Task | Test | Evidence |
+|---|---|---|---|---|
+| F01-R08 | F01-R08-AC01 | F01-T05 | F01-TC14 | Not run |
+| F01-R08 | F01-R08-AC02 | F01-T05 | F01-TC15 | Not run |
+| F01-R08 | F01-R08-AC03 | F01-T05 | F01-TC16 | Not run |
+| F01-R09 | F01-R09-AC01 | F01-T06 | F01-TC17 | Not run |
+| F01-R09 | F01-R09-AC02 | F01-T06 | F01-TC18 | Not run |
+
+### IMP-03.1 checkpoint · 2026-12-14 COT
+
+Drafted F01-R08, F01-R09 and mapped 5 criteria to cases and pending tasks. [Index](../README.md) records document checks and open decisions. No implementation, browser, accessibility or visual results yet. Await PO specification approval. First feature task after approval and prerequisites is F01-T05.

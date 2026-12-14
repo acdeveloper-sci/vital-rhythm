@@ -84,3 +84,44 @@ Each row uses the setup and expected result in [requirements](requirements.md). 
 | F05-TC07 | F05-R04-AC01 | HTTP: load each v1 scenario at 2026-12-13, verify every locator, then replay add, replace, remove, mild and gap actions. Repeat without credentials after simulated midnight. |
 | F05-TC08 | F05-R05-AC01 | App: fail on any storage or credential lookup. Send two independent logs in alternating order, include a bearer header and repeat in a fresh process. |
 | F05-TC09 | F05-R05-AC02 | HTTP: probe 32 and 33 actions (demo_operation_limit), alarm report, closure, reactivation and reset, wrong scenario/version, foreign row, duplicate add, malformed decimal, personal fields and forged fictional label. Verify sanitized responses. |
+
+## IMP-03.1 — Frontend design
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+[Requirements](requirements.md) · [Task ledger](tasks.md) · [OpenAPI 0.2.0](../../docs/openapi.json)
+
+### F05-R06 · Welcome and selection
+
+Use [the shell](../F00-authentication-profile/design.md). Label choices “Carlos · Rutina variada”, “Elena · Prudencia” and “Luis · Pausa en los registros” in order for DEMO-01 through DEMO-03. These are navigation labels only. The backend supplies the profiles and rows. Show “Modo demostración” throughout, “Usa solo datos ficticios” on entry and forms, and a clear exit. No personal forms or account simulation.
+
+### F05-R07–R09 · Session transitions
+
+Implement the [request protocol, storage policy and interfaces](../ui-integration.md) as one root-owned state machine. A selected fixture and a logged change are never fetched independently. Use phase idle → loading → ready, ready → submitting → ready and any current request → failed. Changing scenario is explicit and invalidates old ownership. A failed selection may retry or return. Failed writes retain the committed snapshot and the unsaved candidate separately. Report safety uncertainty above all other content. Do not restore stale guidance when the old log is reread. Retry has no automatic side effects.
+
+| Intent | Request | Success |
+|---|---|---|
+| Select or resume | Unanchored empty log for new selection, validated anchored log for explicit recovery | Commit D, profile and dashboard, open requested valid view |
+| Add, edit, delete | One [F01 intent](../F01-activity-logging/design.md) appended to the successful prefix | Replace all views. Use server locators exactly. |
+| Clarify, report or close | One [F02 answer](../F02-recommendation-engine/design.md) appended | Check returned state before showing success. Acknowledgement belongs to personal mode. |
+| Reset | Confirm “¿Restablecer la demostración? Se perderán los cambios de este ejemplo.” Send [] at same anchor | Clear transient inputs, selection, guards and prior operations. Return to Inicio. |
+| Exit | Confirm loss of edits, no API call | Clear local instance, focus welcome and reject late completions. |
+
+Use state_version only as a count check alongside request identity. Two branches of a fictional log can have identical lengths. At 32 operations permit reset, exit and read-only inspection. Never remove earlier answers to make space. Privacy and isolation include independent empty starts for new tabs and an explicit recovery policy for copied storage. All browser proofs belong to [UI-E](../browser-verification.md).
+
+### Frontend verification cases
+
+Use [the browser protocol](../browser-verification.md) and the linked criterion as the observable pass condition. Isolated fault cases supplement actual integrated flows.
+
+| Case | Criterion | Setup and action |
+|---|---|---|
+| F05-TC10 | F05-R06-AC01 | Enter without credentials, use all three labelled choices with pointer and keyboard and verify matching real scenario ID, badge, return and exit. |
+| F05-TC11 | F05-R07-AC01 | Observe initial POST and subsequent replay including a simulated midnight. Check request field allowlist, actual encoded size, fixed zone and unchanged anchor. |
+| F05-TC12 | F05-R07-AC02 | Run isolated consumer cases for wrong fixture/version, fictional=false, personal ID, partial timeline, unsafe decision, wrong count, bad date and stale epoch. Verify no publication. |
+| F05-TC13 | F05-R07-AC03 | Separate actual 409 and 422 from injected HTTP and transport failures. Inspect safe alert, retry, field association and absence of raw payloads. |
+| F05-TC14 | F05-R08-AC01 | Delay a response, submit twice, then exit and select a new instance. Release the old response after the new one, including equal log lengths. Check busy state and storage. |
+| F05-TC15 | F05-R08-AC02 | Drop a successful upstream reply. Compare confirmed prefix before and after retry and captured request bytes. One appended operation only. |
+| F05-TC16 | F05-R08-AC03 | Perform 32 valid additions. Inspect state at 31 and 32. Test blocked action, direct excessive API replay, reset and restored controls. |
+| F05-TC17 | F05-R09-AC01 | Run same-tab reload, opener, noopener, duplicate-copy, competing lock, corrupted envelope and denied storage branches. Check independence after changes in both contexts. |
+| F05-TC18 | F05-R09-AC02 | Cancel reset, fail a reset after edits and an alarm, then confirm successfully. Compare pristine dashboard, original D and empty log with the initial response. |
+| F05-TC19 | F05-R09-AC03 | Exit with a pending change, revisit via Back and start the same and another scenario. Verify no inherited operations, no late flash and no personal endpoint calls. |

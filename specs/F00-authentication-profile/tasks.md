@@ -2,23 +2,23 @@
 
 **PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
-Implementation authorized. Acceptance pending. Verify dependencies in order. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
+Backend tasks accepted locally on 2026-12-14. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
 
 ## F00-T01 — Define HTTP validation, error mapping and the trusted principal dependency
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — None
 - Scope — IMP-02.2. Complete when each linked local case passes and evidence is recorded.
 
 ## F00-T02 — Implement conditional profile service and Users adapter
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F00-T01
 - Scope — IMP-02.2. Complete when each linked local case passes and evidence is recorded.
 
 ## F00-T03 — Check contract parity, isolation and backend regression
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F01-T04, F02-T07, F03-T04, F05-T04
 - Scope — IMP-02.6. Complete when each linked local case passes and evidence is recorded.
 
@@ -50,4 +50,61 @@ Based on ff64a25. Initial `pytest -q --tb=short tests/application/test_contract.
 
 ### Final backend checkpoint · 2026-12-13
 
-VERIFIED locally in IMP-02.6 on develop. The final `uv run --locked --offline --python 3.13 pytest -q` from backend passed all 97 tests, including every linked local case above. See the [index](../README.md) for group revisions, combined command results, parity and limitations. Live validation remains deferred. No local blockers. Await PO acceptance.
+VERIFIED locally in IMP-02.6 on develop. The final `uv run --locked --offline --python 3.13 pytest -q` from backend passed all 97 tests, including every linked local case above. See the [index](../README.md) for group revisions, combined command results, parity and limitations. Live validation remains deferred. No local blockers. See acceptance below.
+
+### IMP-02 acceptance · 2026-12-14 COT
+
+**ACCEPTED by the PO for the locally verified scope at `16ecb2a`.** Independent review covered the published services, storage adapters, wire models, OpenAPI and regression tests. The recorded 97 passes, two existing deprecations, installation warning and local simulation limits stand. No new backend execution. Real JWT and Gateway enforcement, IAM, DynamoDB integration and concurrency, CORS, throttling, ARM64 packaging and deployment remain unverified. This decision excludes production and frontend acceptance.
+
+## IMP-03.1 — Frontend tasks
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+[Requirements](requirements.md) · [Cases](design.md) · [Commands and evidence protocol](../browser-verification.md) · [Integration and ownership](../ui-integration.md)
+
+Use the locked build, live preview and real backend in the linked protocol. Targeted selector commands below run from repository root after tooling exists. Include the isolated contract suite from UI-B. Early checks can use isolated components. Dependencies refer to available implemented interfaces with passing checks for that stage. Keep incomplete cases open and repeat all integrated assertions at UI-E before marking a task VERIFIED. PO acceptance pending for each task.
+
+## F00-T04 — Establish the SFC build, locked tools, tokens, fonts, BrandLockup, ActivityGlyph and shared controls
+
+- State — PENDING
+- Depends on — F00-T03
+- Scope — UI-A. frontend package, Vite, TypeScript, styles, assets and tests/e2e harness. Complete when the mapped criteria below pass.
+- Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC08|F00-TC09|F00-TC10"` with the mapped scenarios and visual checks.
+
+## F00-T05 — Build welcome and accessible navigation with a guarded route map
+
+- State — PENDING
+- Depends on — F00-T04
+- Scope — UI-A. AppShell, Welcome, AppNavigation, status and focus management. Complete when the mapped criteria below pass.
+- Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC11|F00-TC12"` with the mapped scenarios and visual checks.
+
+## F00-T06 — Present the fictional profile and bind reset and exit
+
+- State — PENDING
+- Depends on — F05-T08, F03-T06
+- Scope — UI-D. DemoProfile and session actions, without authentication UI. Complete when the mapped criteria below pass.
+- Verification — `npm --prefix tests/e2e run test:browser -- --grep "F00-TC13"` with the mapped scenarios and visual checks.
+
+## F00-T07 — Run the complete local integration and accessibility gate
+
+- State — PENDING
+- Depends on — F00-T06, F02-T10
+- Scope — UI-E. all affected views, tests/e2e, visual inspection, regression results and shared ledgers. Complete when the mapped criteria below pass.
+- Verification — `npm --prefix tests/e2e run test:browser` plus review of all required images and logs.
+
+### Frontend trace and evidence
+
+| Requirement | Criterion | Task | Test | Evidence |
+|---|---|---|---|---|
+| F00-R05 | F00-R05-AC01 | F00-T04 | F00-TC08 | Not run |
+| F00-R05 | F00-R05-AC02 | F00-T04 | F00-TC09 | Not run |
+| F00-R05 | F00-R05-AC03 | F00-T04 | F00-TC10 | Not run |
+| F00-R06 | F00-R06-AC01 | F00-T05 | F00-TC11 | Not run |
+| F00-R06 | F00-R06-AC02 | F00-T05 | F00-TC12 | Not run |
+| F00-R07 | F00-R07-AC01 | F00-T06 | F00-TC13 | Not run |
+| F00-R08 | F00-R08-AC01 | F00-T07 | F00-TC14 | Not run |
+| F00-R08 | F00-R08-AC02 | F00-T07 | F00-TC15 | Not run |
+
+### IMP-03.1 checkpoint · 2026-12-14 COT
+
+Drafted F00-R05, F00-R06, F00-R07, F00-R08 and mapped 8 criteria to cases and pending tasks. [Index](../README.md) records document checks and open decisions. No implementation, browser, accessibility or visual results yet. Await PO specification approval. First feature task after approval and prerequisites is F00-T04.

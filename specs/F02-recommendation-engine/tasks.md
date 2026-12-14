@@ -125,17 +125,17 @@ F02-T02 verified after correction.
 
 **PO approved B1–B5 including revised B3.3 on 2026-12-13.** [OpenAPI contract](../../docs/openapi.json) · [Scope and decisions](../README.md#backend-decisions)
 
-Implementation authorized. Acceptance pending. Verify dependencies in order. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
+Backend tasks accepted locally on 2026-12-14. Each task includes its mapped tests. [Requirements](requirements.md) · [Design](design.md)
 
 ## F02-T06 — Deliver recommendations and bounded check-in writes
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F01-T04, F03-T03, F02-T04
 - Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
 
 ## F02-T07 — Render Spanish explanations and precautions from domain decisions
 
-- State — VERIFIED
+- State — ACCEPTED
 - Depends on — F02-T06
 - Scope — IMP-02.4. Complete when each linked local case passes and evidence is recorded.
 
@@ -163,4 +163,55 @@ On develop, Windows / Python 3.13, ran `uv run --locked --offline --python 3.13 
 
 ### Final backend checkpoint · 2026-12-13
 
-VERIFIED locally in IMP-02.6 on develop. The final `uv run --locked --offline --python 3.13 pytest -q` from backend passed all 97 tests, including every linked local case above. See the [index](../README.md) for group revisions, combined command results, parity and limitations. Live validation remains deferred. No local blockers. Await PO acceptance.
+VERIFIED locally in IMP-02.6 on develop. The final `uv run --locked --offline --python 3.13 pytest -q` from backend passed all 97 tests, including every linked local case above. See the [index](../README.md) for group revisions, combined command results, parity and limitations. Live validation remains deferred. No local blockers. See acceptance below.
+
+### IMP-02 acceptance · 2026-12-14 COT
+
+**ACCEPTED by the PO for the locally verified scope at `16ecb2a`.** Independent review covered the published services, storage adapters, wire models, OpenAPI and regression tests. The recorded 97 passes, two existing deprecations, installation warning and local simulation limits stand. No new backend execution. Real JWT and Gateway enforcement, IAM, DynamoDB integration and concurrency, CORS, throttling, ARM64 packaging and deployment remain unverified. This decision excludes production and frontend acceptance.
+
+## IMP-03.1 — Frontend tasks
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+[Requirements](requirements.md) · [Cases](design.md) · [Commands and evidence protocol](../browser-verification.md) · [Integration and ownership](../ui-integration.md)
+
+Use the locked build, live preview and real backend in the linked protocol. Targeted selector commands below run from repository root after tooling exists. Include the isolated contract suite from UI-B. Early checks can use isolated components. Dependencies refer to available implemented interfaces with passing checks for that stage. Keep incomplete cases open and repeat all integrated assertions at UI-E before marking a task VERIFIED. PO acceptance pending for each task.
+
+## F02-T08 — Render the exact decision in Inicio and Insights
+
+- State — PENDING
+- Depends on — F01-T06, F02-T07
+- Scope — UI-D. SuggestionPanel, InsightsView, supported reason labels and safety guard shared by both views. Complete when the mapped criteria below pass.
+- Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC25|F02-TC26"` with the mapped scenarios and visual checks.
+
+## F02-T09 — Bind discomfort replies, explicit replacement and gap clarification
+
+- State — PENDING
+- Depends on — F02-T08
+- Scope — UI-D. question components, row correction control and answer intents. Complete when the mapped criteria below pass.
+- Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC27|F02-TC28|F02-TC29"` with the mapped scenarios and visual checks.
+
+## F02-T10 — Integrate alarm reporting, closure, urgent notices and uncertain outcomes
+
+- State — PENDING
+- Depends on — F02-T09
+- Scope — UI-D. SafetyDialog, shared alert, guarded session recovery and cross-view regression. Complete when the mapped criteria below pass.
+- Verification — `npm --prefix tests/e2e run test:browser -- --grep "F02-TC30|F02-TC31|F02-TC32|F02-TC33"` with the mapped scenarios and visual checks.
+
+### Frontend trace and evidence
+
+| Requirement | Criterion | Task | Test | Evidence |
+|---|---|---|---|---|
+| F02-R12 | F02-R12-AC01 | F02-T08 | F02-TC25 | Not run |
+| F02-R12 | F02-R12-AC02 | F02-T08 | F02-TC26 | Not run |
+| F02-R13 | F02-R13-AC01 | F02-T09 | F02-TC27 | Not run |
+| F02-R13 | F02-R13-AC02 | F02-T09 | F02-TC28 | Not run |
+| F02-R13 | F02-R13-AC03 | F02-T09 | F02-TC29 | Not run |
+| F02-R14 | F02-R14-AC01 | F02-T10 | F02-TC30 | Not run |
+| F02-R14 | F02-R14-AC02 | F02-T10 | F02-TC31 | Not run |
+| F02-R14 | F02-R14-AC03 | F02-T10 | F02-TC32 | Not run |
+| F02-R14 | F02-R14-AC04 | F02-T10 | F02-TC33 | Not run |
+
+### IMP-03.1 checkpoint · 2026-12-14 COT
+
+Drafted F02-R12, F02-R13, F02-R14 and mapped 9 criteria to cases and pending tasks. [Index](../README.md) records document checks and open decisions. No implementation, browser, accessibility or visual results yet. Await PO specification approval. First feature task after approval and prerequisites is F02-T08.

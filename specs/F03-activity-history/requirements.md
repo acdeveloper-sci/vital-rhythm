@@ -72,3 +72,34 @@ When a valid snapshot is available, the service shall return exactly fourteen lo
 | Criterion | Given | When | Then |
 |---|---|---|---|
 | F03-R05-AC01 | Mixed, empty and partially measured histories | GET dashboard before and after corrections | Expose alarm state, closure notice when applicable and B3.3 suppression. Daily and aggregate values match the accepted domain for the same version and local date |
+
+## IMP-03.1 — Frontend increment
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+As a visitor, I want to inspect a fortnight at a glance and open the exact day behind each mark.
+
+[Shared visual specification](../DESIGN.md) · [Integration](../ui-integration.md) · [Browser gate](../browser-verification.md)
+
+## F03-R06 — Mi ritmo de actividad
+
+Source — F03.01–02, F03.05–06, UX-01, UX-02, UX-03, UX-04, UX-05, UX-07, RNF01, RNF02, RNF03
+
+When a timeline is supplied, the rhythm shall expose fourteen chronological, selectable civil days on two seven-day staffs.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F03-R06-AC01 | Mixed dates, multiple sessions, rest and missing dates | Inspect both weeks and legend | Shapes, labels and colours identify sessions. Mixed remains active, moon denotes explicit rest, dotted empty mark means missing. All entries are reachable. |
+| F03-R06-AC02 | Pointer and keyboard at narrow and wide widths | Select any day including a crowded day and a missing day | Selected state, full date and exact details agree. All fourteen controls are usable without horizontal scrolling or relying on colour. |
+
+## F03-R07 — Home and activity history
+
+Source — F01.06, F03.01–06, F05.03, UX-02, UX-07, UX-08, UX-09, RNF03, RNF04, RNF07, RNF08
+
+When the session changes, Inicio and Historial shall expose the same server timeline and its indicators.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F03-R07-AC01 | Three baseline profiles | Inspect headline, totals and distribution | Minutes, sessions, active days, rest days, rest entries, unknown dates and observed types agree with the API. All four distribution rows and descriptive continuity are available. |
+| F03-R07-AC02 | Partly measured travel and a date with rest and exercise | Select a row and inspect measurements | Show known km with measured/applicable coverage. Omitted km is never zero. Each record maps to its own actions. |
+| F03-R07-AC03 | No records or a changed selected date | Delete entries, reload, switch scenario | Empty, unknown and unavailable are distinct. No stale details or invented totals. Adding from a selected day uses that day. |

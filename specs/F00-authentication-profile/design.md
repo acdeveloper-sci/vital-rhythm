@@ -71,3 +71,32 @@ Each row uses the setup and expected result in [requirements](requirements.md). 
 | F00-TC05 | F00-R03-AC01 | HTTP + stub: submit ana, age 68, walk and America/Bogota, then empty preferences and UTC. Verify created_at preserved, current zone used and other subjects unchanged. |
 | F00-TC06 | F00-R03-AC02 | App + stub: synchronize two writes after read with different values. Assert conditional expressions and reread. Retry with outdated version. Check missing profile on dependent routes. |
 | F00-TC07 | F00-R04-AC01 | Contract: normalize references and compare methods, security, parameters, field constraints, examples and error/status sets. Exercise representative payloads against runtime responses and check the deployment import graph excludes test doubles. |
+
+## IMP-03.1 — Frontend design
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+[Requirements](requirements.md) · [Task ledger](tasks.md) · [OpenAPI 0.2.0](../../docs/openapi.json)
+
+### F00-R05–R06 · Shell and movement
+
+Apply [visual tokens, layout and interaction states](../DESIGN.md) through BrandLockup, AppShell, AppNavigation, DemoTag, ActivityGlyph, StatusNotice, FormField and ConfirmDialog. Keep Welcome and ScenarioSelector outside the authenticated shell. Use the [hash route table](../ui-integration.md) and one main landmark. The welcome button must be a native focusable control above decorative layers. Use pointer-events none on overlapping ornamental SVG. Route on one activation without relying on document-level event dispatch. Keep access usable if the preview is unavailable. Replace prototype account actions with plain “El acceso personal aún no está disponible.” Avoid promises of time savings.
+
+### F00-R07–R08 · Profile and release checks
+
+DemoProfile reads profile.display_name, age, preferred_activities and timezone from the confirmed DemoResult. Translate activity codes consistently, show “Perfil ficticio” and “Usa solo datos ficticios.” Do not infer email or account state. Delegate “Restablecer demostración” and “Salir de la demostración” to [F05](../F05-demo-mode/design.md). Every protected flow, including account editing and password recovery, is deferred. The integration owner enforces [the browser gate](../browser-verification.md) across features and records unresolved findings.
+
+### Frontend verification cases
+
+Use [the browser protocol](../browser-verification.md) and the linked criterion as the observable pass condition. Isolated fault cases supplement actual integrated flows.
+
+| Case | Criterion | Setup and action |
+|---|---|---|
+| F00-TC08 | F00-R05-AC01 | Compare the brand, welcome columns, ruled measures, recommendation and rhythm to the reference at both widths. Record deviations by screen. |
+| F00-TC09 | F00-R05-AC02 | Inspect font requests, computed family, weights and Spanish accents. Block font files separately and repeat navigation with fallback. |
+| F00-TC10 | F00-R05-AC03 | Inspect all four glyphs, moon and empty state in colour and grayscale. Tab, hover, press and disable controls. Measure foreground/background pairs and hit areas. |
+| F00-TC11 | F00-R06-AC01 | Fresh context at 320 and 1024. Check the hit target at the button centre. Click normally. Repeat via Tab then Enter and Space separately. Assert one selector, including when preview fails. |
+| F00-TC12 | F00-R06-AC02 | Navigate all destinations, open add and cancel, use Back/Forward, then exit and Back. Sweep 859, 860 and 861. Check one reachable navigation and focus destination. |
+| F00-TC13 | F00-R07-AC01 | For all three, compare Perfil to the successful payload. Inspect network for personal calls. Use its reset and exit controls. |
+| F00-TC14 | F00-R08-AC01 | Run the full reflow and accessibility matrix in the browser protocol, including real focus traversal with sticky bars, dialogs and error summaries. |
+| F00-TC15 | F00-R08-AC02 | From fresh locked dependencies check generated types, typecheck, build, run the real suite, inspect all required screenshots and record pass/fail and pending manual checks. |

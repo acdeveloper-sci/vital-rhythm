@@ -84,3 +84,39 @@ Each row uses the setup and expected result in [requirements](requirements.md). 
 | F01-TC11 | F01-R06-AC01 | Stub: return three Query pages with a service page smaller than requested. Traverse with limit 2, test an empty page, changed range, stale version and foreign locator. Verify ExclusiveStartKey always uses the caller’s partition. |
 | F01-TC12 | F01-R07-AC01 | App + stub: inspect source Delete and destination Put with Users update in one transaction. Inject occupied destination, stale source and transient cancellation. Assert 409 or 503 as specified and unchanged original. |
 | F01-TC13 | F01-R07-AC02 | HTTP + stub: check revision mismatch, wrong date and fresh missing locator. Verify confirmation invalidation on edit and removal on delete, then recompute dashboard. |
+
+## IMP-03.1 — Frontend design
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+[Requirements](requirements.md) · [Task ledger](tasks.md) · [OpenAPI 0.2.0](../../docs/openapi.json)
+
+### F01-R08 · ActivityForm
+
+Use the [form composition](../DESIGN.md) with date, Hoy/Ayer shortcuts, ActivityTypePicker, DurationField, optional distance, two segmented radio groups and a read-only preview of the actual draft. Give each group a legend. Provide direct minute input alongside step and preset buttons, never clamping silently. No free text or personal context. No unselected perception becomes a default answer. Edit uses the selected Record. Restore the exact original values including omitted distance.
+
+| Label and wire type | Conditional fields | Validation |
+|---|---|---|
+| Caminata walk, Trote suave light_jog | Minutes, effort, discomfort, optional distance | Integer 1–999999 minutes. Optional km is positive decimal text up to 999999.999 with at most three fractional digits. Accept a single comma or point then normalize to point, without floating-point conversion. Reject zero, exponent, sign, ambiguous separators and invalid leading zeros. |
+| Calistenia calisthenics, Tai-chi tai_chi | Minutes, effort, discomfort | Clear distance on transition. Never submit it. |
+| Descanso rest | Only activity_date and activity_type | Remove all physical controls, errors, draft values and wire keys on transition. |
+
+Send Suave, Normal, Intenso as gentle, normal, intense. Map Ninguna, Leve, Moderada, Intensa to none, mild, moderate, severe. Show the precautionary context for moderate or intense discomfort, never an automatic clearance control. Blank optional km is omitted. Validate required fields and [civil dates](../ui-integration.md) before sending. Use “Escribe los minutos como número entero positivo.” or a field-specific equivalent. Server validation remains authoritative.
+
+### F01-R09 · Edit, move and delete
+
+Compose DemoAdd with op add and entry. For DemoEdit use op edit with a full replacement entry and the original locator even when the date changes. DemoRemove uses op delete and the same locator. Parent owns the initial locator until response, never generates IDs or increments revisions. Require explicit “Guardar cambios” for edits and inline “¿Eliminar este registro?” identifying date and type with Cancelar and Eliminar. Cancellation and Escape do not append. Revalidate the locator against the current snapshot before dispatch. Stop and refresh on mismatch.
+
+Delegate each intent to [F05](../F05-demo-mode/design.md). Update Inicio, Historial and Insights together after success. On edit focus the changed day, on deletion focus the surviving day heading. “Actividad guardada”, “Cambios guardados” or “Registro eliminado” appears only after confirmation. Offer “Ver historial”, “Volver al inicio” and, after creation, “Registrar otra”. Remove stale check-in controls when the corresponding entry disappears or changes. Leave all safety decisions to [F02](../F02-recommendation-engine/design.md).
+
+### Frontend verification cases
+
+Use [the browser protocol](../browser-verification.md) and the linked criterion as the observable pass condition. Isolated fault cases supplement actual integrated flows.
+
+| Case | Criterion | Setup and action |
+|---|---|---|
+| F01-TC14 | F01-R08-AC01 | Submit each physical type and rest. Start with a measured walk, switch to Tai-chi then rest. Inspect last operation and visible fields. Repeat with missing perceptions. |
+| F01-TC15 | F01-R08-AC02 | At D=2026-12-13 check Nov 30, Nov 29, Dec 12–14 and shortcuts. Include leap dates and month/year rollover in calendar tests. Reload after simulated midnight. |
+| F01-TC16 | F01-R08-AC03 | Try minutes 0, 1, 999999, 1000000, 2.5 and empty. Try km blank, 0, 0,001, 999999.999, 1.0001 and 1e2. Inspect wire and invalid-submit request counts. |
+| F01-TC17 | F01-R09-AC01 | Execute Carlos sequence in browser protocol. Separately move a same-day row to D−1 and verify ID, revision, new date, untouched sibling, cancelled delete then confirmed removal. |
+| F01-TC18 | F01-R09-AC02 | Delay POST and activate submit twice with pointer/Enter. Interrupt, retry, then provoke invalid_replay with an obsolete revision. Inspect log length, corrected draft and announcements. |

@@ -72,3 +72,57 @@ When anonymous requests interleave, the service shall isolate changes and reject
 |---|---|---|---|
 | F05-R05-AC01 | Two sessions on one baseline | Interleave edits then reset one | Other responses unchanged, original restored at anchored D. Zero personal adapter calls |
 | F05-R05-AC02 | Untrusted payloads | Exceed each limit or inject a fixture, owner, unknown operation or stale locator | 413 for excess bytes, 422 demo_operation_limit above 32 operations, 422 for invalid structure, 409 for invalid replay state. No partial success. Demo follows B3.3 including explicit closure and reset |
+
+## IMP-03.1 — Frontend increment
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+As a visitor, I want to explore each fictional scenario, retry safely and start over without affecting another tab.
+
+[Shared visual specification](../DESIGN.md) · [Integration](../ui-integration.md) · [Browser gate](../browser-verification.md)
+
+## F05-R06 — Scenario selection
+
+Source — F05.01–03, F05.06, UX-01, UX-04, UX-09, RNF04, RNF06
+
+When demo entry opens, the selector shall offer exactly the three approved fictional scenarios without authentication.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F05-R06-AC01 | Welcome or new selection | Choose each profile and return | Carlos, Elena and Luis select DEMO-01, DEMO-02 and DEMO-03 respectively. Only fictional inputs are requested. Active screens identify demo mode. |
+
+## F05-R07 — Typed replay boundary
+
+Source — F05.02–04, F05-R04, UX-07, UX-08, RNF05, RNF06, RNF08, RNF09, RNF11
+
+When the UI loads or changes a demo, the client shall send a bounded public request and validate the response against the pinned contract.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F05-R07-AC01 | Initial selection and subsequent replay | Inspect requests and dates over midnight | Use public POST, version 1, IANA zone and ordered log. Capture server D once, then send it unchanged. No credential or personal data. |
+| F05-R07-AC02 | Malformed, mismatched or incomplete response | Resolve a request | Reject the whole candidate. Keep confirmed state, show safe Spanish feedback and protect pending restrictions. |
+| F05-R07-AC03 | HTTP failure, network interruption or timeout | Inspect feedback and retry | Distinguish actionable field, replay conflict, size/limit, transient and unknown errors. Never echo unsafe details or auto-append. |
+
+## F05-R08 — Last successful state
+
+Source — F05.03–05, F05-R04, UX-08, UX-09, RNF04, RNF07, RNF08, RNF11
+
+When operations compete or fail, the session shall publish only the latest valid result for the active instance.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F05-R08-AC01 | Concurrent intentions | Submit twice, cancel or switch while delayed | One outstanding change. A late success or failure cannot mutate a newer instance or clear its pending status. |
+| F05-R08-AC02 | Unsuccessful candidate | Retry after failure and inspect stored history | Replay identical ordered candidate once. No speculative write to confirmed storage. A successful retry advances exactly one operation. |
+| F05-R08-AC03 | 31, 32 or more changes | Commit last allowed change and attempt another | Show limit feedback, preserve reading, reset and exit. No 33rd submission. Recognize demo_operation_limit independently of local checks. |
+
+## F05-R09 — Instance lifecycle
+
+Source — F05.01, F05.05–06, F05-R05, UX-04, UX-09, RNF04, RNF05, RNF06, RNF07
+
+When browser contexts or scenarios change, the UI shall isolate fictional histories and make recovery explicit.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F05-R09-AC01 | Valid, missing, copied or inaccessible storage | Reload, duplicate, open another tab or deny storage | Only an eligible same-session recovery can restore after validation. Independent opens start clean. No automatic use of inherited edits or cross-tab effects. |
+| F05-R09-AC02 | Edited session | Cancel reset, fail reset, then successfully reset | Preserve the confirmed state until success. Empty log at original D restores pristine scenario, including alarm state and operation budget. |
+| F05-R09-AC03 | Active or pending session | Exit, use Back and reselect | Drop local session, transient answers and prior responses. New selection starts unanchored and pristine. No personal storage or identity access. |

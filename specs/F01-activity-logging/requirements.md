@@ -95,3 +95,34 @@ When a mutation targets an existing record, the service shall match its original
 |---|---|---|---|
 | F01-R07-AC01 | Concurrent edit, date move and deletion | Submit with identical starting version and revision | One winner. A move preserves ID, increments revision and leaves exactly one key. A cancelled transaction changes neither table |
 | F01-R07-AC02 | Deletion, stale retry and recreation | Correct same-day fields, delete and re-add identical content | Receipt replay never repeats the write. Fresh record has a different ID and no inherited answer |
+
+## IMP-03.1 — Frontend increment
+
+**IMP-03.1 draft · 2026-12-14 COT · PO approval pending.** Only the public demo and shared presentation are in scope. Personal authentication and complete personal flows belong to IMP-04. F04 generation and deployment are excluded. Earlier acceptance applies only to the preceding increments.
+
+As a visitor, I want to record and correct fictional activities without losing an earlier entry or accidentally entering real personal information.
+
+[Shared visual specification](../DESIGN.md) · [Integration](../ui-integration.md) · [Browser gate](../browser-verification.md)
+
+## F01-R08 — Conditional demo entry
+
+Source — F01.01–04, F05.04, UX-04, UX-07, UX-09, RNF02, RNF04, RNF06
+
+When a visitor prepares a fictional record, the form shall submit only applicable, valid Entry fields.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F01-R08-AC01 | Each activity and explicit rest | Switch types before saving | Physical types require duration, effort and discomfort. Only walking and jogging allow optional distance. Rest sends date and type alone. Hidden inputs never leak. |
+| F01-R08-AC02 | Anchored session near midnight | Pick Hoy, Ayer, D−13, D−14, invalid leap day and D+1 | Only real dates D−13 through D pass in demo. Spanish labels retain the same civil day across reload and zone differences. |
+| F01-R08-AC03 | Duration and optional distance | Exercise valid boundaries and malformed numbers | Positive whole minutes and positive decimal text respect wire bounds. Inline Spanish errors identify fields and prevent requests. Valid omission sends no null. |
+
+## F01-R09 — Activity revisions and feedback
+
+Source — F01.04–06, F05.04, UX-07, UX-08, UX-09, RNF04, RNF07, RNF08
+
+When a visitor commits a change, the UI shall update every dependent view from the same successful replay.
+
+| Criterion | Given | When | Then |
+|---|---|---|---|
+| F01-R09-AC01 | Two sessions on one day | Add, edit one, move it and remove it after confirmation | Stable ID and current original date/revision target one row. Both views, totals and guidance update once. Cancel and declined delete do nothing. |
+| F01-R09-AC02 | Pending or rejected write | Double submit, disconnect, retry or return a conflict | One candidate per intent. Preserve valid log, field draft and actionable error. No early success, silent retarget or duplicate entry. |
