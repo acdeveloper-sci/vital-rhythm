@@ -62,7 +62,7 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 
 ## INFRA-T08 — Review local readiness
 
-- State — PENDING
+- State — VERIFIED
 - Depends on — INFRA-T07
 - Scope — INFRA-E · Run the local verification plan and submit a sanitized review packet.
 - Verification — Follow [INFRA-R08 cases](design.md#verification-cases) in the order below.
@@ -102,8 +102,8 @@ Order — INFRA-B T01, INFRA-C T02 and T04 before T03 then T05–06, INFRA-D T07
 | INFRA-R06 | INFRA-R06-AC02 | INFRA-T06 | INFRA-TC12 | Local | Pass locally · INFRA-C below |
 | INFRA-R07 | INFRA-R07-AC01 | INFRA-T07 | INFRA-TC13 | Local | Pass locally · INFRA-D below |
 | INFRA-R07 | INFRA-R07-AC02 | INFRA-T07 | INFRA-TC14 | Local | Pass locally · INFRA-D below |
-| INFRA-R08 | INFRA-R08-AC01 | INFRA-T08 | INFRA-TC15 | Local + readiness review | Not run |
-| INFRA-R08 | INFRA-R08-AC02 | INFRA-T08 | INFRA-TC16 | Local + readiness review | Not run |
+| INFRA-R08 | INFRA-R08-AC01 | INFRA-T08 | INFRA-TC15 | Local + readiness review | Pass locally · INFRA-E below |
+| INFRA-R08 | INFRA-R08-AC02 | INFRA-T08 | INFRA-TC16 | Local + readiness review | Documented with explicit PO blockers · [readiness](readiness.md) |
 | INFRA-R09 | INFRA-R09-AC01 | INFRA-T09 | INFRA-TC17 | Authorized deployment | Not run |
 | INFRA-R09 | INFRA-R09-AC02 | INFRA-T09 | INFRA-TC18 | Authorized deployment | Not run |
 | INFRA-R10 | INFRA-R10-AC01 | INFRA-T10 | INFRA-TC19 | Authorized live | Not run |
@@ -154,3 +154,36 @@ PO authorized the narrow transport correction in assignment 18 continuation. Imp
 - INFRA-TC14 — hosted output contains only index.html, assets and fonts. Bundle includes the configured API and pool values and excludes loopback, harness, synthetic token, mock, Playwright, amplify_outputs, private key, access key and identity pool value markers. Direct #/demo navigation and reload work. #/historial without data resolves to the selector. The hosted gate accepted valid inputs and rejected localhost, trailing slash, wrong region, empty pool and extra key.
 - First run failed one Claude assertion that rejected the SDK property name identityPoolId. Narrowed it to a configured identity pool value. Rerun 3/3 in 6.6 s. Reviewed 320 and 1280 welcome, Carlos after reset, synthetic error and unavailable captures in .scratch/hosted/review. No clipping or identity change observed.
 - F00-TC39 — [baseline.spec.ts](../../tests/e2e/contract/baseline.spec.ts) keeps the 289b1e6 comparison of every original test and runner file, backend, OpenAPI blob, bundle markers and dependencies. Its infrastructure freeze now compares 289b1e6 with d783fef, the last approved pre-implementation checkpoint, because INFRA-T01–T06 changed infrastructure under separate approval. The authorized frontend changes do not touch frozen files or dependencies.
+
+### INFRA-E checkpoint · 2026-12-14 COT · Claude Code
+
+Local gate executed by Claude Code on application content identical to 94a3942. Windows x64, Python 3.13.13, uv 0.12.3, Node 24.18.0, npm 11.16.0, Playwright 1.66.0 with the project browser cache .scratch/browsers. Loopback listeners: uvicorn 8000, frontend preview 4173, personal harness 4174, hosted variants 4175 and 4176.
+
+| Check | Command | Result | Elapsed |
+| --- | --- | --- | --- |
+| INFRA-R01 packaging | backend/.venv/Scripts/python.exe -B -u scripts/package_lambda.py | 19 pins, 2,732 files, 21,376,727 / 34,213,268 bytes, SHA-256 9592f2e7…5643 identical to Codex, single AArch64 native library | 19.8 s, verified wheel cache |
+| Package tests | backend/.venv/Scripts/python.exe -B scripts/test_package_lambda.py | 2/2 | 1.5 s |
+| CDK | npm --prefix infrastructure run build, run synth:local, test | Exit 0, 31 resources, 6/6 | 12.5 s |
+| Backend | uv lock --check --offline then uv run --locked --offline --python 3.13 pytest -q | 33 packages, 97/97, same two deprecations | 8.9 s |
+| Frontend | npm --prefix frontend run api:check, typecheck, build | Pass | 1.4 s, 3.6 s, 1.8 s |
+| Contracts incl. F00-TC39 | npm --prefix tests/e2e run test:contract | 22/22 | 18.8 s |
+| Browser, first unfiltered run | npm --prefix tests/e2e run test:browser | 64/65 | 68.9 s |
+| Browser, second unfiltered run | same | 65/65 | 75.9 s |
+| Hosted INFRA-TC13–14 | npx --no-install playwright test hosted/ --workers=1 from tests/e2e | 3/3 | 7.4 s |
+
+- Regression identities — 97 + 22 + 65 = 184 original identities plus 3 new hosted cases and 6 infrastructure cases. Only the F00-TC39 infrastructure line changed, as recorded in INFRA-D.
+- Intermittent failure — the first browser run failed F05-TC20 F05-TC21 F00-TC29 F02-TC39 in personal.spec.ts. Playwright reported that a dialog had already been handled while the test clicked nav to personal views. An earlier p.once('dialog') handler stays registered when a view raises no dialog, then two handlers race on a later dialog. The path is the personal harness with relative replay, untouched by INFRA-T07. Isolated repeat-each=3 failed once in three. The unchanged test was not modified or retried in place. The second full run passed 65/65. Record as a pre-existing test race for a separately approved fix.
+- Bundle — local frontend/dist passed the F00-TC39 marker scan. Hosted output passed INFRA-TC14.
+- Readiness — read-only AWS diagnostics and the bootstrap and deployment packets are in [readiness](readiness.md). Standard bootstrap is absent. The account is on the Free plan with credits and no budget. Lambda concurrency is 10.
+- Not claimed — native ARM64 execution, Lambda import, real Cognito, Gateway JWT, CORS, IAM evaluation, DynamoDB behaviour, Amplify origin and HTTPS demo recovery all remain for INFRA-T09–T10 and F00-T17.
+
+### Cross-agent attribution · 2026-12-14 COT
+
+| Item | Implemented by | Verified by |
+| --- | --- | --- |
+| INFRA-T01 packaging | Codex, f0480a1 | Codex, then Claude Code reproduction above |
+| INFRA-T02–T06 CDK stack | Codex, committed by Claude Code as f05ff85 without source change | Codex, then Claude Code rerun before commit and in INFRA-E |
+| INFRA-T07 transport, hosted gate, tests, F00-TC39 scope | Claude Code, 94a3942 | Claude Code |
+| INFRA-T08 gate and readiness packets | Claude Code | Claude Code. PO review pending |
+
+Next action — PO review of the readiness packet and decisions in its section 4. INFRA-T09 bootstrap and deployment, INFRA-T10 and F00-T17 remain gated. No push, main integration or acceptance.

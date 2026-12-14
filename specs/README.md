@@ -276,3 +276,7 @@ Infrastructure is a separate delivery workstream. [Requirements](infrastructure/
 ### IMP-05.1 · Local implementation · 2026-12-14 COT
 
 PO approved d783fef and authorized INFRA-T01–08 including the narrow demo transport correction. [Packaging checkpoint](infrastructure/tasks.md) recorded before stack work. INFRA-T01 VERIFIED statically. Next T02 and T04. Live and deployment gates remain closed.
+
+### IMP-05.1 · Local readiness gate · 2026-12-14 COT
+
+Cross-agent continuation. Codex implemented INFRA-T01–T06. Claude Code resumed read-only, reran and committed T02–T06 at f05ff85, implemented INFRA-T07 at 94a3942 and executed the INFRA-T08 gate. INFRA-T01–T08 are VERIFIED locally. The 184 regression identities passed: 97 backend, 22 contract and 65 browser on the second unfiltered run after one pre-existing personal dialog race. Also passed: 6 infrastructure and 3 hosted cases. [Tasks and evidence](infrastructure/tasks.md) · [Readiness, bootstrap and deployment packets](infrastructure/readiness.md). Next action is PO review and the section 4 decisions. Bootstrap, deployment, INFRA-T09–T10 and F00-T17 remain gated.
