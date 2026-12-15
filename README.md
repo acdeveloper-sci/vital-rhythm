@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/ritmo-vital-logo.png" alt="Ritmo Vital" width="260"></p>
+<p align="center"><img src="assets/ritmo-vital-logo.png" alt="Ritmo Vital 60+" width="260"></p>
 
-# Ritmo Vital
+# Ritmo Vital 60+
 
 **Your companion for staying active.**
 

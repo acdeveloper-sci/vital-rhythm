@@ -1,6 +1,6 @@
-<p align="center"><img src="assets/ritmo-vital-logo.png" alt="Ritmo Vital" width="260"></p>
+<p align="center"><img src="assets/ritmo-vital-logo.png" alt="Ritmo Vital 60+" width="260"></p>
 
-# Ritmo Vital
+# Ritmo Vital 60+
 
 **Tu compañero para mantenerte en movimiento.**
 
@@ -114,3 +114,20 @@ Consulta las [especificaciones](specs/README.md) para conocer los requisitos y c
 ## Hackathon
 
 Desarrollado para el Hackathon AWS Código Facilito 2026, categoría impacto social, equipo Z668. Un MVP de desarrollo individual centrado en autonomía, orientación comprensible y uso responsable de tecnología en la nube.
+
+## Autor
+
+**Adolfo J. Cardozo S.**
+
+Computación científica · Inteligencia artificial aplicada · Desarrollo de software
+
+Creador y desarrollador de Ritmo Vital.
+
+Participación individual — Equipo Z668  
+AWS Hackathon 2026 · Código Facilito
+
+[Sitio web](https://acscicomp.com) · [GitHub](https://github.com/acdeveloper-sci)
+
+## Licencia
+
+Este proyecto se distribuye bajo la [licencia MIT](LICENSE).
