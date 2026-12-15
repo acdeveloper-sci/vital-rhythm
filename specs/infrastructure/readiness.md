@@ -305,3 +305,28 @@ aws amplifygen3 env get --app ritmo-vital --env production --profile vital-rhyth
 After P6, stop and report the origin. Steps E (production synthesis, assembly check and `cdk diff`) are read-only and follow at once. Step F (backend deploy), G (smoke), H–I (real SPA publication) each need the separate approval already defined in section 5.
 
 Rollback for P1–P6 if a step fails: report before any retry. The budget is deleted with delete-budget. The policies are deleted with delete-policy, and only while unattached. Bootstrap follows section 2. The Amplify app is deleted only with PO approval. None of these deletions touches persistent data.
+
+## 8. Bootstrap failure isolation · 2026-12-15 UTC
+
+**Smoke evidence.** PO authorized two disposable stacks, each with a single AWS::CloudFormation::WaitConditionHandle (no cost). Identity …5531, us-east-2, Free plan ACTIVE. The public AWS Health feed listed 2 events, UAE and Bahrain, and none for CloudFormation or Ohio.
+
+| Test | Request id | Start (UTC) | Result |
+| --- | --- | --- | --- |
+| VitalRhythm-Smoke-ChangeSet, CREATE change set, not executed | 089fe966-09c7-43ec-bc05-9dc7fbbedd33 | 00:31:52 | Within 20 s: CREATE_COMPLETE / AVAILABLE, no StatusReason, 1 change "Add Handle", hooks PLANNED with 0 hooks |
+| VitalRhythm-Smoke-Direct, create-stack | 3904ca53-eda6-40fd-891e-1f0eedb694fd | 00:31:53 | CREATE_COMPLETE at 00:31:59, Handle created |
+
+Both stacks were deleted after verification (DELETE_COMPLETE, 0 remaining). CDKToolkit, the budget and the policies were untouched. All 9 bootstrap resource types are LIVE in the registry; AWS::IAM::Policy is NON_PROVISIONABLE, the normal state for that legacy type.
+
+**Interpretation.** A general CloudFormation failure is ruled out. A general change-set failure is ruled out for a minimal template. Account ineligibility for CloudFormation itself is ruled out. The failure is specific to the bootstrap change set: its template or the way it is requested. The failed CDK change sets differ from the smoke change set in three ways. They use the 27.8 kB bootstrap template, with 9 resource types including IAM, ECR, S3, KMS conditions and SSM. They pass 13 parameters and the IAM and auto-expand capabilities. And CDK always sets IncludeNestedStacks true. A service restriction on one of those resource types under the Free plan remains possible but unproven. A restricted service would normally fail with an explicit error rather than a 40-minute Internal Failure.
+
+**Next discriminating tests (proposal, not authorized).** Each is a disposable, non-executed CREATE change set that is then deleted. None creates resources.
+
+1. The smoke template with `--include-nested-stacks`. This isolates the CDK flag.
+2. The bootstrap template and the exact 13 parameters, without `--include-nested-stacks`. This isolates the template.
+3. Only if 2 also fails: bisect the bootstrap template by resource family (IAM roles and policies; S3 and policy; ECR; KMS-conditional resources; SSM).
+
+**Alternative procedure (prepared, not executed).**
+
+- *Bootstrap without deleting CDKToolkit.* CloudFormation accepts a new CREATE change set on a stack in REVIEW_IN_PROGRESS. If test 1 implicates IncludeNestedStacks, create the bootstrap change set directly with the AWS CLI, using the same template (`cdk bootstrap --show-template`, version 34), the same 13 parameters recorded from the failed change set (CloudFormationExecutionPolicies VitalRhythmCfnExecution, FileAssetsBucketKmsKeyId AWS_MANAGED_KEY, PublicAccessBlockConfiguration true, Qualifier hnb659fds, empty trust lists), CAPABILITY_NAMED_IAM, tag Project=VitalRhythm, and no nested-stack flag. Then review the change set and execute it only with PO approval. Verification as in step C.
+- *Application stack.* CDK change-set deploys always set IncludeNestedStacks. If that flag is the cause, the reviewed assembly can be deployed with `cdk deploy --app <assembly> --method=direct`, supported by CLI 2.1149.0, keeping asset publishing, the bootstrap version check and the cfn-exec role. The change-set review is replaced by `cdk diff --app <assembly> --no-change-set`, a template diff, plus the existing assembly assertions. This loses CloudFormation's server-side replacement preview, a reduction in review depth that the PO must accept explicitly. The alternative is a CLI-created change set without the flag, using the template and assets that `cdk deploy --method=prepare-change-set` would publish. That alternative needs further verification.
+- *If test 2 fails.* The cause is the template or a service restriction. Escalate to AWS Support with the two failed change-set ids and times, and do not work around it.
