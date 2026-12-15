@@ -166,6 +166,12 @@
       }
     },
     {
+      "Sid": "TagHttpStageOnCreate",
+      "Effect": "Allow",
+      "Action": "apigateway:TagResource",
+      "Resource": "arn:aws:apigateway:us-east-2::/apis/*/stages"
+    },
+    {
       "Sid": "HttpApiLifecycleAndTags",
       "Effect": "Allow",
       "Action": [

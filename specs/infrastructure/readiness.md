@@ -49,7 +49,7 @@ The deploying role's effective permissions were not simulated. Its name suggests
 
 ## 3. Execution policy VitalRhythmCfnExecution
 
-Exact proposed JSON lives in [iam/VitalRhythmCfnExecution.json](iam/VitalRhythmCfnExecution.json). The option 2 variant is [iam/VitalRhythmCfnExecution.bounded.json](iam/VitalRhythmCfnExecution.bounded.json), and its workload boundary is [iam/VitalRhythmWorkloadBoundary.json](iam/VitalRhythmWorkloadBoundary.json). `<ACCOUNT>` is substituted only in an ignored scratch copy at execution time. No policy has been created or attached.
+The approved execution policy is [option 2](iam/VitalRhythmCfnExecution.bounded.json) with its [workload boundary](iam/VitalRhythmWorkloadBoundary.json). Substitute `<ACCOUNT>` only at execution time. The unbounded alternative is historical.
 
 ### Derivation and evidence
 
@@ -72,7 +72,8 @@ The template names no table, function, role or log group. CloudFormation therefo
 | ReadLambdaAssetFromBootstrapBucket | s3:GetObject and s3:GetObjectVersion on the bootstrap assets bucket | Lambda fetches code using the caller's permissions |
 | LogGroupLifecycle | Create, delete, retention, data-protection read and delete, and tags on log-group:VitalRhythm-* | The log group is replaceable |
 | DescribeCallsHaveNoResourceArn | logs:DescribeLogGroups, DescribeIndexPolicies, DescribeResourcePolicies and ec2:DescribeNetworkInterfaces on `*`, us-east-2 only | Read-only and with no resource type. The ec2 call is listed in the Lambda delete handler |
-| HttpApiLifecycleAndTags | apigateway GET, POST, PUT, PATCH and DELETE on /apis, /apis/* and /tags/* | HTTP API control plane. Tagging uses /tags/* |
+| HttpApiLifecycleAndTags | apigateway GET, POST, PUT, PATCH and DELETE on /apis, /apis/* and /tags/* | HTTP API control plane |
+| TagHttpStageOnCreate | apigateway:TagResource on arn:aws:apigateway:us-east-2::/apis/*/stages | Stage collection only. PO-approved Access Analyzer INVALID_ACTION exception for this single grant. Encargo 34 CreateStage failed with 403 under v1. Encargo 36 isolated creation succeeded with this additional grant and all three CloudFormation system tags, confirmed by GetStage and CloudTrail. See the task checkpoint for evidence. |
 | ResolveBootstrapVersionParameter | ssm:GetParameters on /cdk-bootstrap/hnb659fds/version | Needed to resolve the BootstrapVersion parameter type |
 | NeverDeletePersistentStateOrEscalate | Explicit Deny of DeleteTable, backup deletion and restore, DeleteUserPool, managed-policy and user or group escalation, boundary changes, CreateUser and CreateAccessKey | Holds even if another policy is attached to the execution role later |
 
@@ -101,7 +102,7 @@ Omitted on purpose because the template does not use the feature. If a handler n
 - Cognito SMS and service-linked roles (iam:PassRole, iam:CreateServiceLinkedRole), client secrets through Secrets Manager (GenerateSecret is false) and AddCustomAttributes.
 - Logs KMS association, log delivery to Firehose or S3, resource, index and data-protection policy writes, bearer-token auth and deletion protection.
 - IAM managed-policy attach and detach, and permissions-boundary edits.
-- apigateway:TagResource and UntagResource, which appear in the Stage schema but are not IAM actions. Tags use apigateway PUT and DELETE on /tags/*.
+- apigateway:UntagResource remains excluded. The isolated test covered creation only. Reassess any update requiring tag removal separately.
 
 ### Explicit uncertainties
 
@@ -169,23 +170,39 @@ $Origin = '<ASSIGNED_HTTPS_ORIGIN>'   # copied from the output, scheme and host 
 ```
 
 ```powershell
-# E. Synthesize once with the reviewed origin (read-only account lookups only).
+# E. Synthesize once with the reviewed origin. Use a fresh output directory for each review.
+# Disable CDK application usage reporting to preserve the exact 31-resource inventory.
+$PSNativeCommandUseErrorActionPreference = $true
 $env:HOSTING_ORIGIN = $Origin; $env:REVIEWED_ACCOUNT = $Account
-$Assembly = (Resolve-Path .scratch).Path + '\deploy-assembly'
+$Assembly = (Resolve-Path .scratch).Path + '\deploy-assembly-33'
+if (Test-Path $Assembly) { throw 'Choose a fresh assembly directory. Preserve the reviewed output.' }
 Push-Location infrastructure
 npm ci --no-audit --no-fund; npm run build; npm run synth:local; npm test
-npx --no-install cdk synth VitalRhythm --profile vital-rhythm -c "reviewedOrigin=$Origin" --output $Assembly
+npx --no-install cdk synth VitalRhythm --profile vital-rhythm -c "reviewedOrigin=$Origin" --output $Assembly --no-version-reporting
 node -e "const t=require(process.argv[1]+'/VitalRhythm.template.json');const r=t.Resources;const pb=r.RuntimeRole.Properties.PermissionsBoundary?.['Fn::Join']?.[1]?.at(-1)??'';const ok=Object.keys(r).length===31&&!t.Rules.NeverDeployFixture&&r.Api.Properties.CorsConfiguration.AllowOrigins[0]===process.argv[2]&&pb.endsWith(':policy/VitalRhythmWorkloadBoundary');if(!ok)throw Error('Unexpected assembly');console.log('assembly ok')" $Assembly $Origin
-npx --no-install cdk diff VitalRhythm --profile vital-rhythm --app $Assembly
+node -e "const r=require(process.argv[1]+'/VitalRhythm.template.json').Resources;if(r.CDKMetadata||Object.values(r).some(x=>x.Type==='AWS::CDK::Metadata'))throw Error('Unexpected CDK metadata')" $Assembly
+# Review only. Stop within five minutes if change-set creation stalls. Never fall back automatically.
+npx --no-install cdk diff VitalRhythm --profile vital-rhythm --app $Assembly --method=change-set
 Pop-Location
 ```
 
 ```powershell
-# F. Deploy the reviewed assembly (PO approval after reading the diff and IAM summary).
+# F. Encargo 37 preparation only. Separate PO approval required before execution.
+# Run from the clean candidate root after repeating the section A identity and region guard.
+# Use only the reviewed 31-add plan. Stop for any other change or replacement.
+# Never accept an automatic switch to rollback, direct deployment or a different assembly.
+$Assembly = (Resolve-Path .scratch/deploy-assembly-33).Path
+if ((git rev-parse HEAD) -ne '6557ec17f93fee7aea9076aaf094cd4164e4c464' -or (git status --porcelain)) { throw 'Candidate mismatch' }
+if ((Get-FileHash "$Assembly/VitalRhythm.template.json").Hash -ne 'BDFF49E95CDDDFE6CC7893D1ACF4CD1CA3BC3FBA7CD2ECE01FEA9FC26BC7D444') { throw 'Template mismatch' }
+$Assets = @(Get-ChildItem -LiteralPath $Assembly -Filter 'asset.*.zip' -File)
+if ($Assets.Count -ne 1 -or (Get-FileHash $Assets[0].FullName).Hash -ne '9592F2E751FEC7F6F0BC967A38C283B0C83AB302C62E695AF905E8FAED4A5643') { throw 'Lambda asset mismatch' }
+if (Test-Path .scratch/deploy/outputs.json) { throw 'Review existing outputs first' }
 Push-Location infrastructure
-npx --no-install cdk deploy VitalRhythm --profile vital-rhythm --app $Assembly --require-approval any-change `
+npx --no-install cdk deploy VitalRhythm --profile vital-rhythm --app $Assembly --method=change-set --no-rollback --require-approval any-change `
   --outputs-file ..\.scratch\deploy\outputs.json
+$deploymentExit = $LASTEXITCODE
 Pop-Location
+if ($deploymentExit -ne 0) { throw 'Stop and inspect preserved resources. No automatic retry.' }
 $Out = (Get-Content .scratch/deploy/outputs.json -Raw | ConvertFrom-Json).VitalRhythm
 ```
 
@@ -302,7 +319,7 @@ aws amplifygen3 env get --app ritmo-vital --env production --profile vital-rhyth
 # $Origin = scheme and host of that URL. Verify: HTTPS 200 with the holding text, then pass it through validOrigin before step E.
 ```
 
-After P6, stop and report the origin. Steps E (production synthesis, assembly check and `cdk diff`) are read-only and follow at once. Step F (backend deploy), G (smoke), H–I (real SPA publication) each need the separate approval already defined in section 5.
+After P6, report the origin. Step E requires authorization for production synthesis, assembly checks and diff. The diff can publish the template to bootstrap storage and create a review change set without executing it. Step F (backend deploy), G (smoke), H–I (real SPA publication) each need the separate approval already defined in section 5.
 
 Rollback for P1–P6 if a step fails: report before any retry. The budget is deleted with delete-budget. The policies are deleted with delete-policy, and only while unattached. Bootstrap follows section 2. The Amplify app is deleted only with PO approval. None of these deletions touches persistent data.
 
