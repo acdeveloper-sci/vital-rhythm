@@ -115,3 +115,19 @@ See the [specifications](specs/README.md) for requirements and implementation ch
 
 Built for the AWS Código Facilito Hackathon 2026, social impact category, team Z668. An independently developed MVP focused on autonomy, understandable guidance and responsible use of cloud technology.
 
+## Author
+
+**Adolfo J. Cardozo S.**
+
+Scientific Computing · Applied Artificial Intelligence · Software Development
+
+Creator and developer of Ritmo Vital.
+
+Individual participant — Team Z668  
+AWS Hackathon 2026 · Código Facilito
+
+[Website](https://acscicomp.com) · [GitHub](https://github.com/acdeveloper-sci)
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
