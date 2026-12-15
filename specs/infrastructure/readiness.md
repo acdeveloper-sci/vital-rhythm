@@ -330,3 +330,64 @@ Both stacks were deleted after verification (DELETE_COMPLETE, 0 remaining). CDKT
 - *Bootstrap without deleting CDKToolkit.* CloudFormation accepts a new CREATE change set on a stack in REVIEW_IN_PROGRESS. If test 1 implicates IncludeNestedStacks, create the bootstrap change set directly with the AWS CLI, using the same template (`cdk bootstrap --show-template`, version 34), the same 13 parameters recorded from the failed change set (CloudFormationExecutionPolicies VitalRhythmCfnExecution, FileAssetsBucketKmsKeyId AWS_MANAGED_KEY, PublicAccessBlockConfiguration true, Qualifier hnb659fds, empty trust lists), CAPABILITY_NAMED_IAM, tag Project=VitalRhythm, and no nested-stack flag. Then review the change set and execute it only with PO approval. Verification as in step C.
 - *Application stack.* CDK change-set deploys always set IncludeNestedStacks. If that flag is the cause, the reviewed assembly can be deployed with `cdk deploy --app <assembly> --method=direct`, supported by CLI 2.1149.0, keeping asset publishing, the bootstrap version check and the cfn-exec role. The change-set review is replaced by `cdk diff --app <assembly> --no-change-set`, a template diff, plus the existing assembly assertions. This loses CloudFormation's server-side replacement preview, a reduction in review depth that the PO must accept explicitly. The alternative is a CLI-created change set without the flag, using the template and assets that `cdk deploy --method=prepare-change-set` would publish. That alternative needs further verification.
 - *If test 2 fails.* The cause is the template or a service restriction. Escalate to AWS Support with the two failed change-set ids and times, and do not work around it.
+
+## 9. Discriminating tests and bootstrap without IncludeNestedStacks · 2026-12-15 UTC
+
+**Evidence (PO authorized, not executed, cleaned up).** Identity …5531, us-east-2, Free plan ACTIVE. No --debug was used.
+
+| Test | Change set (account redacted) | Start (UTC) | Result |
+| --- | --- | --- | --- |
+| 1 · VitalRhythm-Diag-Nested: minimal template, IncludeNestedStacks true | changeSet/diag-nested/2e1319e9-a2ba-46e4-a587-daf4737a96b3 | 00:37:57 | CREATE_COMPLETE / AVAILABLE by 00:38:13, "Add Handle" |
+| 2 · VitalRhythm-Diag-Bootstrap: bootstrap v34 template, the exact 13 parameters from the failed CDK change set, three capabilities, tag Project=VitalRhythm, no nested flag | changeSet/diag-bootstrap/b5a80201-86ba-4102-8747-4e53f21bb7a0 | 00:37:59 | CREATE_COMPLETE / AVAILABLE by 00:38:13. 11 Adds: CdkBootstrapVersion, CloudFormationExecutionRole, ContainerAssetsRepository, DeploymentActionRole, File and Image publishing roles and default policies, LookupRole, StagingBucket and StagingBucketPolicy. No KMS key, as expected with AWS_MANAGED_KEY |
+
+Both stacks had 0 resources and were deleted (0 remaining). CDKToolkit is still REVIEW_IN_PROGRESS, and no bootstrap resources exist.
+
+**Interpretation.** IncludeNestedStacks alone does not fail, and neither does the bootstrap template with its exact parameters. Two causes remain: the combination of this template with IncludeNestedStacks, or the CDKToolkit stack itself. CDKToolkit was a fresh stack in the first failure and REVIEW_IN_PROGRESS in the second. The combination was not tested. Test 2 nevertheless shows that the exact reviewed operation computes correctly when the nested flag is omitted. The template (SHA-256 4ec3567e…49a1, 27,777 bytes) is byte-identical to the current `cdk bootstrap --show-template` output.
+
+**Bootstrap procedure without IncludeNestedStacks (for PO approval).** It runs on the existing CDKToolkit stack, with no deletion. The template, parameters, capabilities, tags, execution policy, profile and region are those of step C. Only the nested flag is omitted, so the result is a standard CDKToolkit that CDK recognizes through its BootstrapVersion output and SSM parameter.
+
+```powershell
+# Session guard as in step A ($Account, identity …5531, us-east-2, clean tree). No --debug.
+$p = @('--profile','vital-rhythm','--region','us-east-2')
+npx --no-install cdk bootstrap --show-template | Set-Content -NoNewline .scratch/bootstrap/exec-template.yaml
+if ((Get-FileHash .scratch/bootstrap/exec-template.yaml -Algorithm SHA256).Hash -ne '4EC3567E028D3F344F7C021B66856ADB34E919593D7A20EC4B07C6389E4449A1') { throw 'Template differs from the reviewed v34 template' }
+# Parameters: the 13 recorded values, with the account resolved at execution time.
+@(
+  @{ParameterKey='InputPermissionsBoundary';ParameterValue=''}, @{ParameterKey='BootstrapVariant';ParameterValue='AWS CDK: Default Resources'},
+  @{ParameterKey='ContainerAssetsRepositoryName';ParameterValue=''}, @{ParameterKey='FileAssetsBucketKmsKeyId';ParameterValue='AWS_MANAGED_KEY'},
+  @{ParameterKey='PublicAccessBlockConfiguration';ParameterValue='true'}, @{ParameterKey='UseExamplePermissionsBoundary';ParameterValue='false'},
+  @{ParameterKey='ApplyPermissionsBoundaryToAllRoles';ParameterValue='false'}, @{ParameterKey='FileAssetsBucketName';ParameterValue=''},
+  @{ParameterKey='DenyExternalId';ParameterValue='true'}, @{ParameterKey='CloudFormationExecutionPolicies';ParameterValue="arn:aws:iam::${Account}:policy/VitalRhythmCfnExecution"},
+  @{ParameterKey='TrustedAccountsForLookup';ParameterValue=''}, @{ParameterKey='Qualifier';ParameterValue='hnb659fds'}, @{ParameterKey='TrustedAccounts';ParameterValue=''}
+) | ConvertTo-Json | Set-Content -NoNewline .scratch/bootstrap/exec-params.json
+
+# C1. Create the change set on CDKToolkit (no IncludeNestedStacks). Observe for at most 5 minutes.
+aws cloudformation create-change-set --stack-name CDKToolkit --change-set-name vr-bootstrap-v34 --change-set-type CREATE `
+  --template-body file://.scratch/bootstrap/exec-template.yaml --parameters file://.scratch/bootstrap/exec-params.json `
+  --capabilities CAPABILITY_IAM CAPABILITY_NAMED_IAM CAPABILITY_AUTO_EXPAND --tags Key=Project,Value=VitalRhythm @p --query Id --output text
+if ($LASTEXITCODE -ne 0) { throw 'C1 failed' }
+# Stop and report if the status is still CREATE_IN_PROGRESS after 5 minutes, or FAILED. That would implicate the CDKToolkit stack itself.
+
+# C2. Review: exactly 11 Add actions, the same logical ids as diagnostic test 2, no Modify, Remove or Replacement.
+aws cloudformation describe-change-set --stack-name CDKToolkit --change-set-name vr-bootstrap-v34 @p `
+  --query '{s:Status,n:IncludeNestedStacks,c:Changes[].ResourceChange.[Action,LogicalResourceId,ResourceType]}' --output json
+
+# C3. Execute, then wait for completion. No disabled rollback.
+aws cloudformation execute-change-set --stack-name CDKToolkit --change-set-name vr-bootstrap-v34 @p; if ($LASTEXITCODE -ne 0) { throw 'C3 failed' }
+aws cloudformation wait stack-create-complete --stack-name CDKToolkit @p; if ($LASTEXITCODE -ne 0) { throw 'Stack did not reach CREATE_COMPLETE' }
+
+# C4. Verify as in step C.
+aws cloudformation describe-stacks --stack-name CDKToolkit @p --query "Stacks[0].[StackStatus,Outputs[?OutputKey=='BootstrapVersion'].OutputValue|[0]]" --output text   # CREATE_COMPLETE 34
+aws ssm get-parameter --name /cdk-bootstrap/hnb659fds/version @p --query Parameter.Value --output text                                         # 34
+aws iam list-attached-role-policies --role-name "cdk-hnb659fds-cfn-exec-role-$Account-us-east-2" @p --query 'AttachedPolicies[].PolicyName' --output text   # VitalRhythmCfnExecution only
+aws s3api get-public-access-block --bucket "cdk-hnb659fds-assets-$Account-us-east-2" @p
+aws s3api get-bucket-encryption --bucket "cdk-hnb659fds-assets-$Account-us-east-2" @p
+```
+
+If C3 fails, the stack rolls back to ROLLBACK_COMPLETE. Report it and do not retry. The CDK CLI would delete a ROLLBACK_COMPLETE stack on a later bootstrap, so no further `cdk bootstrap` runs without PO approval.
+
+**Consequence for the application deployment.** CDK change-set deploys always set IncludeNestedStacks. If the combination is the trigger, `cdk deploy` of VitalRhythm may stall the same way. Options for later approval, in order of preference:
+
+1. Run `cdk deploy --method=prepare-change-set` to publish assets and create the change set. If it stalls within 5 minutes, use option 2 or 3.
+2. Create a change set with the AWS CLI from the reviewed assembly template, without the nested flag, after `cdk-assets` publishes the asset. This keeps the server-side replacement preview.
+3. Run `cdk deploy --method=direct` after `cdk diff --no-change-set`. The PO must accept the loss of the server-side replacement preview.
