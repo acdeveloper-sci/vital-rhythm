@@ -349,7 +349,7 @@ Both stacks had 0 resources and were deleted (0 remaining). CDKToolkit is still 
 ```powershell
 # Session guard as in step A ($Account, identity …5531, us-east-2, clean tree). No --debug.
 $p = @('--profile','vital-rhythm','--region','us-east-2')
-npx --no-install cdk bootstrap --show-template | Set-Content -NoNewline .scratch/bootstrap/exec-template.yaml
+npx --no-install cdk bootstrap --show-template | Out-String | Set-Content -NoNewline .scratch/bootstrap/exec-template.yaml   # Out-String keeps line breaks
 if ((Get-FileHash .scratch/bootstrap/exec-template.yaml -Algorithm SHA256).Hash -ne '4EC3567E028D3F344F7C021B66856ADB34E919593D7A20EC4B07C6389E4449A1') { throw 'Template differs from the reviewed v34 template' }
 # Parameters: the 13 recorded values, with the account resolved at execution time.
 @(
@@ -391,3 +391,14 @@ If C3 fails, the stack rolls back to ROLLBACK_COMPLETE. Report it and do not ret
 1. Run `cdk deploy --method=prepare-change-set` to publish assets and create the change set. If it stalls within 5 minutes, use option 2 or 3.
 2. Create a change set with the AWS CLI from the reviewed assembly template, without the nested flag, after `cdk-assets` publishes the asset. This keeps the server-side replacement preview.
 3. Run `cdk deploy --method=direct` after `cdk diff --no-change-set`. The PO must accept the loss of the server-side replacement preview.
+
+### 9.1 C1–C4 outcome and credential finding · 2026-12-15 UTC
+
+C1 and C2 passed. C3 rolled back within 21 s: every resource failed with IAM InvalidClientTokenId ("security token ... invalid"). The operator profile uses `aws login` credentials. With no --role-arn, CloudFormation creates resources with the caller's forwarded session, which was rejected. The rollback left no resources, and CDKToolkit is ROLLBACK_COMPLETE.
+
+Options for PO decision. Each needs approval.
+
+1. **Preferred.** Repeat C1–C4 with standard STS role credentials instead of the `aws login` session. Examples are an IAM Identity Center profile (`aws sso login`) or a role session obtained with `sts assume-role`. The PO configures and authenticates the credentials. The agent never handles them. CDKToolkit (ROLLBACK_COMPLETE, empty) must first be deleted with `aws cloudformation delete-stack --stack-name CDKToolkit`.
+2. Provide a dedicated CloudFormation service role for the bootstrap stack (--role-arn). This is a new IAM role and policy. It broadens IAM and is not proposed unless option 1 is unavailable.
+
+After bootstrap, CDK deployments assume the deploy role and pass the cfn-exec role, so CloudFormation no longer uses the operator session for application resources. The `login` credential is then only used to assume the deploy role. That assumption is to be verified by the first `cdk diff`.
