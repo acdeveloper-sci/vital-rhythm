@@ -1,0 +1,8 @@
+{
+  "name": "vital-rhythm-infrastructure",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "tsc", "test": "node --test test/*.test.mjs", "synth:local": "node dist/app.js --local" },
+  "dependencies": { "aws-cdk-lib": "^2.0.0", "constructs": "^10.0.0" },
+  "devDependencies": { "@types/node": "^24.0.0", "typescript": "^6.0.0" }
+}

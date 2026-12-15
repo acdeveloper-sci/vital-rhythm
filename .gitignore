@@ -1,6 +1,7 @@
 # Local configuration, credentials and private inputs
 .env
 .env.*
+!.env.example
 .aws/
 .ssh/
 .codex/

@@ -1,0 +1,2709 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ritmo Vital P0",
+    "version": "0.2.0",
+    "description": "PO-approved IMP-02.1. Application responses only. Gateway errors can differ. Omit unavailable fields. No nulls."
+  },
+  "security": [
+    {
+      "AccessToken": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "description": "Existing public liveness probe.",
+        "security": [],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    },
+    "/api/v1/profile": {
+      "get": {
+        "operationId": "getProfile",
+        "description": "Read profile and current local date. Missing profile starts onboarding.",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "put": {
+        "operationId": "putProfile",
+        "description": "Create at version 0 or replace all editable fields.",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XStateVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileInput"
+              }
+            }
+          },
+          "x-max-bytes": 8192
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/v1/activities": {
+      "get": {
+        "operationId": "listActivities",
+        "description": "Descending local date then descending ID, inclusive optional date range. Preserve filters and limit on continuation.",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "schema": {
+              "$ref": "#/components/schemas/Date"
+            },
+            "description": "Inclusive lower date.",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "schema": {
+              "$ref": "#/components/schemas/Date"
+            },
+            "description": "Inclusive upper date.",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "description": "Maximum records.",
+            "required": false
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "$ref": "#/components/schemas/Cursor"
+            },
+            "description": "Opaque next_cursor from previous page.",
+            "required": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createActivity",
+        "description": "Create a distinct session or rest record. Fetch dashboard again after mutations.",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XStateVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          },
+          "x-max-bytes": 8192
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mutation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/v1/activities/{activity_id}": {
+      "patch": {
+        "operationId": "editActivity",
+        "description": "Replace the editable entry as one unit. Omitted distance is cleared. Date change is atomic.",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/activity_id"
+          },
+          {
+            "$ref": "#/components/parameters/original_date"
+          },
+          {
+            "$ref": "#/components/parameters/revision"
+          },
+          {
+            "$ref": "#/components/parameters/XStateVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Entry"
+              }
+            }
+          },
+          "x-max-bytes": 8192
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mutation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteActivity",
+        "description": "Remove the record and its confirmations.",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/activity_id"
+          },
+          {
+            "$ref": "#/components/parameters/original_date"
+          },
+          {
+            "$ref": "#/components/parameters/revision"
+          },
+          {
+            "$ref": "#/components/parameters/XStateVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Removed"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "operationId": "getDashboard",
+        "description": "Complete as-of evaluation. No client reference-date override.",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/v1/recommendations/check-in": {
+      "post": {
+        "operationId": "checkIn",
+        "description": "Submit one answer for the current local date. Refresh dashboard on success. For discomfort pass the original locator and replace_today=false unless explicitly replacing a current-day reply. A gap answer applies to this snapshot only. Only alarm_closure with both self-declarations true closes an active signal. This is not medical clearance. Require alarm_closed before acknowledging closure. On uncertain outcome retry the same request and refresh. Active takes precedence.",
+        "security": [
+          {
+            "AccessToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/XStateVersion"
+          },
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            }
+          },
+          "x-max-bytes": 8192
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Acknowledgement"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "401": {
+            "$ref": "#/components/responses/E401"
+          },
+          "403": {
+            "$ref": "#/components/responses/E403"
+          },
+          "404": {
+            "$ref": "#/components/responses/E404"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          },
+          "503": {
+            "$ref": "#/components/responses/E503"
+          }
+        }
+      }
+    },
+    "/api/v1/demo/dashboard": {
+      "post": {
+        "operationId": "demoDashboard",
+        "description": "Public fictional replay, no personal storage. See F05 for operation order and reset. Anchor with the returned dashboard.reference_date. Send the full log, at most 32 operations. Reset by sending an empty log at the same anchor. Excess actions return 422 demo_operation_limit.",
+        "security": [],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoRequest"
+              }
+            }
+          },
+          "x-max-bytes": 32768
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/E400"
+          },
+          "409": {
+            "$ref": "#/components/responses/E409"
+          },
+          "413": {
+            "$ref": "#/components/responses/E413"
+          },
+          "415": {
+            "$ref": "#/components/responses/E415"
+          },
+          "422": {
+            "$ref": "#/components/responses/E422"
+          },
+          "429": {
+            "$ref": "#/components/responses/E429"
+          },
+          "500": {
+            "$ref": "#/components/responses/E500"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "AccessToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Cognito access token validated by Gateway. ID tokens are rejected."
+      }
+    },
+    "schemas": {
+      "Date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "description": "Real Gregorian local date. Use YYYY-MM-DD."
+      },
+      "Timezone": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "description": "IANA zone name, e.g. America/Bogota. No offset literals."
+      },
+      "Version": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991,
+        "description": "Users.state_version, starting at 1 after creation. In demo responses only, the log length starting at 0."
+      },
+      "Revision": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      },
+      "ActivityId": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PersonalId"
+          },
+          {
+            "$ref": "#/components/schemas/DemoId"
+          }
+        ]
+      },
+      "Physical": {
+        "type": "string",
+        "enum": [
+          "walk",
+          "light_jog",
+          "calisthenics",
+          "tai_chi"
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "status": "ok"
+        }
+      },
+      "ProfileInput": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Trim outer whitespace. Reject blank or control characters."
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "preferred_activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Physical"
+            },
+            "minItems": 0,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/Timezone"
+          }
+        },
+        "required": [
+          "display_name",
+          "age",
+          "preferred_activities",
+          "timezone"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "display_name": "Ana",
+          "age": 68,
+          "preferred_activities": [
+            "walk"
+          ],
+          "timezone": "America/Bogota"
+        }
+      },
+      "Profile": {
+        "type": "object",
+        "properties": {
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "age": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999
+          },
+          "preferred_activities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Physical"
+            },
+            "minItems": 0,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/Timezone"
+          },
+          "state_version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          }
+        },
+        "required": [
+          "display_name",
+          "age",
+          "preferred_activities",
+          "timezone",
+          "state_version",
+          "reference_date"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "display_name": "Ana",
+          "age": 68,
+          "preferred_activities": [
+            "walk"
+          ],
+          "timezone": "America/Bogota",
+          "state_version": 1,
+          "reference_date": "2026-12-13"
+        }
+      },
+      "Rest": {
+        "type": "object",
+        "properties": {
+          "activity_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "activity_type": {
+            "type": "string",
+            "const": "rest"
+          }
+        },
+        "required": [
+          "activity_date",
+          "activity_type"
+        ],
+        "additionalProperties": false
+      },
+      "Travel": {
+        "type": "object",
+        "properties": {
+          "activity_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "gentle",
+              "normal",
+              "intense"
+            ]
+          },
+          "discomfort": {
+            "type": "string",
+            "enum": [
+              "none",
+              "mild",
+              "moderate",
+              "severe"
+            ]
+          },
+          "activity_type": {
+            "type": "string",
+            "enum": [
+              "walk",
+              "light_jog"
+            ]
+          },
+          "distance_km": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 10,
+            "pattern": "^([1-9][0-9]{0,5}([.][0-9]{1,3})?|0[.]([1-9][0-9]{0,2}|0[1-9][0-9]?|00[1-9]))$",
+            "description": "Positive kilometres as decimal text, no exponent."
+          }
+        },
+        "required": [
+          "activity_date",
+          "duration_minutes",
+          "effort",
+          "discomfort",
+          "activity_type"
+        ],
+        "additionalProperties": false
+      },
+      "Stationary": {
+        "type": "object",
+        "properties": {
+          "activity_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "duration_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          },
+          "effort": {
+            "type": "string",
+            "enum": [
+              "gentle",
+              "normal",
+              "intense"
+            ]
+          },
+          "discomfort": {
+            "type": "string",
+            "enum": [
+              "none",
+              "mild",
+              "moderate",
+              "severe"
+            ]
+          },
+          "activity_type": {
+            "type": "string",
+            "enum": [
+              "calisthenics",
+              "tai_chi"
+            ]
+          }
+        },
+        "required": [
+          "activity_date",
+          "duration_minutes",
+          "effort",
+          "discomfort",
+          "activity_type"
+        ],
+        "additionalProperties": false
+      },
+      "Entry": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/Rest"
+          },
+          {
+            "$ref": "#/components/schemas/Travel"
+          },
+          {
+            "$ref": "#/components/schemas/Stationary"
+          }
+        ],
+        "example": {
+          "activity_date": "2026-12-13",
+          "activity_type": "walk",
+          "duration_minutes": 20,
+          "effort": "normal",
+          "discomfort": "none",
+          "distance_km": "1.25"
+        },
+        "examples": [
+          {
+            "activity_date": "2026-12-13",
+            "activity_type": "walk",
+            "duration_minutes": 20,
+            "effort": "normal",
+            "discomfort": "none",
+            "distance_km": "1.25"
+          },
+          {
+            "activity_date": "2026-12-10",
+            "activity_type": "rest"
+          }
+        ]
+      },
+      "Confirmation": {
+        "type": "object",
+        "properties": {
+          "confirmed_on": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "reply": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "present",
+              "increased"
+            ]
+          }
+        },
+        "required": [
+          "confirmed_on",
+          "reply"
+        ],
+        "additionalProperties": false
+      },
+      "Record": {
+        "type": "object",
+        "properties": {
+          "activity_id": {
+            "$ref": "#/components/schemas/ActivityId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/Entry"
+          },
+          "confirmation": {
+            "$ref": "#/components/schemas/Confirmation"
+          }
+        },
+        "required": [
+          "activity_id",
+          "revision",
+          "entry"
+        ],
+        "additionalProperties": false
+      },
+      "Cursor": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 512,
+        "pattern": "^[A-Za-z0-9_-]+$"
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "state_version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "next_cursor": {
+            "$ref": "#/components/schemas/Cursor"
+          }
+        },
+        "required": [
+          "state_version",
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "Mutation": {
+        "type": "object",
+        "properties": {
+          "state_version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "activity_id": {
+            "$ref": "#/components/schemas/PersonalId"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "activity_date": {
+            "$ref": "#/components/schemas/Date"
+          }
+        },
+        "required": [
+          "state_version",
+          "activity_id",
+          "revision",
+          "activity_date"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "state_version": 2,
+          "activity_id": "a2-0123456789abcdef0123456789abcdef",
+          "activity_date": "2026-12-13",
+          "revision": 1
+        }
+      },
+      "Removed": {
+        "type": "object",
+        "properties": {
+          "state_version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "activity_id": {
+            "$ref": "#/components/schemas/PersonalId"
+          }
+        },
+        "required": [
+          "state_version",
+          "activity_id"
+        ],
+        "additionalProperties": false
+      },
+      "Acknowledgement": {
+        "type": "object",
+        "properties": {
+          "state_version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "saved",
+              "alarm_closed"
+            ]
+          }
+        },
+        "required": [
+          "state_version",
+          "reference_date",
+          "outcome"
+        ],
+        "additionalProperties": false
+      },
+      "CheckIn": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/DiscomfortCheck"
+          },
+          {
+            "$ref": "#/components/schemas/GapCheck"
+          },
+          {
+            "$ref": "#/components/schemas/AlarmCheck"
+          },
+          {
+            "$ref": "#/components/schemas/AlarmClosure"
+          }
+        ]
+      },
+      "DiscomfortCheck": {
+        "type": "object",
+        "properties": {
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "kind": {
+            "type": "string",
+            "const": "discomfort"
+          },
+          "activity_id": {
+            "$ref": "#/components/schemas/ActivityId"
+          },
+          "original_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "reply": {
+            "type": "string",
+            "enum": [
+              "resolved",
+              "present",
+              "increased"
+            ]
+          },
+          "replace_today": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reference_date",
+          "kind",
+          "activity_id",
+          "original_date",
+          "revision",
+          "reply",
+          "replace_today"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "reference_date": "2026-12-13",
+          "kind": "discomfort",
+          "activity_id": "a2-0123456789abcdef0123456789abcdef",
+          "original_date": "2026-12-12",
+          "revision": 1,
+          "reply": "resolved",
+          "replace_today": false
+        },
+        "description": "The personal route requires PersonalId. DemoAnswer requires DemoId matching the scenario replay."
+      },
+      "GapCheck": {
+        "type": "object",
+        "properties": {
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "kind": {
+            "type": "string",
+            "const": "gap"
+          },
+          "reply": {
+            "type": "string",
+            "enum": [
+              "return",
+              "missing_logs"
+            ]
+          }
+        },
+        "required": [
+          "reference_date",
+          "kind",
+          "reply"
+        ],
+        "additionalProperties": false
+      },
+      "AlarmCheck": {
+        "type": "object",
+        "properties": {
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "kind": {
+            "type": "string",
+            "const": "alarm"
+          },
+          "signal": {
+            "type": "string",
+            "enum": [
+              "prior",
+              "current",
+              "severe"
+            ]
+          }
+        },
+        "required": [
+          "reference_date",
+          "kind",
+          "signal"
+        ],
+        "additionalProperties": false
+      },
+      "Totals": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "applicable": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "measured": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "km": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "pattern": "^(0|[1-9][0-9]*)([.][0-9]{1,3})?$"
+          }
+        },
+        "required": [
+          "sessions",
+          "minutes",
+          "applicable",
+          "measured"
+        ],
+        "additionalProperties": false
+      },
+      "Day": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "active",
+              "rest",
+              "unknown"
+            ]
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "rests": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Record"
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "date",
+          "state",
+          "sessions",
+          "rests",
+          "entries"
+        ],
+        "additionalProperties": false
+      },
+      "Timeline": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            },
+            "minItems": 14,
+            "maxItems": 14
+          },
+          "total": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "by_type": {
+            "type": "object",
+            "properties": {
+              "walk": {
+                "$ref": "#/components/schemas/Totals"
+              },
+              "light_jog": {
+                "$ref": "#/components/schemas/Totals"
+              },
+              "calisthenics": {
+                "$ref": "#/components/schemas/Totals"
+              },
+              "tai_chi": {
+                "$ref": "#/components/schemas/Totals"
+              }
+            },
+            "required": [
+              "walk",
+              "light_jog",
+              "calisthenics",
+              "tai_chi"
+            ],
+            "additionalProperties": false
+          },
+          "active_days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "rest_days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "unknown_days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "rest_entries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Physical"
+            },
+            "minItems": 0,
+            "maxItems": 4,
+            "uniqueItems": true
+          },
+          "trailing_run": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14
+          },
+          "longest_run": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 14
+          }
+        },
+        "required": [
+          "days",
+          "total",
+          "by_type",
+          "active_days",
+          "rest_days",
+          "unknown_days",
+          "rest_entries",
+          "types",
+          "trailing_run",
+          "longest_run"
+        ],
+        "additionalProperties": false
+      },
+      "Question": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/MildQuestion"
+          },
+          {
+            "$ref": "#/components/schemas/GapQuestion"
+          }
+        ]
+      },
+      "MildQuestion": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "discomfort"
+          },
+          "activity_id": {
+            "$ref": "#/components/schemas/ActivityId"
+          },
+          "original_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "confirmation": {
+            "$ref": "#/components/schemas/Confirmation"
+          }
+        },
+        "required": [
+          "kind",
+          "activity_id",
+          "original_date",
+          "revision",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "GapQuestion": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "gap"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "Precaution": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "attention",
+              "urgent_attention",
+              "professional_review",
+              "review_conflicting_reports",
+              "gradual_return",
+              "update_logs",
+              "no_progression"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "code",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "FactorBase": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "active_days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "recent_intense": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "days_since_activity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "sessions",
+          "active_days",
+          "recent_intense"
+        ],
+        "additionalProperties": false
+      },
+      "ActivityFactors": {
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "active_days": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "recent_intense": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "days_since_activity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "preferred": {
+            "type": "boolean"
+          },
+          "days_since_type": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "weekly_type_sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "weekly_sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "history_type_sessions": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "duration_samples": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "sessions",
+          "active_days",
+          "recent_intense",
+          "days_since_activity",
+          "preferred",
+          "days_since_type",
+          "weekly_type_sessions",
+          "weekly_sessions",
+          "history_type_sessions",
+          "duration_samples"
+        ],
+        "additionalProperties": false
+      },
+      "Decision": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ActivityDecision"
+          },
+          {
+            "$ref": "#/components/schemas/RestDecision"
+          },
+          {
+            "$ref": "#/components/schemas/CautionDecision"
+          }
+        ]
+      },
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "state_version": {
+            "$ref": "#/components/schemas/Version"
+          },
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/Timezone"
+          },
+          "timeline": {
+            "$ref": "#/components/schemas/Timeline"
+          },
+          "recommendation": {
+            "$ref": "#/components/schemas/Decision"
+          },
+          "alarm_state": {
+            "type": "string",
+            "enum": [
+              "inactive",
+              "active",
+              "closed_today"
+            ]
+          },
+          "alarm_notice": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "state_version",
+          "reference_date",
+          "timezone",
+          "timeline",
+          "recommendation",
+          "alarm_state"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "state_version": 1,
+          "reference_date": "2026-12-13",
+          "timezone": "America/Bogota",
+          "timeline": {
+            "days": [
+              {
+                "date": "2026-11-30",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-01",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-02",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-03",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-04",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-05",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-06",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-07",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-08",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-09",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-10",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-11",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-12",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              },
+              {
+                "date": "2026-12-13",
+                "state": "unknown",
+                "sessions": 0,
+                "rests": 0,
+                "entries": []
+              }
+            ],
+            "total": {
+              "minutes": 0,
+              "sessions": 0,
+              "applicable": 0,
+              "measured": 0
+            },
+            "by_type": {
+              "walk": {
+                "minutes": 0,
+                "sessions": 0,
+                "applicable": 0,
+                "measured": 0
+              },
+              "light_jog": {
+                "minutes": 0,
+                "sessions": 0,
+                "applicable": 0,
+                "measured": 0
+              },
+              "calisthenics": {
+                "minutes": 0,
+                "sessions": 0,
+                "applicable": 0,
+                "measured": 0
+              },
+              "tai_chi": {
+                "minutes": 0,
+                "sessions": 0,
+                "applicable": 0,
+                "measured": 0
+              }
+            },
+            "active_days": 0,
+            "rest_days": 0,
+            "unknown_days": 14,
+            "rest_entries": 0,
+            "types": [],
+            "trailing_run": 0,
+            "longest_run": 0
+          },
+          "recommendation": {
+            "kind": "caution",
+            "reason": "insufficient_history",
+            "focus": "gentle",
+            "reference_date": "2026-12-13",
+            "target_date": "2026-12-14",
+            "engine_version": "1",
+            "config_version": "1",
+            "factors": {
+              "sessions": 0,
+              "active_days": 0,
+              "recent_intense": 0
+            },
+            "restrictions": [
+              "insufficient_history"
+            ],
+            "questions": [],
+            "precautions": [],
+            "explanation": "Aún hay pocos registros para personalizar la sugerencia de mañana."
+          },
+          "alarm_state": "inactive"
+        },
+        "if": {
+          "properties": {
+            "alarm_state": {
+              "const": "inactive"
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "alarm_notice"
+            ]
+          }
+        },
+        "else": {
+          "required": [
+            "alarm_notice"
+          ]
+        }
+      },
+      "DemoAdd": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "add"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/Entry"
+          }
+        },
+        "required": [
+          "op",
+          "entry"
+        ],
+        "additionalProperties": false,
+        "description": "Server assigns new- followed by the one-based index of this action in operations."
+      },
+      "DemoEdit": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "edit"
+          },
+          "activity_id": {
+            "$ref": "#/components/schemas/DemoId"
+          },
+          "original_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          },
+          "entry": {
+            "$ref": "#/components/schemas/Entry"
+          }
+        },
+        "required": [
+          "op",
+          "activity_id",
+          "original_date",
+          "revision",
+          "entry"
+        ],
+        "additionalProperties": false
+      },
+      "DemoRemove": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "delete"
+          },
+          "activity_id": {
+            "$ref": "#/components/schemas/DemoId"
+          },
+          "original_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Revision"
+          }
+        },
+        "required": [
+          "op",
+          "activity_id",
+          "original_date",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "DemoAnswer": {
+        "type": "object",
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "answer"
+          },
+          "answer": {
+            "$ref": "#/components/schemas/CheckIn"
+          }
+        },
+        "required": [
+          "op",
+          "answer"
+        ],
+        "additionalProperties": false
+      },
+      "DemoRequest": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "DEMO-01",
+              "DEMO-02",
+              "DEMO-03"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "timezone": {
+            "$ref": "#/components/schemas/Timezone"
+          },
+          "reference_date": {
+            "$ref": "#/components/schemas/Date",
+            "description": "Original local anchor. Must allow 13 preceding days and a target tomorrow. Never later than local today."
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/DemoAdd"
+                },
+                {
+                  "$ref": "#/components/schemas/DemoEdit"
+                },
+                {
+                  "$ref": "#/components/schemas/DemoRemove"
+                },
+                {
+                  "$ref": "#/components/schemas/DemoAnswer"
+                }
+              ]
+            },
+            "minItems": 0,
+            "maxItems": 32
+          }
+        },
+        "required": [
+          "scenario",
+          "version",
+          "timezone",
+          "operations"
+        ],
+        "additionalProperties": false,
+        "description": "Omit reference_date only on initial load with empty operations. Replay the complete ordered log. Reset with original date and empty log.",
+        "example": {
+          "scenario": "DEMO-01",
+          "version": 1,
+          "timezone": "America/Bogota",
+          "operations": []
+        },
+        "examples": [
+          {
+            "scenario": "DEMO-01",
+            "version": 1,
+            "timezone": "America/Bogota",
+            "operations": []
+          },
+          {
+            "scenario": "DEMO-01",
+            "version": 1,
+            "timezone": "America/Bogota",
+            "operations": [
+              {
+                "op": "add",
+                "entry": {
+                  "activity_date": "2026-12-13",
+                  "activity_type": "walk",
+                  "duration_minutes": 20,
+                  "effort": "normal",
+                  "discomfort": "none",
+                  "distance_km": "1.25"
+                }
+              },
+              {
+                "op": "delete",
+                "activity_id": "new-1",
+                "revision": 1,
+                "original_date": "2026-12-13"
+              }
+            ],
+            "reference_date": "2026-12-13"
+          }
+        ],
+        "if": {
+          "properties": {
+            "operations": {
+              "minItems": 1
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "reference_date"
+          ]
+        }
+      },
+      "DemoResult": {
+        "type": "object",
+        "properties": {
+          "scenario": {
+            "type": "string",
+            "enum": [
+              "DEMO-01",
+              "DEMO-02",
+              "DEMO-03"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "const": 1
+          },
+          "fictional": {
+            "type": "boolean",
+            "const": true
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProfileInput"
+          },
+          "dashboard": {
+            "$ref": "#/components/schemas/Dashboard"
+          }
+        },
+        "required": [
+          "scenario",
+          "version",
+          "fictional",
+          "profile",
+          "dashboard"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "malformed_request",
+              "unauthorized",
+              "forbidden",
+              "profile_missing",
+              "activity_missing",
+              "stale_state",
+              "revision_conflict",
+              "duplicate_key",
+              "date_changed",
+              "answer_conflict",
+              "invalid_replay",
+              "payload_too_large",
+              "unsupported_media",
+              "invalid_input",
+              "rate_limited",
+              "unavailable",
+              "internal_error",
+              "alarm_not_active",
+              "demo_operation_limit"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "required",
+                    "invalid",
+                    "unexpected",
+                    "out_of_range",
+                    "not_applicable"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "code"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 20
+          },
+          "request_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "fields",
+          "request_id"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "code": "stale_state",
+          "message": "Los datos cambiaron. Actualiza la información antes de continuar.",
+          "fields": [],
+          "request_id": "example-1"
+        }
+      },
+      "ActivityDecision": {
+        "type": "object",
+        "properties": {
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "target_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "engine_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "config_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "minItems": 0
+          },
+          "precautions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Precaution"
+            },
+            "minItems": 0
+          },
+          "restrictions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "alarm",
+                "discomfort_hold",
+                "conflict",
+                "mild_check",
+                "insufficient_history",
+                "gap",
+                "return",
+                "missing_logs",
+                "rest",
+                "recent_intense",
+                "resolved_today",
+                "post_closure_today"
+              ]
+            },
+            "minItems": 0
+          },
+          "kind": {
+            "type": "string",
+            "const": "activity"
+          },
+          "focus": {
+            "type": "string",
+            "enum": [
+              "gentle",
+              "habitual",
+              "variety"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "weighted_selection",
+              "tie_days",
+              "tie_preference",
+              "tie_affinity",
+              "tie_id"
+            ]
+          },
+          "factors": {
+            "$ref": "#/components/schemas/ActivityFactors"
+          },
+          "activity": {
+            "$ref": "#/components/schemas/Physical"
+          },
+          "historical_minutes": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8,
+            "pattern": "^[1-9][0-9]{0,5}([.]5)?$"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 999999
+          }
+        },
+        "required": [
+          "reference_date",
+          "target_date",
+          "engine_version",
+          "config_version",
+          "explanation",
+          "questions",
+          "precautions",
+          "restrictions",
+          "kind",
+          "focus",
+          "reason",
+          "factors",
+          "activity"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+          "historical_minutes": [
+            "minutes"
+          ],
+          "minutes": [
+            "historical_minutes"
+          ]
+        },
+        "if": {
+          "properties": {
+            "restrictions": {
+              "minItems": 1
+            }
+          }
+        },
+        "then": {
+          "not": {
+            "required": [
+              "minutes"
+            ]
+          }
+        },
+        "description": "Paired exact historical minutes and visible half-up integer only when unrestricted. On post_closure_today use gentle and omit both."
+      },
+      "RestDecision": {
+        "type": "object",
+        "properties": {
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "target_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "engine_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "config_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "minItems": 0
+          },
+          "precautions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Precaution"
+            },
+            "minItems": 0
+          },
+          "restrictions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "alarm",
+                "discomfort_hold",
+                "conflict",
+                "mild_check",
+                "insufficient_history",
+                "gap",
+                "return",
+                "missing_logs",
+                "rest",
+                "recent_intense",
+                "resolved_today"
+              ]
+            },
+            "minItems": 0
+          },
+          "kind": {
+            "type": "string",
+            "const": "rest"
+          },
+          "focus": {
+            "type": "string",
+            "const": "recovery"
+          },
+          "reason": {
+            "type": "string",
+            "const": "rest"
+          },
+          "factors": {
+            "$ref": "#/components/schemas/FactorBase"
+          }
+        },
+        "required": [
+          "reference_date",
+          "target_date",
+          "engine_version",
+          "config_version",
+          "explanation",
+          "questions",
+          "precautions",
+          "restrictions",
+          "kind",
+          "focus",
+          "reason",
+          "factors"
+        ],
+        "additionalProperties": false
+      },
+      "CautionDecision": {
+        "type": "object",
+        "properties": {
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "target_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "engine_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "config_version": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          },
+          "explanation": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Question"
+            },
+            "minItems": 0
+          },
+          "precautions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Precaution"
+            },
+            "minItems": 0
+          },
+          "restrictions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "alarm",
+                "discomfort_hold",
+                "conflict",
+                "mild_check",
+                "insufficient_history",
+                "gap",
+                "return",
+                "missing_logs",
+                "rest",
+                "recent_intense",
+                "resolved_today"
+              ]
+            },
+            "minItems": 0
+          },
+          "kind": {
+            "type": "string",
+            "const": "caution"
+          },
+          "focus": {
+            "type": "string",
+            "enum": [
+              "gentle",
+              "recovery"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "alarm",
+              "discomfort_hold",
+              "conflict",
+              "mild_check",
+              "insufficient_history",
+              "gap",
+              "return",
+              "missing_logs",
+              "no_candidate"
+            ]
+          },
+          "factors": {
+            "$ref": "#/components/schemas/FactorBase"
+          }
+        },
+        "required": [
+          "reference_date",
+          "target_date",
+          "engine_version",
+          "config_version",
+          "explanation",
+          "questions",
+          "precautions",
+          "restrictions",
+          "kind",
+          "focus",
+          "reason",
+          "factors"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "kind": "caution",
+          "reason": "insufficient_history",
+          "focus": "gentle",
+          "reference_date": "2026-12-13",
+          "target_date": "2026-12-14",
+          "engine_version": "1",
+          "config_version": "1",
+          "factors": {
+            "sessions": 0,
+            "active_days": 0,
+            "recent_intense": 0
+          },
+          "restrictions": [
+            "insufficient_history"
+          ],
+          "questions": [],
+          "precautions": [],
+          "explanation": "Aún hay pocos registros para personalizar la sugerencia de mañana."
+        }
+      },
+      "PersonalId": {
+        "type": "string",
+        "pattern": "^a[1-9][0-9]{0,15}-[0-9a-f]{32}$",
+        "maxLength": 50
+      },
+      "DemoId": {
+        "type": "string",
+        "pattern": "^(DEMO-0[123]-[0-9]{2}|new-([1-9]|[12][0-9]|3[0-2]))$",
+        "maxLength": 10
+      },
+      "AlarmClosure": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "alarm_closure"
+          },
+          "reference_date": {
+            "$ref": "#/components/schemas/Date"
+          },
+          "professional_guidance": {
+            "type": "boolean",
+            "const": true,
+            "description": "I received favourable professional guidance to resume activity."
+          },
+          "signal_absent": {
+            "type": "boolean",
+            "const": true,
+            "description": "I am not currently experiencing the reported signal."
+          }
+        },
+        "required": [
+          "kind",
+          "reference_date",
+          "professional_guidance",
+          "signal_absent"
+        ],
+        "additionalProperties": false,
+        "example": {
+          "kind": "alarm_closure",
+          "reference_date": "2026-12-13",
+          "professional_guidance": true,
+          "signal_absent": true
+        }
+      }
+    },
+    "responses": {
+      "E400": {
+        "description": "Malformed JSON, duplicate key or ambiguous query.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E401": {
+        "description": "Missing or invalid access context.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E403": {
+        "description": "Insufficient authorization.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E404": {
+        "description": "Profile or scoped activity not found.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E409": {
+        "description": "Version, replay, locator revision or date conflict. Refresh before a new attempt.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E413": {
+        "description": "Request too large.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E415": {
+        "description": "Expected application/json.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E422": {
+        "description": "Invalid input.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E429": {
+        "description": "Request throttled.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E500": {
+        "description": "Unexpected application error.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "E503": {
+        "description": "Storage or complete evaluation unavailable.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "XStateVersion": {
+        "in": "header",
+        "name": "X-State-Version",
+        "schema": {
+          "$ref": "#/components/schemas/Version"
+        },
+        "description": "Last observed user version, 0 only for first profile PUT. Demo never sends this header.",
+        "required": true
+      },
+      "IdempotencyKey": {
+        "in": "header",
+        "name": "Idempotency-Key",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "description": "New UUID per intended mutation. Preserve on retry.",
+        "required": true
+      },
+      "activity_id": {
+        "in": "path",
+        "name": "activity_id",
+        "schema": {
+          "$ref": "#/components/schemas/PersonalId"
+        },
+        "description": "Personal ID from the record.",
+        "required": true
+      },
+      "original_date": {
+        "in": "query",
+        "name": "original_date",
+        "schema": {
+          "$ref": "#/components/schemas/Date"
+        },
+        "description": "Original local date before mutation.",
+        "required": true
+      },
+      "revision": {
+        "in": "query",
+        "name": "revision",
+        "schema": {
+          "$ref": "#/components/schemas/Revision"
+        },
+        "description": "Current entry revision.",
+        "required": true
+      }
+    }
+  }
+}

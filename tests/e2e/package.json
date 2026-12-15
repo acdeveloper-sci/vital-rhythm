@@ -1,0 +1,13 @@
+{
+  "name": "vital-rhythm-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "browser:install": "playwright install chromium",
+    "test:contract": "playwright test contract/",
+    "test:browser": "playwright test browser/"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}
